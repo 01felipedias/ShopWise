@@ -1,0 +1,279 @@
+<ion-content [fullscreen]="true">
+
+  <div class="painel-lojista">
+
+    <!-- TOPO -->
+    <header class="topo-lojista">
+
+      <div class="topo-linha">
+
+        <img
+          src="assets/logoshopwise.png"
+          alt="ShopWise"
+          class="logo"
+        >
+
+        <button
+          type="button"
+          class="btn-sair"
+          (click)="sair()"
+        >
+          Sair
+        </button>
+
+      </div>
+
+
+      <div class="cabecalho-painel">
+
+        <span>
+          PAINEL DO SUPERMERCADO
+        </span>
+
+        <h1>
+          {{ nomeSupermercado || 'Minha loja' }}
+        </h1>
+
+        <p>
+          Acompanhe os principais dados da sua operação.
+        </p>
+
+      </div>
+
+    </header>
+
+
+    <!-- CONTEÚDO -->
+    <main class="conteudo-painel">
+
+      <!-- MÉTRICAS -->
+      <section class="metricas">
+
+        <!-- PRODUTOS -->
+        <article class="metrica-card">
+
+          <span>
+            Produtos cadastrados
+          </span>
+
+          <strong>
+            {{
+              carregandoProdutos
+                ? '...'
+                : totalProdutos
+            }}
+          </strong>
+
+          <small>
+            no catálogo da loja
+          </small>
+
+        </article>
+
+
+        <!-- ESTOQUE -->
+        <article class="metrica-card">
+
+          <span>
+            Estoque baixo
+          </span>
+
+          <strong>
+            {{
+              carregandoProdutos
+                ? '...'
+                : produtosEstoqueBaixo.length
+            }}
+          </strong>
+
+          <small>
+            com 10 unidades ou menos
+          </small>
+
+        </article>
+
+
+        <!-- PEDIDOS -->
+        <article class="metrica-card">
+
+          <span>
+            Pedidos em andamento
+          </span>
+
+          <strong>
+            {{
+              carregandoPedidos
+                ? '...'
+                : pedidosEmAndamento
+            }}
+          </strong>
+
+          <small>
+            ainda não concluídos
+          </small>
+
+        </article>
+
+      </section>
+
+
+      <!-- ESTOQUE -->
+      <section class="secao">
+
+        <div class="titulo-secao">
+
+          <div>
+
+            <h2>
+              Atenção ao estoque
+            </h2>
+
+            <p>
+              Produtos com poucas unidades.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- CARREGANDO SOMENTE PRODUTOS -->
+        <div
+          class="estado-info"
+          *ngIf="carregandoProdutos"
+        >
+          Carregando estoque...
+        </div>
+
+
+        <!-- PRODUTOS COM ESTOQUE BAIXO -->
+        <div
+          class="lista-estoque"
+          *ngIf="
+            !carregandoProdutos &&
+            produtosEstoqueBaixo.length > 0
+          "
+        >
+
+          <article
+            class="item-estoque"
+            *ngFor="let produto of produtosEstoqueBaixo"
+          >
+
+            <div>
+
+              <strong>
+                {{ produto.nome }}
+              </strong>
+
+              <span>
+                Estoque atual
+              </span>
+
+            </div>
+
+            <b>
+              {{ produto.estoque }} un.
+            </b>
+
+          </article>
+
+        </div>
+
+
+        <!-- ESTOQUE NORMAL -->
+        <div
+          class="lista-vazia"
+          *ngIf="
+            !carregandoProdutos &&
+            produtosEstoqueBaixo.length === 0
+          "
+        >
+          Nenhum produto com estoque baixo.
+        </div>
+
+      </section>
+
+    </main>
+
+
+    <!-- MENU INFERIOR -->
+    <nav class="menu-lojista">
+
+      <!-- PAINEL -->
+      <button
+        type="button"
+        class="menu-item ativo"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+
+        <span>
+          Painel
+        </span>
+
+      </button>
+
+
+      <!-- PRODUTOS -->
+      <button
+        type="button"
+        class="menu-item"
+        (click)="abrirProdutos()"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+        </svg>
+
+        <span>
+          Produtos
+        </span>
+
+      </button>
+
+
+      <!-- PEDIDOS -->
+      <button
+        type="button"
+        class="menu-item"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+        </svg>
+
+        <span>
+          Pedidos
+        </span>
+
+      </button>
+
+
+      <!-- PERFIL -->
+      <button
+        type="button"
+        class="menu-item"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+
+        <span>
+          Perfil
+        </span>
+
+      </button>
+
+    </nav>
+
+  </div>
+
+</ion-content>

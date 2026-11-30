@@ -1,0 +1,257 @@
+ion-content {
+  --background: #f4f7f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.login-page {
+  min-height: 100%;
+  background: #f4f7f6;
+}
+
+/* ================= ÁREA VERDE ================= */
+
+.area-verde {
+  min-height: 310px;
+
+  padding: 45px 28px 75px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background: #2ecc71;
+
+  text-align: center;
+
+  border-radius: 0 0 32px 32px;
+}
+
+.logo-shopwise {
+  width: 180px;
+  max-width: 70%;
+
+  height: auto;
+
+  margin-bottom: 22px;
+
+  object-fit: contain;
+}
+
+.area-verde h1 {
+  max-width: 360px;
+
+  margin: 0 0 14px;
+
+  color: #222;
+
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.area-verde p {
+  max-width: 340px;
+
+  margin: 0;
+
+  color: rgba(255, 255, 255, 0.96);
+
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ================= FORMULÁRIO ================= */
+
+.area-formulario {
+  position: relative;
+  top: -45px;
+
+  padding: 0 20px 30px;
+}
+
+.card-login {
+  width: 100%;
+  max-width: 440px;
+
+  margin: 0 auto;
+
+  padding: 30px 24px;
+
+  background: white;
+
+  border-radius: 20px;
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.10);
+}
+
+.card-login h2 {
+  margin: 0 0 6px;
+
+  color: #333;
+
+  text-align: center;
+
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.subtitulo {
+  margin: 0 0 26px;
+
+  color: #999;
+
+  text-align: center;
+
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* ================= INPUTS ================= */
+
+.input-group {
+  margin-bottom: 18px;
+}
+
+.input-group input {
+  width: 100%;
+
+  padding: 16px;
+
+  border: 1px solid #ddd;
+  border-radius: 12px;
+
+  outline: none;
+
+  background: white;
+  color: #333;
+
+  font-size: 16px;
+}
+
+.input-group input:focus {
+  border-color: #2ecc71;
+
+  box-shadow:
+    0 0 0 3px rgba(46, 204, 113, 0.13);
+}
+
+.input-group input::placeholder {
+  color: #999;
+}
+
+/* ================= BOTÃO ================= */
+
+.btn-verde {
+  width: 100%;
+
+  padding: 17px;
+
+  border: none;
+  border-radius: 12px;
+
+  background: #2ecc71;
+  color: white;
+
+  font-size: 17px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.btn-verde:active {
+  background: #27ae60;
+  transform: scale(0.98);
+}
+
+.btn-verde:disabled {
+  opacity: 0.65;
+}
+
+/* ================= ERRO ================= */
+
+.auth-feedback {
+  margin: 0 0 15px;
+
+  padding: 11px 13px;
+
+  border: 1px solid #f0c7c3;
+  border-radius: 10px;
+
+  background: #fff4f2;
+  color: #a33325;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ================= LINKS ================= */
+
+.bottom-links {
+  margin-top: 24px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+
+  text-align: center;
+}
+
+.link-button {
+  padding: 0;
+
+  border: none;
+
+  background: transparent;
+  color: #2ecc71;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.cadastro-link {
+  color: #888;
+
+  font-size: 12px;
+}
+
+/* ================= DESKTOP ================= */
+
+@media (min-width: 700px) {
+
+  .login-page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    min-height: 100vh;
+  }
+
+  .area-verde {
+    min-height: 100vh;
+
+    border-radius: 0;
+
+    padding: 50px;
+  }
+
+  .area-verde h1 {
+    font-size: 40px;
+  }
+
+  .area-formulario {
+    top: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 40px;
+  }
+}

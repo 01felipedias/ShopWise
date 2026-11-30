@@ -4,3 +4,9 @@ django-cors-headers==4.9.0
 djangorestframework==3.18.1
 Pillow>=10,<13
 sqlparse==0.6.1
+
+gunicorn
+uvicorn
+whitenoise
+dj-database-url
+psycopg2-binary

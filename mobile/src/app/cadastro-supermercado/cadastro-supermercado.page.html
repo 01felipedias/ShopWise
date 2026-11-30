@@ -1,0 +1,326 @@
+<ion-content [fullscreen]="true">
+
+  <div class="pagina-cadastro">
+
+    <header class="topo">
+
+      <button
+        type="button"
+        class="btn-voltar"
+        (click)="voltarLogin()"
+      >
+        ←
+      </button>
+
+      <img
+        src="assets/logoshopwise.png"
+        alt="ShopWise"
+        class="logo"
+      >
+
+      <div class="espaco"></div>
+
+    </header>
+
+
+    <main class="conteudo">
+
+      <section class="card-cadastro">
+
+        <div class="titulo">
+
+          <h1>
+            Cadastro de Supermercado
+          </h1>
+
+          <p>
+            Preencha os dados da sua loja para continuar.
+          </p>
+
+        </div>
+
+
+        <form (ngSubmit)="cadastrar()">
+
+          <h2>
+            Informações da Loja
+          </h2>
+
+
+          <div class="campo">
+
+            <label>
+              Nome da Loja *
+            </label>
+
+            <input
+              type="text"
+              name="nome"
+              [(ngModel)]="nome"
+              placeholder="Nome do supermercado"
+              required
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <label>
+              Nome do responsável
+            </label>
+
+            <input
+              type="text"
+              name="responsavel"
+              [(ngModel)]="responsavel"
+              placeholder="Nome do responsável"
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <label>CNPJ</label>
+
+            <input
+              type="text"
+              name="cnpj"
+              [(ngModel)]="cnpj"
+              placeholder="CNPJ"
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <label>
+              Razão Social
+            </label>
+
+            <input
+              type="text"
+              name="razaoSocial"
+              [(ngModel)]="razaoSocial"
+              placeholder="Razão Social"
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <label>
+              E-mail Comercial *
+            </label>
+
+            <input
+              type="email"
+              name="emailComercial"
+              [(ngModel)]="emailComercial"
+              placeholder="email@supermercado.com"
+              required
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <label>
+              Senha *
+            </label>
+
+            <input
+              type="password"
+              name="senha"
+              [(ngModel)]="senha"
+              placeholder="Crie uma senha"
+              required
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <label>
+              Telefone
+            </label>
+
+            <input
+              type="tel"
+              name="telefone"
+              [(ngModel)]="telefone"
+              placeholder="Telefone para contato"
+            >
+
+          </div>
+
+
+          <h2 class="titulo-localizacao">
+            Localização da Loja
+          </h2>
+
+
+          <div class="campo">
+
+            <label>CEP</label>
+
+            <input
+              type="text"
+              name="cep"
+              [(ngModel)]="cep"
+              placeholder="CEP"
+            >
+
+          </div>
+
+
+          <div class="linha">
+
+            <div class="campo">
+
+              <label>
+                Estado
+              </label>
+
+              <input
+                type="text"
+                name="estado"
+                [(ngModel)]="estado"
+                placeholder="PI"
+              >
+
+            </div>
+
+
+            <div class="campo">
+
+              <label>
+                Cidade
+              </label>
+
+              <input
+                type="text"
+                name="cidade"
+                [(ngModel)]="cidade"
+                placeholder="Cidade"
+              >
+
+            </div>
+
+          </div>
+
+
+          <div class="campo">
+
+            <label>
+              Bairro
+            </label>
+
+            <input
+              type="text"
+              name="bairro"
+              [(ngModel)]="bairro"
+              placeholder="Bairro"
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <label>
+              Endereço *
+            </label>
+
+            <input
+              type="text"
+              name="endereco"
+              [(ngModel)]="endereco"
+              placeholder="Rua, avenida..."
+              required
+            >
+
+          </div>
+
+
+          <div class="linha">
+
+            <div class="campo">
+
+              <label>
+                Número
+              </label>
+
+              <input
+                type="text"
+                name="numero"
+                [(ngModel)]="numero"
+                placeholder="Número"
+              >
+
+            </div>
+
+
+            <div class="campo">
+
+              <label>
+                Complemento
+              </label>
+
+              <input
+                type="text"
+                name="complemento"
+                [(ngModel)]="complemento"
+                placeholder="Complemento"
+              >
+
+            </div>
+
+          </div>
+
+
+          <p
+            class="mensagem-erro"
+            *ngIf="erro"
+          >
+            {{ erro }}
+          </p>
+
+
+          <button
+            type="submit"
+            class="btn-cadastrar"
+            [disabled]="cadastrando"
+          >
+
+            {{
+              cadastrando
+                ? 'Cadastrando...'
+                : 'Cadastrar Supermercado'
+            }}
+
+          </button>
+
+        </form>
+
+
+        <button
+          type="button"
+          class="btn-login"
+          (click)="voltarLogin()"
+        >
+          Já possui conta? Entrar
+        </button>
+
+      </section>
+
+    </main>
+
+  </div>
+
+</ion-content>

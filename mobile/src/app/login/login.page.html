@@ -1,0 +1,130 @@
+<ion-content [fullscreen]="true">
+
+  <main class="login-page">
+
+    <section class="area-verde">
+
+      <img
+        src="assets/logoshopwise.png"
+        alt="Logo ShopWise"
+        class="logo-shopwise"
+      >
+
+      <h1>
+        Entre e aproveite benefícios exclusivos
+      </h1>
+
+      <p>
+        Compare preços, acompanhe ofertas
+        e economize nas suas compras.
+      </p>
+
+    </section>
+
+
+    <section class="area-formulario">
+
+      <div class="card-login">
+
+        <h2>Bem-vindo de volta</h2>
+
+        <p class="subtitulo">
+          Faça login para continuar
+        </p>
+
+
+        <form (ngSubmit)="entrar()">
+
+          <div class="input-group">
+
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="Digite seu email"
+              autocomplete="email"
+              required
+            >
+
+          </div>
+
+
+          <div class="input-group">
+
+            <input
+              type="password"
+              name="senha"
+              [(ngModel)]="senha"
+              placeholder="Digite sua senha"
+              autocomplete="current-password"
+              required
+            >
+
+          </div>
+
+
+          <div class="esqueci-senha">
+            <span>
+              Esqueceu sua senha?
+            </span>
+          </div>
+
+
+          <p
+            class="auth-feedback"
+            *ngIf="erro"
+          >
+            {{ erro }}
+          </p>
+
+
+          <button
+            type="submit"
+            class="btn-verde"
+            [disabled]="carregando"
+          >
+
+            {{
+              carregando
+                ? 'Entrando...'
+                : 'Entrar'
+            }}
+
+          </button>
+
+        </form>
+
+
+        <div class="bottom-links">
+
+          <button
+            type="button"
+            class="link-button"
+            (click)="abrirCadastroCliente()"
+          >
+            Criar cadastro
+          </button>
+
+
+          <button
+            type="button"
+            class="link-button"
+            (click)="abrirLoginSupermercado()"
+          >
+            Entrar como supermercado
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <p class="rodape">
+        ShopWise · IFPI Campus Floriano
+      </p>
+
+    </section>
+
+  </main>
+
+</ion-content>

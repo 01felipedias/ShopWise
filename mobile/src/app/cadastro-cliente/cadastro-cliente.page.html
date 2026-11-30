@@ -1,0 +1,157 @@
+<ion-content [fullscreen]="true">
+
+  <main class="cadastro-page">
+
+    <section class="area-verde">
+
+      <img
+        src="assets/logoshopwise.png"
+        alt="ShopWise"
+        class="logo-shopwise"
+      >
+
+      <h1>
+        Crie sua conta e aproveite benefícios exclusivos
+      </h1>
+
+      <p>
+        Cadastre-se gratuitamente para acompanhar preços,
+        receber alertas e aproveitar os recursos do ShopWise.
+      </p>
+
+    </section>
+
+
+    <section class="area-formulario">
+
+      <div class="card-cadastro">
+
+        <h2>
+          Bem-vindo ao ShopWise!
+        </h2>
+
+        <p class="subtitulo">
+          Preencha os dados para continuar
+        </p>
+
+
+        <form (ngSubmit)="cadastrar()">
+
+          <div class="campo">
+
+            <input
+              type="text"
+              name="nome"
+              [(ngModel)]="nome"
+              placeholder="Digite seu nome"
+              required
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <input
+              type="text"
+              name="cpf"
+              [(ngModel)]="cpf"
+              placeholder="Digite seu CPF"
+              required
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="Digite seu e-mail"
+              required
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <input
+              type="text"
+              name="cep"
+              [(ngModel)]="cep"
+              placeholder="Digite seu CEP"
+              required
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <input
+              type="password"
+              name="senha"
+              [(ngModel)]="senha"
+              placeholder="Digite sua senha"
+              required
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <input
+              type="password"
+              name="confirmaSenha"
+              [(ngModel)]="confirmaSenha"
+              placeholder="Confirme sua senha"
+              required
+            >
+
+          </div>
+
+
+          <p
+            class="mensagem-erro"
+            *ngIf="erro"
+          >
+            {{ erro }}
+          </p>
+
+
+          <button
+            type="submit"
+            class="btn-cadastrar"
+            [disabled]="cadastrando"
+          >
+
+            {{
+              cadastrando
+                ? 'Cadastrando...'
+                : 'Cadastrar-se'
+            }}
+
+          </button>
+
+        </form>
+
+
+        <button
+          type="button"
+          class="btn-login"
+          (click)="voltarLogin()"
+        >
+          Já possui conta? Entrar
+        </button>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</ion-content>

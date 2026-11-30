@@ -1,0 +1,394 @@
+<ion-content [fullscreen]="true">
+
+  <div class="pagina-produtos">
+
+    <header class="topo-produtos">
+
+      <div class="topo-linha">
+
+        <button
+          type="button"
+          class="btn-voltar"
+          (click)="voltarPainel()"
+        >
+          ←
+        </button>
+
+        <img
+          src="assets/logoshopwise.png"
+          alt="ShopWise"
+          class="logo"
+        >
+
+        <div class="espaco-topo"></div>
+
+      </div>
+
+      <div class="cabecalho">
+
+        <span>SUPERMERCADO</span>
+
+        <h1>Meus Produtos</h1>
+
+        <p>
+          Cadastre e gerencie os produtos da sua loja.
+        </p>
+
+      </div>
+
+    </header>
+
+
+    <main class="conteudo">
+
+      <!-- FORMULÁRIO -->
+      <section class="card-formulario">
+
+        <div class="titulo-card">
+
+          <h2>
+            {{
+              produtoEditandoId !== null
+                ? 'Editar Produto'
+                : 'Novo Produto'
+            }}
+          </h2>
+
+          <p>
+            {{
+              produtoEditandoId !== null
+                ? 'Atualize os dados do produto selecionado.'
+                : 'Preencha os dados abaixo para adicionar ao catálogo.'
+            }}
+          </p>
+
+        </div>
+
+
+        <form (ngSubmit)="salvarProduto()">
+
+          <div class="campo">
+
+            <label>Nome do produto *</label>
+
+            <input
+              type="text"
+              name="nome"
+              [(ngModel)]="nome"
+              placeholder="Ex: Feijão Carioca 1kg"
+              required
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <label>Categoria *</label>
+
+            <select
+              name="categoria"
+              [(ngModel)]="categoria"
+              required
+            >
+
+              <option value="">
+                Selecione uma categoria
+              </option>
+
+              <option value="mercearia">
+                Mercearia
+              </option>
+
+              <option value="laticinios">
+                Laticínios
+              </option>
+
+              <option value="bebidas">
+                Bebidas
+              </option>
+
+              <option value="limpeza">
+                Limpeza
+              </option>
+
+            </select>
+
+          </div>
+
+
+          <div class="linha-campos">
+
+            <div class="campo">
+
+              <label>Preço (R$) *</label>
+
+              <input
+                type="number"
+                name="preco"
+                [(ngModel)]="preco"
+                step="0.01"
+                min="0"
+                placeholder="0,00"
+                required
+              >
+
+            </div>
+
+
+            <div class="campo">
+
+              <label>Estoque *</label>
+
+              <input
+                type="number"
+                name="estoque"
+                [(ngModel)]="estoque"
+                min="0"
+                placeholder="0"
+                required
+              >
+
+            </div>
+
+          </div>
+
+
+          <div class="campo">
+
+            <label>Tamanho da embalagem</label>
+
+            <input
+              type="text"
+              name="tamanhoEmbalagem"
+              [(ngModel)]="tamanhoEmbalagem"
+              placeholder="Ex: 1 kg, 500 ml"
+            >
+
+          </div>
+
+
+          <div class="campo">
+
+            <label>Descrição</label>
+
+            <textarea
+              name="descricao"
+              [(ngModel)]="descricao"
+              rows="3"
+              placeholder="Descrição breve do produto"
+            ></textarea>
+
+          </div>
+
+
+          <div class="campo">
+
+            <label>Foto do produto</label>
+
+            <label class="seletor-imagem">
+
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                (change)="selecionarImagem($event)"
+              >
+
+              <span>
+                {{
+                  nomeImagem ||
+                  (
+                    produtoEditandoId !== null
+                      ? 'Escolher nova imagem'
+                      : 'Escolher imagem'
+                  )
+                }}
+              </span>
+
+            </label>
+
+            <small>
+              JPG, PNG ou WebP. Máximo de 5 MB.
+            </small>
+
+          </div>
+
+
+          <p
+            class="mensagem erro"
+            *ngIf="erro"
+          >
+            {{ erro }}
+          </p>
+
+
+          <p
+            class="mensagem sucesso"
+            *ngIf="sucesso"
+          >
+            {{ sucesso }}
+          </p>
+
+
+          <div class="acoes-formulario">
+
+            <button
+              type="submit"
+              class="btn-cadastrar"
+              [disabled]="salvando"
+            >
+
+              {{
+                salvando
+                  ? 'Salvando...'
+                  : (
+                      produtoEditandoId !== null
+                        ? 'Salvar Alterações'
+                        : 'Cadastrar Produto'
+                    )
+              }}
+
+            </button>
+
+
+            <button
+              *ngIf="produtoEditandoId !== null"
+              type="button"
+              class="btn-cancelar"
+              (click)="cancelarEdicao()"
+            >
+              Cancelar edição
+            </button>
+
+          </div>
+
+        </form>
+
+      </section>
+
+
+      <!-- LISTA DE PRODUTOS -->
+      <section class="secao-lista">
+
+        <div class="titulo-lista">
+
+          <div>
+
+            <h2>Produtos cadastrados</h2>
+
+            <p>
+              {{ produtos.length }} produto(s) no catálogo
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="estado-info"
+          *ngIf="carregando"
+        >
+          Carregando produtos...
+        </div>
+
+
+        <div
+          class="lista-vazia"
+          *ngIf="!carregando && produtos.length === 0"
+        >
+          Nenhum produto cadastrado ainda.
+        </div>
+
+
+        <div
+          class="lista-produtos"
+          *ngIf="!carregando && produtos.length > 0"
+        >
+
+          <article
+            class="produto-card"
+            *ngFor="let produto of produtos"
+          >
+
+            <div class="produto-foto">
+
+              <img
+                *ngIf="produto.imagem"
+                [src]="produto.imagem"
+                [alt]="produto.nome"
+              >
+
+              <span *ngIf="!produto.imagem">
+                Sem imagem
+              </span>
+
+            </div>
+
+
+            <div class="produto-dados">
+
+              <span class="categoria">
+                {{ produto.categoria }}
+              </span>
+
+              <h3>
+                {{ produto.nome }}
+              </h3>
+
+              <p *ngIf="produto.tamanho_embalagem">
+                {{ produto.tamanho_embalagem }}
+              </p>
+
+              <div class="produto-meta">
+
+                <strong>
+                  {{ formatarPreco(produto.preco) }}
+                </strong>
+
+                <span>
+                  Estoque: {{ produto.estoque }}
+                </span>
+
+              </div>
+
+
+              <div class="produto-acoes">
+
+                <button
+                  type="button"
+                  class="btn-editar"
+                  (click)="editarProduto(produto)"
+                >
+                  Editar
+                </button>
+
+
+                <button
+                  type="button"
+                  class="btn-excluir"
+                  [disabled]="excluindoId === produto.id"
+                  (click)="excluirProduto(produto)"
+                >
+                  {{
+                    excluindoId === produto.id
+                      ? 'Excluindo...'
+                      : 'Excluir'
+                  }}
+                </button>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+</ion-content>

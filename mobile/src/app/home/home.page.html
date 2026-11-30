@@ -1,0 +1,365 @@
+<ion-content [fullscreen]="true">
+
+  <div class="app-home">
+
+    <!-- TOPO -->
+    <header class="topo">
+
+      <div class="topo-linha">
+
+        <img
+          src="assets/logoshopwise.png"
+          alt="ShopWise"
+          class="logo"
+        >
+
+        <button class="perfil-btn">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+
+      </div>
+
+
+      <div class="saudacao">
+
+        <span>
+          Olá, {{ nomeCliente }}
+        </span>
+
+        <strong>
+          Encontre o melhor preço
+        </strong>
+
+      </div>
+
+
+      <div class="busca">
+
+        <svg viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line
+            x1="21"
+            y1="21"
+            x2="16.65"
+            y2="16.65">
+          </line>
+        </svg>
+
+        <input
+          type="text"
+          placeholder="Pesquise um produto..."
+        >
+
+      </div>
+
+    </header>
+
+
+    <main class="conteudo">
+
+      <!-- RESUMO -->
+      <section class="resumo">
+
+        <div class="resumo-card">
+
+          <strong>
+            {{
+              carregandoProdutos
+                ? '...'
+                : produtos.length
+            }}
+          </strong>
+
+          <span>
+            Produtos disponíveis
+          </span>
+
+        </div>
+
+
+        <div class="resumo-card">
+
+          <strong>
+            {{
+              carregandoSupermercados
+                ? '...'
+                : supermercados.length
+            }}
+          </strong>
+
+          <span>
+            Supermercados
+          </span>
+
+        </div>
+
+      </section>
+
+
+      <!-- SUPERMERCADOS -->
+      <section class="secao">
+
+        <div class="titulo-secao">
+
+          <div>
+
+            <h2>
+              Supermercados
+            </h2>
+
+            <p>
+              Lojas cadastradas no ShopWise
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="estado-info"
+          *ngIf="carregandoSupermercados"
+        >
+          Carregando supermercados...
+        </div>
+
+
+        <div
+          class="mercados"
+          *ngIf="
+            !carregandoSupermercados &&
+            supermercados.length > 0
+          "
+        >
+
+          <div
+            class="mercado-card"
+            *ngFor="let mercado of supermercados"
+          >
+
+            <div class="mercado-logo">
+
+              {{
+                inicialMercado(
+                  mercado.nome
+                )
+              }}
+
+            </div>
+
+
+            <strong>
+              {{ mercado.nome }}
+            </strong>
+
+
+            <span *ngIf="mercado.bairro">
+              {{ mercado.bairro }}
+            </span>
+
+
+            <small *ngIf="mercado.cidade">
+
+              {{ mercado.cidade }}
+
+              <ng-container
+                *ngIf="mercado.estado"
+              >
+                - {{ mercado.estado }}
+              </ng-container>
+
+            </small>
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="lista-vazia"
+          *ngIf="
+            !carregandoSupermercados &&
+            supermercados.length === 0
+          "
+        >
+          Nenhum supermercado cadastrado.
+        </div>
+
+      </section>
+
+
+      <!-- PRODUTOS -->
+      <section class="secao ofertas">
+
+        <div class="titulo-secao">
+
+          <div>
+
+            <h2>
+              Ofertas recentes
+            </h2>
+
+            <p>
+              Produtos cadastrados pelos supermercados
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="estado-info"
+          *ngIf="carregandoProdutos"
+        >
+          Carregando produtos...
+        </div>
+
+
+        <div
+          class="produto-grid"
+          *ngIf="
+            !carregandoProdutos &&
+            produtos.length > 0
+          "
+        >
+
+          <article
+            class="produto-card"
+            *ngFor="let produto of produtos"
+          >
+
+            <div class="produto-imagem">
+
+              <img
+                *ngIf="produto.imagem"
+                [src]="produto.imagem"
+                [alt]="produto.nome"
+              >
+
+
+              <span
+                *ngIf="!produto.imagem"
+              >
+                Sem imagem
+              </span>
+
+            </div>
+
+
+            <div class="produto-info">
+
+              <span class="mercado-nome">
+                {{ produto.supermercado.nome }}
+              </span>
+
+
+              <h3>
+                {{ produto.nome }}
+              </h3>
+
+
+              <p
+                *ngIf="produto.tamanho_embalagem"
+              >
+                {{ produto.tamanho_embalagem }}
+              </p>
+
+
+              <strong class="produto-preco">
+
+                {{
+                  formatarPreco(
+                    produto.preco
+                  )
+                }}
+
+              </strong>
+
+
+              <p
+                *ngIf="produto.descricao"
+              >
+                {{ produto.descricao }}
+              </p>
+
+            </div>
+
+          </article>
+
+        </div>
+
+
+        <div
+          class="lista-vazia"
+          *ngIf="
+            !carregandoProdutos &&
+            produtos.length === 0
+          "
+        >
+          Nenhum produto cadastrado ainda.
+        </div>
+
+      </section>
+
+    </main>
+
+
+    <!-- MENU -->
+    <nav class="menu-inferior">
+
+      <button class="menu-item ativo">
+
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+
+        <span>Início</span>
+
+      </button>
+
+
+      <button class="menu-item">
+
+        <svg viewBox="0 0 24 24">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+
+        <span>Alertas</span>
+
+      </button>
+
+
+      <button class="menu-item">
+
+        <svg viewBox="0 0 24 24">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+        </svg>
+
+        <span>Pedidos</span>
+
+      </button>
+
+
+      <button class="menu-item">
+
+        <svg viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+
+        <span>Perfil</span>
+
+      </button>
+
+    </nav>
+
+  </div>
+
+</ion-content>

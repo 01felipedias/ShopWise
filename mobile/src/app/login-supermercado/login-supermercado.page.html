@@ -1,0 +1,115 @@
+<ion-content [fullscreen]="true">
+
+  <main class="login-page">
+
+    <section class="area-verde">
+
+      <img
+        src="assets/logoshopwise.png"
+        alt="ShopWise"
+        class="logo-shopwise"
+      >
+
+      <h1>
+        Gerencie sua loja de forma simples
+      </h1>
+
+      <p>
+        Cadastre produtos, atualize preços,
+        acompanhe pedidos e gerencie seu
+        supermercado dentro do ShopWise.
+      </p>
+
+    </section>
+
+
+    <section class="area-formulario">
+
+      <div class="card-login">
+
+        <h2>
+          Login do Lojista
+        </h2>
+
+        <p class="subtitulo">
+          Acesse sua conta para gerenciar
+          seu supermercado
+        </p>
+
+
+        <form (ngSubmit)="entrar()">
+
+          <div class="input-group">
+
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="Digite seu e-mail comercial"
+              autocomplete="email"
+              required
+            >
+
+          </div>
+
+
+          <div class="input-group">
+
+            <input
+              type="password"
+              name="senha"
+              [(ngModel)]="senha"
+              placeholder="Digite sua senha"
+              autocomplete="current-password"
+              required
+            >
+
+          </div>
+
+
+          <p
+            class="auth-feedback"
+            *ngIf="erro"
+          >
+            {{ erro }}
+          </p>
+
+
+          <button
+            type="submit"
+            class="btn-verde"
+            [disabled]="carregando"
+          >
+            {{ carregando ? 'Entrando...' : 'Entrar' }}
+          </button>
+
+        </form>
+
+
+        <div class="bottom-links">
+
+          <button
+            type="button"
+            class="link-button"
+            (click)="voltarCliente()"
+          >
+            Voltar para o login do usuário
+          </button>
+
+          <button
+            type="button"
+            class="link-button"
+            (click)="abrirCadastro()"
+          >
+            Cadastrar Supermercado
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</ion-content>

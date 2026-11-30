@@ -1,0 +1,261 @@
+ion-content {
+  --background: #f4f7f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.pagina-cadastro {
+  min-height: 100%;
+
+  background: #f4f7f6;
+
+  font-family: Arial, sans-serif;
+}
+
+
+/* ================= TOPO ================= */
+
+.topo {
+  height: 180px;
+
+  padding: 20px;
+
+  display: grid;
+  grid-template-columns: 42px 1fr 42px;
+
+  align-items: start;
+
+  background: #2ecc71;
+}
+
+
+.logo {
+  width: 170px;
+  max-width: 100%;
+
+  justify-self: center;
+
+  object-fit: contain;
+}
+
+
+.btn-voltar {
+  width: 42px;
+  height: 42px;
+
+  border: none;
+  border-radius: 50%;
+
+  background:
+    rgba(255, 255, 255, 0.2);
+
+  color: white;
+
+  font-size: 23px;
+}
+
+
+.espaco {
+  width: 42px;
+}
+
+
+/* ================= CONTEÚDO ================= */
+
+.conteudo {
+  width: 100%;
+  max-width: 650px;
+
+  margin: -55px auto 0;
+
+  padding: 0 20px 40px;
+}
+
+
+.card-cadastro {
+  padding: 25px 22px;
+
+  background: white;
+
+  border-radius: 20px;
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.10);
+}
+
+
+.titulo {
+  margin-bottom: 28px;
+
+  text-align: center;
+}
+
+
+.titulo h1 {
+  margin: 0 0 7px;
+
+  color: #333;
+
+  font-size: 24px;
+  font-weight: 800;
+}
+
+
+.titulo p {
+  margin: 0;
+
+  color: #999;
+
+  font-size: 13px;
+}
+
+
+form h2 {
+  margin: 22px 0 16px;
+
+  color: #333;
+
+  font-size: 16px;
+  font-weight: 800;
+}
+
+
+form h2:first-child {
+  margin-top: 0;
+}
+
+
+.titulo-localizacao {
+  padding-top: 8px;
+
+  border-top: 1px solid #eee;
+}
+
+
+/* ================= CAMPOS ================= */
+
+.campo {
+  margin-bottom: 16px;
+}
+
+
+.campo label {
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: #555;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+
+.campo input {
+  width: 100%;
+
+  padding: 14px;
+
+  border: 1px solid #ddd;
+  border-radius: 11px;
+
+  outline: none;
+
+  background: white;
+  color: #333;
+
+  font-size: 14px;
+}
+
+
+.campo input:focus {
+  border-color: #2ecc71;
+
+  box-shadow:
+    0 0 0 3px rgba(46, 204, 113, 0.12);
+}
+
+
+.linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  gap: 12px;
+}
+
+
+/* ================= ERRO ================= */
+
+.mensagem-erro {
+  padding: 12px;
+
+  border: 1px solid #f0c7c3;
+  border-radius: 10px;
+
+  background: #fff4f2;
+  color: #a33325;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* ================= BOTÕES ================= */
+
+.btn-cadastrar {
+  width: 100%;
+
+  margin-top: 7px;
+
+  padding: 16px;
+
+  border: none;
+  border-radius: 11px;
+
+  background: #2ecc71;
+  color: white;
+
+  font-size: 16px;
+  font-weight: 800;
+}
+
+
+.btn-cadastrar:active {
+  background: #27ae60;
+
+  transform: scale(0.98);
+}
+
+
+.btn-cadastrar:disabled {
+  opacity: 0.65;
+}
+
+
+.btn-login {
+  width: 100%;
+
+  margin-top: 20px;
+  padding: 10px;
+
+  border: none;
+
+  background: transparent;
+  color: #2ecc71;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+
+/* ================= TELAS MAIORES ================= */
+
+@media (min-width: 650px) {
+
+  .card-cadastro {
+    padding: 35px;
+  }
+
+}

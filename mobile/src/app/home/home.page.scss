@@ -1,0 +1,439 @@
+ion-content {
+  --background: #f4f7f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.app-home {
+  min-height: 100%;
+  padding-bottom: 85px;
+  background: #f4f7f6;
+  font-family: Arial, sans-serif;
+}
+
+/* ================= TOPO ================= */
+
+.topo {
+  background: #2ecc71;
+  padding: 20px 20px 28px;
+  border-radius: 0 0 28px 28px;
+}
+
+.topo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  width: 145px;
+  height: auto;
+  max-height: 50px;
+  object-fit: contain;
+}
+
+.perfil-btn {
+  width: 42px;
+  height: 42px;
+
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.perfil-btn svg {
+  width: 22px;
+  height: 22px;
+
+  fill: none !important;
+  stroke: white;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ================= SAUDAÇÃO ================= */
+
+.saudacao {
+  margin-top: 24px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.saudacao span {
+  color: white;
+  font-size: 14px;
+}
+
+.saudacao strong {
+  color: #222;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+/* ================= BUSCA ================= */
+
+.busca {
+  width: 100%;
+  height: 52px;
+
+  margin-top: 20px;
+  padding: 0 15px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  background: white;
+  border-radius: 14px;
+
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.busca svg {
+  width: 21px;
+  height: 21px;
+
+  flex-shrink: 0;
+
+  fill: none !important;
+  stroke: #2ecc71;
+  stroke-width: 2;
+}
+
+.busca input {
+  width: 100%;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+  color: #333;
+
+  font-size: 15px;
+}
+
+.busca input::placeholder {
+  color: #999;
+}
+
+/* ================= CONTEÚDO ================= */
+
+.conteudo {
+  width: 100%;
+  max-width: 650px;
+
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* ================= ESTADOS ================= */
+
+.estado-info,
+.lista-vazia {
+  width: 100%;
+  padding: 25px;
+
+  background: white;
+  border-radius: 15px;
+
+  color: #777;
+  text-align: center;
+
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.erro-home p {
+  margin: 0 0 15px;
+}
+
+.erro-home button {
+  border: none;
+  border-radius: 10px;
+
+  padding: 11px 18px;
+
+  background: #2ecc71;
+  color: white;
+
+  font-weight: bold;
+}
+
+/* ================= RESUMO ================= */
+
+.resumo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.resumo-card {
+  padding: 18px 10px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  background: white;
+  border-radius: 16px;
+
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.resumo-card strong {
+  color: #2ecc71;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.resumo-card span {
+  margin-top: 4px;
+
+  color: #777;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ================= SEÇÕES ================= */
+
+.secao {
+  margin-top: 30px;
+}
+
+.titulo-secao {
+  margin-bottom: 16px;
+}
+
+.titulo-secao h2 {
+  margin: 0;
+
+  color: #333;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.titulo-secao p {
+  margin: 4px 0 0;
+
+  color: #888;
+  font-size: 12px;
+}
+
+/* ================= SUPERMERCADOS ================= */
+
+.mercados {
+  display: flex;
+  gap: 16px;
+
+  overflow-x: auto;
+
+  padding: 3px 2px 10px;
+
+  scrollbar-width: none;
+}
+
+.mercados::-webkit-scrollbar {
+  display: none;
+}
+
+.mercado-card {
+  min-width: 110px;
+  max-width: 120px;
+
+  padding: 14px 10px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  background: white;
+  border-radius: 16px;
+
+  text-align: center;
+
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.mercado-logo {
+  width: 62px;
+  height: 62px;
+
+  margin-bottom: 9px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid #e4eee8;
+  border-radius: 50%;
+
+  background: #f1faf5;
+  color: #2ecc71;
+
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.mercado-card strong {
+  color: #333;
+  font-size: 12px;
+}
+
+.mercado-card span,
+.mercado-card small {
+  margin-top: 3px;
+
+  color: #888;
+  font-size: 10px;
+}
+
+/* ================= PRODUTOS ================= */
+
+.produto-grid {
+  display: grid;
+  gap: 15px;
+}
+
+.produto-card {
+  overflow: hidden;
+
+  display: grid;
+  grid-template-columns: 115px 1fr;
+
+  background: white;
+  border-radius: 17px;
+
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.produto-imagem {
+  min-height: 145px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #eef8f2;
+
+  color: #999;
+  font-size: 11px;
+}
+
+.produto-imagem img {
+  width: 100%;
+  height: 100%;
+
+  min-height: 145px;
+
+  object-fit: cover;
+}
+
+.produto-info {
+  padding: 15px;
+}
+
+.mercado-nome {
+  color: #2ecc71;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.produto-info h3 {
+  margin: 5px 0;
+
+  color: #333;
+
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.produto-info p {
+  margin: 5px 0;
+
+  color: #777;
+
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.produto-preco {
+  display: block;
+
+  margin: 8px 0;
+
+  color: #2ecc71;
+
+  font-size: 19px;
+  font-weight: 800;
+}
+
+/* ================= MENU INFERIOR ================= */
+
+.menu-inferior {
+  position: fixed;
+
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  z-index: 1000;
+
+  height: 70px;
+
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+
+  background: white;
+
+  border-top: 1px solid #eee;
+
+  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.menu-item {
+  padding: 0;
+
+  border: none;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+
+  background: transparent;
+  color: #999;
+}
+
+.menu-item svg {
+  width: 22px;
+  height: 22px;
+
+  fill: none !important;
+  stroke: currentColor;
+  stroke-width: 2;
+
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu-item span {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.menu-item.ativo {
+  color: #2ecc71;
+}

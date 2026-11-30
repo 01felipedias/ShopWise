@@ -1,0 +1,510 @@
+ion-content {
+  --background: #f4f7f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.pagina-produtos {
+  min-height: 100%;
+  background: #f4f7f6;
+  font-family: Arial, sans-serif;
+}
+
+/* ================= TOPO ================= */
+
+.topo-produtos {
+  padding: 20px 20px 30px;
+
+  background: #2ecc71;
+
+  border-radius: 0 0 28px 28px;
+}
+
+.topo-linha {
+  display: grid;
+  grid-template-columns: 42px 1fr 42px;
+
+  align-items: center;
+}
+
+.btn-voltar {
+  width: 42px;
+  height: 42px;
+
+  border: 0;
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.logo {
+  width: 145px;
+  max-height: 50px;
+
+  justify-self: center;
+
+  object-fit: contain;
+}
+
+.espaco-topo {
+  width: 42px;
+}
+
+.cabecalho {
+  margin-top: 25px;
+}
+
+.cabecalho span {
+  color: rgba(255, 255, 255, 0.85);
+
+  font-size: 11px;
+  font-weight: 800;
+
+  letter-spacing: 1px;
+}
+
+.cabecalho h1 {
+  margin: 6px 0 5px;
+
+  color: #222;
+
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.cabecalho p {
+  margin: 0;
+
+  color: white;
+
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* ================= CONTEÚDO ================= */
+
+.conteudo {
+  width: 100%;
+  max-width: 650px;
+
+  margin: 0 auto;
+
+  padding: 20px;
+}
+
+/* ================= FORMULÁRIO ================= */
+
+.card-formulario {
+  padding: 22px;
+
+  background: white;
+
+  border-radius: 18px;
+
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.titulo-card {
+  margin-bottom: 22px;
+}
+
+.titulo-card h2 {
+  margin: 0;
+
+  color: #333;
+
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.titulo-card p {
+  margin: 5px 0 0;
+
+  color: #888;
+
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.campo {
+  margin-bottom: 17px;
+}
+
+.campo label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #444;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+
+  padding: 14px;
+
+  border: 1px solid #dddddd;
+  border-radius: 11px;
+
+  outline: none;
+
+  background: white;
+  color: #333;
+
+  font-size: 14px;
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+  border-color: #2ecc71;
+
+  box-shadow:
+    0 0 0 3px rgba(46, 204, 113, 0.12);
+}
+
+.campo input::placeholder,
+.campo textarea::placeholder {
+  color: #aaa;
+}
+
+/* ================= PREÇO / ESTOQUE ================= */
+
+.linha-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  gap: 12px;
+}
+
+/* ================= FOTO ================= */
+
+.seletor-imagem {
+  min-height: 52px;
+
+  padding: 12px 14px;
+
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px dashed #2ecc71;
+  border-radius: 11px;
+
+  background: #f2fbf6;
+  color: #27ae60;
+
+  text-align: center;
+
+  cursor: pointer;
+}
+
+.seletor-imagem input {
+  display: none;
+}
+
+.seletor-imagem span {
+  margin: 0;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.campo small {
+  display: block;
+
+  margin-top: 6px;
+
+  color: #999;
+
+  font-size: 10px;
+}
+
+/* ================= MENSAGENS ================= */
+
+.mensagem {
+  margin: 0 0 15px;
+
+  padding: 11px 13px;
+
+  border-radius: 10px;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mensagem.erro {
+  border: 1px solid #f1c5c0;
+
+  background: #fff4f2;
+  color: #a33325;
+}
+
+.mensagem.sucesso {
+  border: 1px solid #bfe8cf;
+
+  background: #effaf3;
+  color: #26834e;
+}
+
+/* ================= BOTÃO ================= */
+
+.btn-cadastrar {
+  width: 100%;
+
+  padding: 16px;
+
+  border: none;
+  border-radius: 11px;
+
+  background: #2ecc71;
+  color: white;
+
+  font-size: 16px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.btn-cadastrar:active {
+  background: #27ae60;
+
+  transform: scale(0.98);
+}
+
+.btn-cadastrar:disabled {
+  opacity: 0.65;
+}
+
+/* ================= LISTA ================= */
+
+.secao-lista {
+  margin-top: 30px;
+}
+
+.titulo-lista {
+  margin-bottom: 15px;
+}
+
+.titulo-lista h2 {
+  margin: 0;
+
+  color: #333;
+
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.titulo-lista p {
+  margin: 4px 0 0;
+
+  color: #888;
+
+  font-size: 12px;
+}
+
+/* ================= ESTADOS ================= */
+
+.estado-info,
+.lista-vazia {
+  padding: 24px;
+
+  background: white;
+
+  border-radius: 15px;
+
+  color: #777;
+
+  text-align: center;
+
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+/* ================= CARDS DE PRODUTO ================= */
+
+.lista-produtos {
+  display: flex;
+  flex-direction: column;
+
+  gap: 13px;
+}
+
+.produto-card {
+  overflow: hidden;
+
+  display: grid;
+  grid-template-columns: 105px 1fr;
+
+  background: white;
+
+  border-radius: 16px;
+
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.produto-foto {
+  min-height: 125px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #eff9f3;
+  color: #999;
+
+  font-size: 10px;
+}
+
+.produto-foto img {
+  width: 100%;
+  height: 100%;
+
+  min-height: 125px;
+
+  object-fit: cover;
+}
+
+.produto-dados {
+  padding: 14px;
+}
+
+.categoria {
+  color: #2ecc71;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  text-transform: uppercase;
+}
+
+.produto-dados h3 {
+  margin: 4px 0;
+
+  color: #333;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.produto-dados p {
+  margin: 3px 0;
+
+  color: #888;
+
+  font-size: 11px;
+}
+
+.produto-meta {
+  margin-top: 9px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+}
+
+.produto-meta strong {
+  color: #2ecc71;
+
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.produto-meta span {
+  color: #777;
+
+  font-size: 11px;
+}
+
+/* ================= TELAS MAIORES ================= */
+
+@media (min-width: 650px) {
+
+  .topo-produtos {
+    padding-left: calc((100% - 650px) / 2);
+    padding-right: calc((100% - 650px) / 2);
+  }
+
+  .card-formulario {
+    padding: 28px;
+  }
+}
+
+/* ================= AÇÕES DO FORMULÁRIO ================= */
+
+.acoes-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-cancelar {
+  width: 100%;
+
+  padding: 14px;
+
+  border: 1px solid #ddd;
+  border-radius: 11px;
+
+  background: white;
+  color: #666;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+
+/* ================= AÇÕES DO PRODUTO ================= */
+
+.produto-acoes {
+  margin-top: 12px;
+
+  display: flex;
+  gap: 8px;
+}
+
+.btn-editar,
+.btn-excluir {
+  flex: 1;
+
+  padding: 9px 10px;
+
+  border: none;
+  border-radius: 8px;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.btn-editar {
+  background: #eef9f2;
+  color: #27ae60;
+}
+
+.btn-excluir {
+  background: #fff0ee;
+  color: #d64535;
+}
+
+.btn-excluir:disabled {
+  opacity: 0.6;
+}
