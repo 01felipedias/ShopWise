@@ -232,6 +232,19 @@ a.mp-opcao-card:focus-visible {
     min-width: 190px;
 }
 
+.mp-product-inactive {
+    display: inline-flex;
+    margin-left: .45rem;
+    padding: .18rem .45rem;
+    border: 1px solid #f1d2aa;
+    border-radius: 999px;
+    background: #fff7ed;
+    color: #9a5b16;
+    font-size: .68rem;
+    font-weight: 750;
+    vertical-align: middle;
+}
+
 .mp-product-thumb,
 .mp-product-placeholder {
     display: grid;
@@ -327,7 +340,12 @@ a.mp-opcao-card:focus-visible {
     color: #168a4b;
 }
 
-.mp-action-link[data-editar]:hover {
+.mp-action-link[data-alterar-status] {
+    color: #168a4b;
+}
+
+.mp-action-link[data-editar]:hover,
+.mp-action-link[data-alterar-status]:hover {
     color: #106d3a;
     text-decoration: underline;
 }

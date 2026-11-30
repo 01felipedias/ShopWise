@@ -23,7 +23,7 @@
         rel="stylesheet"
         href="{% static 'styles/manter-produtos.css' %}"
     >
-    <link rel="stylesheet" href="{% static 'styles/ui-feedback.css' %}">
+    <link rel="stylesheet" href="{% static 'styles/ui-feedback.css' %}?v=toast-compact-1">
     <link rel="stylesheet" href="{% static 'styles/seller-mobile-nav.css' %}">
     <script src="{% static 'utils/ui-feedback.js' %}"></script>
 
@@ -1208,11 +1208,14 @@
                 .normalize('NFD')
                 .replace(/[\u0300-\u036f]/g, '')
                 .toLowerCase();
-            const logo = nomeNormalizado.includes('sao jorge') || nomeNormalizado === 'jorge'
+            const logo = dados.imagem
+                || (nomeNormalizado.includes('sao jorge') || nomeNormalizado === 'jorge'
                 ? "{% static 'assets/sao-jorge-super.png' %}"
                 : nomeNormalizado.includes('quaresma')
                     ? "{% static 'assets/quaresma-logo.png' %}"
-                    : '';
+                    : nomeNormalizado.includes('mix') || nomeNormalizado.includes('mateus')
+                        ? "{% static 'assets/mix.png' %}"
+                        : '');
 
             if (logo) {
                 const imagem = document.createElement('img');

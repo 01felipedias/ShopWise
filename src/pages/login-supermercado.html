@@ -17,10 +17,11 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'styles/style.css' %}"
+        href="{% static 'styles/style.css' %}?v=auth-polish-1"
     >
 
     <script src="{% static 'utils/shopwise-api.js' %}"></script>
+    <script src="{% static 'utils/auth-forms.js' %}" defer></script>
 </head>
 
 
@@ -89,31 +90,20 @@
 
 
 
-            <form id="lsLoginForm">
+            <form id="lsLoginForm" class="auth-form">
 
 
-                <div class="input-group">
-
-                    <input
-                        name="email"
-                        type="email"
-                        placeholder="Digite seu e-mail comercial"
-                        required
-                    >
-
+                <div class="input-group auth-field">
+                    <label for="loginSupermercadoEmail">E-mail comercial</label>
+                    <input id="loginSupermercadoEmail" name="email" type="email" placeholder="loja@exemplo.com" autocomplete="username" required>
                 </div>
 
-
-
-                <div class="input-group">
-
-                    <input
-                        name="senha"
-                        type="password"
-                        placeholder="Digite sua senha"
-                        required
-                    >
-
+                <div class="input-group auth-field">
+                    <label for="loginSupermercadoSenha">Senha</label>
+                    <div class="password-input-wrap">
+                        <input id="loginSupermercadoSenha" name="senha" type="password" placeholder="Sua senha" autocomplete="current-password" data-password-toggle required>
+                        <button class="password-toggle" type="button" data-toggle-password aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+                    </div>
                 </div>
 
 

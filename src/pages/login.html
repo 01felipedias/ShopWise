@@ -9,8 +9,9 @@
 
     <title>ShopWise - Login</title>
 
-    <link rel="stylesheet" href="{% static 'styles/style.css' %}">
+    <link rel="stylesheet" href="{% static 'styles/style.css' %}?v=auth-polish-1">
     <script src="{% static 'utils/shopwise-api.js' %}"></script>
+    <script src="{% static 'utils/auth-forms.js' %}" defer></script>
 </head>
 
 <body>
@@ -51,43 +52,18 @@
             </p>
 
 
-            <button class="btn-branco" type="button">
-                <img
-                    src="{% static 'assets/icones/google.png' %}"
-                    alt="Ícone Google"
-                >
-                Continuar com Google
-            </button>
-
-
-            <div class="divider">
-                <span>ou</span>
-            </div>
-
-
-            <form id="formLoginCliente">
-
-                <div class="input-group">
-
-                    <input
-                        type="email"
-                        name="email"
-                        placeholder="Digite seu email"
-                        required
-                    >
-
+            <form id="formLoginCliente" class="auth-form">
+                <div class="input-group auth-field">
+                    <label for="loginEmail">E-mail</label>
+                    <input id="loginEmail" type="email" name="email" placeholder="voce@exemplo.com" autocomplete="email" required>
                 </div>
 
-
-                <div class="input-group">
-
-                    <input
-                        type="password"
-                        name="senha"
-                        placeholder="Digite sua senha"
-                        required
-                    >
-
+                <div class="input-group auth-field">
+                    <label for="loginSenha">Senha</label>
+                    <div class="password-input-wrap">
+                        <input id="loginSenha" type="password" name="senha" placeholder="Sua senha" autocomplete="current-password" data-password-toggle required>
+                        <button class="password-toggle" type="button" data-toggle-password aria-label="Mostrar senha" aria-pressed="false">Mostrar</button>
+                    </div>
                 </div>
 
 

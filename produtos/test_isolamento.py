@@ -132,7 +132,7 @@ class TestesIsolamento(TestCase):
         for mercado in resposta.data:
             self.assertEqual(
                 set(mercado.keys()),
-                {'id', 'nome', 'cidade', 'estado', 'bairro'}
+                {'id', 'nome', 'imagem', 'cidade', 'estado', 'bairro'}
             )
 
     def test_feed_permanece_publico(self):

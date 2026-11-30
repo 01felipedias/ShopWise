@@ -7,9 +7,9 @@
     <meta name="description" content="ShopWise - Compare preços entre os principais supermercados da região e economize nas suas compras diárias.">
     <title>ShopWise - Feed de Produtos</title>
     
-    <link rel="stylesheet" href="{% static 'styles/feed.css' %}">
+    <link rel="stylesheet" href="{% static 'styles/feed.css' %}?v=home-search-centered-3">
     <link rel="stylesheet" href="{% static 'styles/baners.css' %}">
-    <link rel="stylesheet" href="{% static 'styles/ui-feedback.css' %}">
+    <link rel="stylesheet" href="{% static 'styles/ui-feedback.css' %}?v=toast-compact-1">
     <script src="{% static 'utils/shopwise-api.js' %}"></script>
     <script src="{% static 'utils/ui-feedback.js' %}"></script>
 </head>
@@ -20,73 +20,11 @@
 
     <div class="app-layout">
         
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-logo">
-                <div class="sidebar-toggle-btn" id="desktopMenuToggle" role="button" tabindex="0" aria-label="Alternar menu lateral">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <line x1="3" y1="18" x2="21" y2="18"></line>
-                    </svg>
-                </div>
-
-                <a href="feedproduto.html" aria-label="Ir para a página inicial">
-                    <img 
-                        src="{% static 'assets/img/logoshopwise.png' %}" 
-                        alt="ShopWise" 
-                        class="sidebar-full-logo" 
-                        onerror="this.onerror=null; this.src='https://placehold.co/120x35/2ECC71/ffffff?text=ShopWise';"
-                    >
-                </a>
-            </div>
-
-            <nav class="sidebar-nav">
-                <a href="feedproduto.html" class="nav-item active" aria-label="Página Inicial">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                    </svg>
-                    <span>Início</span>
-                </a>
-                
-                <a href="AlertaPreco.html" class="nav-item" aria-label="Seus Alertas">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                    </svg>
-                    <span>Alertas</span>
-                </a>
-
-                <a href="perfil.html" class="nav-item" aria-label="Seu Perfil">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                    <span>Perfil</span>
-                </a>
-
-                <a href="cupons.html" class="nav-item" aria-label="Seu Cashback">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                    <span>Cashback</span>
-                </a>
-
-                <a href="pedidos.html" class="nav-item" aria-label="Seus Pedidos">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <path d="M16 10a4 4 0 0 1-8 0"></path>
-                    </svg>
-                    <span>Pedidos</span>
-                </a>
-            </nav>
-        </aside>
+        {% include '_sidebar.html' with active='inicio' %}
 
         <div class="main-content">
             
-            <header class="navbar" role="banner">
+            <header class="navbar home-navbar" role="banner">
                 <div class="nav-container">
                     <div class="nav-top">
                         <div class="menu-icon" id="mobileMenuToggle" role="button" tabindex="0" aria-label="Alternar menu lateral">
@@ -138,50 +76,37 @@
 
             <main class="page-container" role="main">
                 
-                <section class="hero-shopwise" aria-label="Resumo da busca ShopWise">
+                <section class="hero-shopwise" aria-label="Destaques ShopWise">
+                    <div class="banner-slider" id="bannerSlider">
+                        <div class="banner-track" id="bannerTrack">
 
-                    <section class="banner" aria-labelledby="banner-title">
-                        <div class="banner-content">
-                            <div class="banner-moldura">
-
-                                <div class="banner-slider" id="bannerSlider">
-                                    <div class="banner-track" id="bannerTrack">
-                                
-                                        <div class="banner-slide">
-                                            <img src="{% static 'assets/promoçãoq.png' %}" alt="Promoção Super Quaresma - Descontos Semanais">
-                                        </div>
-                                
-                                        <div class="banner-slide">
-                                            <img src="{% static 'assets/promoçãom.png' %}" alt="Promoção Mix Mateus - Natal do Coração">
-                                        </div>
-                                
-                                    </div>
-                                
-                                    <button class="banner-arrow prev" onclick="bannerAnterior()" aria-label="Banner anterior">‹</button>
-                                    <button class="banner-arrow next" onclick="bannerProximo()" aria-label="Próximo banner">›</button>
-                                
-                                    <div class="banner-dots" id="bannerDots"></div>
+                            <div class="banner-slide slide-green">
+                                <div class="slide-text">
+                                    <span class="slide-tag">ShopWise</span>
+                                    <h2>Compare preços e economize nas compras de Floriano</h2>
+                                    <p>Veja o mesmo produto em vários supermercados e escolha o mais barato.</p>
+                                    <a href="#productGrid" class="slide-btn">Ver ofertas</a>
                                 </div>
-                            
-                            </div> 
+                            </div>
+
+                            <div class="banner-slide slide-red">
+                                <div class="slide-text">
+                                    <span class="slide-tag">Em destaque</span>
+                                    <h2>Descontos semanais no Quaresma</h2>
+                                    <p>Ofertas exclusivas para você aproveitar.</p>
+                                    <a href="#productGrid" class="slide-btn">Ver produtos</a>
+                                </div>
+                                <img class="slide-logo" src="{% static 'assets/quaresma-logo.png' %}" alt="Quaresma">
+                            </div>
+
                         </div>
 
-                    </section>
-
-                    <section class="stats" aria-label="Estatísticas">
-                        <div class="stat-card">
-                            <h3 id="totalProdutosStat">0</h3>
-                            <span>Produtos disponíveis</span>
-                        </div>
-
-                        <div class="stat-card">
-                            <h3 id="totalMercadosStat">0</h3>
-                            <span>Supermercados</span>
-                        </div>
-                    </section>
-
+                        <button class="banner-arrow prev" onclick="bannerAnterior()" aria-label="Banner anterior">‹</button>
+                        <button class="banner-arrow next" onclick="bannerProximo()" aria-label="Próximo banner">›</button>
+                        <div class="banner-dots" id="bannerDots"></div>
+                    </div>
                 </section>
-
+                </section>
                 <section class="feed-section-header">
                     <h2>Supermercados em destaque</h2>
                     <p>Clique em um mercado para ver os produtos dele.</p>
@@ -344,6 +269,9 @@
             }
             if (mercado.includes("quaresma")) {
                 return "{% static 'assets/quaresma-logo.png' %}";
+            }
+            if (mercado.includes("mix") || mercado.includes("mateus")) {
+                return "{% static 'assets/mix.png' %}";
             }
             return "";
         }
@@ -529,6 +457,7 @@
                         nome: supermercado.nome || "Supermercado",
                         cidade: supermercado.cidade || "",
                         bairro: supermercado.bairro || "",
+                        imagem: supermercado.imagem || "",
                         mediaAvaliacoes: supermercado.media_avaliacoes,
                         totalAvaliacoes: Number(supermercado.total_avaliacoes || 0)
                     });
@@ -551,7 +480,7 @@
 
             container.innerHTML = lojasFloriano.map((loja) => {
                 const inicial = escaparHtml(loja.nome.charAt(0).toUpperCase());
-                const logo = obterLogoMercado(loja.nome);
+                const logo = loja.imagem || obterLogoMercado(loja.nome);
                 const avaliacaoTexto = loja.totalAvaliacoes
                     ? `${Number(loja.mediaAvaliacoes).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ★ · ${loja.totalAvaliacoes} avaliação(ões)`
                     : "Sem avaliações";
@@ -576,7 +505,7 @@
             const nome = escaparHtml(produto.nome);
             const nomeMercado = obterNomeMercado(produto);
             const mercado = escaparHtml(nomeMercado);
-            const logoMercado = obterLogoMercado(nomeMercado);
+            const logoMercado = produto.supermercado?.imagem || obterLogoMercado(nomeMercado);
             const inicialMercado = escaparHtml(nomeMercado.charAt(0).toUpperCase());
             const categoria = escaparHtml(produto.categoria || "Sem categoria");
             const tamanhoEmbalagem = escaparHtml(produto.tamanho_embalagem || "");

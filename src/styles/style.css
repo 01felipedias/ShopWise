@@ -216,18 +216,107 @@ input {
     align-items: center;
 }
 
-.form-mercado{
-    width: 100%;
-
-    display: flex;
-    justify-content: center;
-
-    margin-top: -50px;
-    padding-bottom: 40px;
+.seller-register-page .upload-label {
+    display: block;
+    margin-bottom: .5rem;
+    color: #333;
+    font-size: .92rem;
+    font-weight: 700;
 }
 
-.form-mercado .card-login{
-    width: 700px;
+.seller-register-page .mp-image-picker {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .7rem;
+}
+
+.seller-register-page .mp-image-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.seller-register-page .mp-image-pick-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid #1c9b59;
+    border-radius: 10px;
+    background: #1c9b59;
+    color: #fff;
+    font-size: .92rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.seller-register-page .mp-image-pick-button:hover {
+    background: #16844b;
+    box-shadow: 0 5px 14px rgba(28, 155, 89, .2);
+    transform: translateY(-1px);
+}
+
+.seller-register-page .mp-image-pick-button svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.seller-register-page .mp-image-input:focus-visible + .mp-image-pick-button {
+    outline: 3px solid rgba(46, 204, 113, .35);
+    outline-offset: 3px;
+}
+
+.seller-register-page .mp-image-file-name {
+    overflow: hidden;
+    max-width: min(100%, 340px);
+    color: #66756d;
+    font-size: .88rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.seller-register-page .mp-image-help {
+    display: block;
+    margin-top: .4rem;
+    color: #718078;
+    font-size: .82rem;
+}
+
+.seller-register-page .mp-image-preview {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-top: .75rem;
+    color: #536158;
+    font-size: .88rem;
+}
+
+.seller-register-page .mp-image-preview[hidden] {
+    display: none;
+}
+
+.seller-register-page .mp-image-preview img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    border: 1px solid #dbe7e2;
+    border-radius: 10px;
+    background: #fff;
 }
 
 .linha{
@@ -237,46 +326,6 @@ input {
 }
 
 
-
-/* ================= FEEDBACK, TOASTS E VALIDAÇÃO (ALTA PRIORIDADE) ================= */
-.shopwise-toast-container {
-    position: fixed;
-    top: 18px;
-    right: 18px;
-    z-index: 3000;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: min(360px, calc(100vw - 32px));
-    pointer-events: none;
-}
-
-.shopwise-toast {
-    background: #ffffff;
-    border: 1px solid #dbe7e2;
-    border-left: 5px solid var(--primary, #2ECC71);
-    border-radius: 14px;
-    padding: 14px 16px;
-    box-shadow: 0 14px 30px rgba(0,0,0,.14);
-    color: var(--text-main, #333333);
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.35;
-    transform: translateX(120%);
-    opacity: 0;
-    pointer-events: auto;
-    transition: transform .25s ease, opacity .25s ease;
-}
-
-.shopwise-toast.show {
-    transform: translateX(0);
-    opacity: 1;
-}
-
-.shopwise-toast.success { border-left-color: var(--primary, #2ECC71); }
-.shopwise-toast.error { border-left-color: var(--danger, #e74c3c); }
-.shopwise-toast.warning { border-left-color: #f39c12; }
-.shopwise-toast.info { border-left-color: #3498db; }
 
 .input-error,
 input.input-error,
@@ -329,16 +378,6 @@ button:disabled {
     cursor: not-allowed !important;
 }
 
-@media (max-width: 767px) {
-    .shopwise-toast-container {
-        top: auto;
-        right: 16px;
-        bottom: 16px;
-        left: 16px;
-        width: auto;
-    }
-}
-
 /* ========================================================
    MELHORIAS DE PRIORIDADE BAIXA - LOGIN/CADASTROS
    Entrada suave e microinterações
@@ -376,6 +415,254 @@ input {
 .btn-branco:active,
 .btn-azul:active {
     transform: scale(.98);
+}
+
+.auth-brand-logo {
+    display: block;
+    width: min(220px, 70%);
+    max-height: 72px;
+    object-fit: contain;
+    margin: 0 auto 28px;
+}
+
+.auth-eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    color: #e9fff0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.auth-field {
+    display: grid;
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.auth-field > label {
+    color: #35443b;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.auth-field > label span {
+    color: #849087;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.auth-field input {
+    min-height: 50px;
+    padding: 13px 14px;
+    border: 1px solid #d7e1db;
+    border-radius: 11px;
+    background: #fff;
+    color: #18251d;
+    font-size: 15px;
+}
+
+.auth-field input::placeholder { color: #9aa69f; }
+
+.auth-field input:focus {
+    border-color: #2ecc71;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(46, 204, 113, .14);
+}
+
+.auth-field input.auth-invalid {
+    border-color: #d74d4d;
+    box-shadow: 0 0 0 3px rgba(215, 77, 77, .1);
+}
+
+.cep-lookup-feedback {
+    display: block;
+    min-height: 0;
+    margin-top: 5px;
+    color: #168a4b;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.cep-lookup-feedback.error { color: #b44338; }
+
+.password-input-wrap {
+    position: relative;
+}
+
+.password-input-wrap input {
+    padding-right: 82px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 9px;
+    transform: translateY(-50%);
+    min-width: 62px;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #168a4b;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.password-toggle:hover { background: #effaf3; }
+.password-toggle:focus-visible { outline: 2px solid #168a4b; outline-offset: 2px; }
+
+.auth-form .btn-verde {
+    min-height: 50px;
+    padding: 14px 18px;
+    font-size: 16px;
+}
+
+.auth-layout .card-login h2 { color: #14251b; }
+.auth-layout .subtitulo { line-height: 1.5; }
+.auth-layout .bottom-links a { font-size: 14px; }
+
+.seller-register-page .areaverde-conteudo { max-width: 520px; }
+.seller-register-page .areaverde h1 { font-size: clamp(34px, 4vw, 48px); }
+.seller-register-page .form {
+    align-items: flex-start;
+    padding: 26px 16px;
+}
+
+.seller-register-card {
+    width: min(560px, 100%);
+    padding: 30px;
+    margin: auto 0;
+}
+
+.seller-register-card h2,
+.seller-register-card .subtitulo { text-align: left; }
+
+.register-stepper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 24px;
+}
+
+.register-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #8b9790;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.register-step > span {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border: 1px solid #d5dfd9;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 12px;
+}
+
+.register-step.active,
+.register-step.complete { color: #168a4b; }
+
+.register-step.active > span,
+.register-step.complete > span {
+    border-color: #2ecc71;
+    background: #eaf9ef;
+    color: #168a4b;
+}
+
+.register-step-line {
+    height: 3px;
+    flex: 1;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #e8eee9;
+}
+
+.register-step-line span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: #2ecc71;
+    transition: width .2s ease;
+}
+
+.seller-register-form { display: block; }
+.register-step-panel[hidden] { display: none !important; }
+.register-step-panel.active { animation: auth-fade-up .22s ease both; }
+
+.auth-field-pair {
+    display: grid;
+    grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+    gap: 12px;
+}
+
+.register-step-actions {
+    display: grid;
+    grid-template-columns: minmax(100px, .6fr) minmax(0, 1.4fr);
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.btn-auth-secondary {
+    min-height: 50px;
+    padding: 12px 16px;
+    border: 1px solid #d7e1db;
+    border-radius: 11px;
+    background: #fff;
+    color: #435148;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-auth-secondary:hover { background: #f6faf7; }
+.seller-register-links { gap: 11px; }
+
+@media (max-width: 900px) {
+    .areaverde { padding: 34px; }
+    .areaverde h1 { font-size: 38px; }
+    .areaverde p { font-size: 18px; }
+    .card-login { width: min(450px, calc(100% - 32px)); padding: 30px; }
+    .seller-register-card { width: 100%; padding: 24px; }
+}
+
+@media (max-width: 680px) {
+    .container.auth-layout { display: block; }
+    .auth-layout .areaverde { display: none; }
+    .auth-layout .form,
+    .seller-register-page .form {
+        width: 100%;
+        min-height: 100vh;
+        align-items: center;
+        padding: 22px 14px;
+        background: #f4f8f5;
+    }
+    .auth-layout .card-login,
+    .seller-register-page .seller-register-card {
+        width: 100%;
+        max-width: 480px;
+        padding: 25px 21px;
+        border: 1px solid #e2ebe5;
+        border-radius: 18px;
+        box-shadow: 0 12px 34px rgba(20, 55, 34, .08);
+    }
+    .seller-register-page .form { align-items: flex-start; }
+    .auth-field-pair { grid-template-columns: 1fr 1.4fr; gap: 9px; }
+}
+
+@media (max-width: 380px) {
+    .register-step { gap: 5px; font-size: 11px; }
+    .register-stepper { gap: 7px; }
+    .auth-field-pair { grid-template-columns: 1fr; gap: 0; }
+    .register-step-actions { grid-template-columns: 1fr; }
 }
 
 .btn-demo-link{margin-top:12px;text-decoration:none;}

@@ -4,6 +4,12 @@
     font-weight: 900;
 }
 
+.profile-navbar {
+    background-color: #2ecc71;
+    color: #ffffff;
+    margin-top: -24px;
+}
+
 .profile-navbar .nav-top {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -228,11 +234,21 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: 4px;
-    padding: 15px 0;
+    padding: 15px 10px;
+    border-radius: 10px;
     border-bottom: 1px solid #edf2f0;
+    background: transparent;
     color: #333333;
     text-decoration: none;
-    transition: 0.2s ease;
+    transition: background .2s ease, transform .2s ease;
+}
+
+button.profile-action-row {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
 }
 
 .profile-action-row:last-child {
@@ -255,6 +271,7 @@
 
 .profile-action-row:hover {
     transform: translateX(4px);
+    background: #f4faf6;
 }
 
 .profile-action-row:hover span {
