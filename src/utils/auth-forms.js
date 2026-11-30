@@ -40,9 +40,10 @@
             if (!input) return;
             const mostrar = input.type === 'password';
             input.type = mostrar ? 'text' : 'password';
-            button.textContent = mostrar ? 'Ocultar' : 'Mostrar';
             button.setAttribute('aria-label', `${mostrar ? 'Ocultar' : 'Mostrar'} senha`);
             button.setAttribute('aria-pressed', String(mostrar));
+            button.querySelector('[data-eye-open]')?.toggleAttribute('hidden', mostrar);
+            button.querySelector('[data-eye-closed]')?.toggleAttribute('hidden', !mostrar);
             input.focus();
         });
     });

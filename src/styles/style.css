@@ -491,7 +491,7 @@ input {
 }
 
 .password-input-wrap input {
-    padding-right: 82px;
+    padding-right: 52px;
 }
 
 .password-toggle {
@@ -499,16 +499,29 @@ input {
     top: 50%;
     right: 9px;
     transform: translateY(-50%);
-    min-width: 62px;
-    padding: 7px 8px;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    padding: 6px;
     border: 0;
     border-radius: 7px;
     background: transparent;
     color: #168a4b;
-    font-size: 12px;
-    font-weight: 800;
     cursor: pointer;
 }
+
+.password-toggle svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.password-toggle svg[hidden] { display: none; }
 
 .password-toggle:hover { background: #effaf3; }
 .password-toggle:focus-visible { outline: 2px solid #168a4b; outline-offset: 2px; }
