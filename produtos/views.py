@@ -195,7 +195,8 @@ class ProdutoList(APIView):
 
         serializer = ProdutoSerializer(
             produtos,
-            many=True
+            many=True,
+            context={'request': request}
         )
 
         return Response(serializer.data)
@@ -218,7 +219,10 @@ class ProdutoList(APIView):
             )
 
             return Response(
-                ProdutoSerializer(produto).data,
+                ProdutoSerializer(
+                    produto,
+                    context={'request': request}
+                ).data,
                 status=201
             )
 
@@ -251,7 +255,10 @@ class ProdutoDetalhe(APIView):
     def get(self, request, pk):
         produto = self.obter_produto(request, pk)
 
-        serializer = ProdutoSerializer(produto)
+        serializer = ProdutoSerializer(
+            produto,
+            context={'request': request}
+        )
 
         return Response(serializer.data)
 
@@ -318,7 +325,8 @@ class ProdutoDetalhe(APIView):
 
             return Response(
                 ProdutoSerializer(
-                    produto_atualizado
+                    produto_atualizado,
+                    context={'request': request}
                 ).data
             )
 
