@@ -8,7 +8,7 @@
 
     <link rel="stylesheet" href="{% static 'styles/style.css' %}?v=password-eye-1">
     <script src="{% static 'utils/shopwise-api.js' %}"></script>
-    <script src="{% static 'utils/auth-forms.js' %}?v=password-eye-1" defer></script>
+    <script src="{% static 'utils/auth-forms.js' %}?v=document-format-1" defer></script>
 </head>
 
 <body>
@@ -41,7 +41,7 @@
                         </div>
                         <div class="input-group auth-field">
                             <label for="cnpjLoja">CNPJ</label>
-                            <input id="cnpjLoja" name="cnpj" type="text" placeholder="00.000.000/0000-00" autocomplete="off" maxlength="20">
+                            <input id="cnpjLoja" name="cnpj" type="text" placeholder="00.000.000/0000-00" inputmode="numeric" autocomplete="off" data-mask="cnpj" data-document="cnpj" maxlength="18">
                         </div>
                         <div class="input-group auth-field">
                             <label for="razaoSocialLoja">Razão social</label>

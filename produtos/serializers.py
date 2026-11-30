@@ -38,6 +38,17 @@ class SupermercadoSerializer(serializers.ModelSerializer):
     def validate_cep(self, value):
         return normalizar_cep(value)
 
+    def validate_cnpj(self, value):
+        cnpj = str(value or '').strip()
+        if cnpj and not re.fullmatch(
+            r'\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}',
+            cnpj
+        ):
+            raise serializers.ValidationError(
+                'Informe o CNPJ no formato 00.000.000/0000-00.'
+            )
+        return cnpj
+
     def validate_imagem(self, imagem):
         if imagem and imagem.size > 5 * 1024 * 1024:
             raise serializers.ValidationError('A imagem deve ter no máximo 5 MB.')
@@ -141,6 +152,11 @@ class ClienteSerializer(serializers.ModelSerializer):
         if not cpf:
             attrs['cpf'] = None
             return attrs
+
+        if not re.fullmatch(r'\d{3}\.\d{3}\.\d{3}-\d{2}', cpf):
+            raise serializers.ValidationError(
+                {'cpf': 'Informe o CPF no formato 000.000.000-00.'}
+            )
 
         existentes = Cliente.objects.filter(cpf=cpf)
         if self.instance is not None:

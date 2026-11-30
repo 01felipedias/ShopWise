@@ -11,7 +11,7 @@
 
     <link rel="stylesheet" href="{% static 'styles/style.css' %}?v=password-eye-1">
     <script src="{% static 'utils/shopwise-api.js' %}"></script>
-    <script src="{% static 'utils/auth-forms.js' %}?v=password-eye-1" defer></script>
+    <script src="{% static 'utils/auth-forms.js' %}?v=document-format-1" defer></script>
 </head>
 
 <body>
@@ -62,7 +62,7 @@
 
                 <div class="input-group auth-field">
                     <label for="cadastroCpf">CPF</label>
-                    <input id="cadastroCpf" type="text" name="cpf" placeholder="000.000.000-00" autocomplete="off" maxlength="14">
+                    <input id="cadastroCpf" type="text" name="cpf" placeholder="000.000.000-00" inputmode="numeric" autocomplete="off" data-mask="cpf" data-document="cpf" maxlength="14">
                 </div>
 
 
@@ -198,7 +198,10 @@ formCadastro.addEventListener('submit', async function(event) {
             }
 
             if (dados.cpf) {
-                mostrarFeedbackCadastro('Este CPF já está cadastrado.');
+                mostrarFeedbackCadastro(
+                    Object.values(dados.cpf).flat().join(' ') ||
+                    'Não foi possível validar o CPF.'
+                );
                 return;
             }
 
