@@ -867,6 +867,7 @@ class PedidoList(APIView):
             .filter(cliente_id=cliente_id)
             .prefetch_related(
                 'itens__supermercado',
+                'itens__produto',
                 'subpedidos__supermercado'
             )
             .order_by('-criado_em')
@@ -919,6 +920,10 @@ class PedidoList(APIView):
                     {
                         'produto_id': item.produto_id,
                         'nome': item.nome_produto,
+                        'imagem': (
+                            item.produto.imagem.url
+                            if item.produto.imagem else None
+                        ),
                         'preco_unitario': str(item.preco_unitario),
                         'quantidade': item.quantidade,
                         'subtotal': str(item.subtotal),

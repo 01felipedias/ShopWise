@@ -136,6 +136,18 @@
 
         .order-rate-link:hover { text-decoration: underline; }
 
+        .order-footer-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+        }
+
+        .item-row .item-img[hidden] {
+            display: none !important;
+        }
+
         .order-rated-label {
             color: #168044;
             font-size: 12px;
@@ -230,8 +242,13 @@
             }
 
             .order-card-bottom,
+            .order-footer-actions,
             .btn-order-details {
                 width: 100%;
+            }
+
+            .order-footer-actions {
+                justify-content: flex-end;
             }
 
             .btn-order-details {
@@ -521,6 +538,32 @@
             return `<div class="orders-empty">${escapar(texto)}</div>`;
         }
 
+        function imagemItemPedido(item) {
+            if (item.imagem) return item.imagem;
+
+            const nome = String(item.nome || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase();
+            const imagens = [
+                ["arroz", "{% static 'assets/arroz-tio-joao-1kg.png' %}"],
+                ["suco del valle", "{% static 'assets/suco-del-valle-500ml.png' %}"],
+                ["feijao preto", "{% static 'assets/feijao-fugini.png' %}"],
+                ["feijao", "{% static 'assets/feijao-kicaldo.png' %}"],
+                ["leite", "{% static 'assets/leite-ninho.png' %}"],
+                ["queijo", "{% static 'assets/queijo-itambe.png' %}"],
+                ["iogurte", "{% static 'assets/iogurte-yopro.png' %}"],
+                ["flocao", "{% static 'assets/flocao-bsb.png' %}"],
+                ["sabao", "{% static 'assets/sabao-omo.png' %}"],
+                ["cafe", "{% static 'assets/cafe-3coracoes.png' %}"],
+                ["carne", "{% static 'assets/CarbeBoa.jpeg' %}"],
+                ["refrigerante", "{% static 'assets/coca-cola.png' %}"],
+                ["coca-cola", "{% static 'assets/coca-cola.png' %}"],
+                ["detergente", "{% static 'assets/detergente-ype.png' %}"]
+            ];
+            return imagens.find(([termo]) => nome.includes(termo))?.[1] || null;
+        }
+
         function criarCardPedido(pedido) {
             const itens = pedido.itens || [];
             const previewItens = itens.slice(0, 3).map(item => `
@@ -537,19 +580,14 @@
                    </div>`
                 : "";
 
-            const statusLojas = (pedido.supermercados || []).map(loja => `
-                <div class="order-market-state">
-                    <span>🏪 ${escapar(loja.nome)}</span>
-                    <div class="order-market-actions">
-                        <strong class="${escapar(loja.status)}">${escapar(statusTexto[loja.status] || loja.status)}</strong>
-                        ${loja.status === "concluido" && !loja.avaliado
-                            ? `<a class="order-rate-link" href="avaliacao.html?pedido_id=${Number(pedido.id)}&supermercado_id=${Number(loja.id)}">Avaliar loja</a>`
-                            : loja.status === "concluido" && loja.avaliado
-                                ? '<span class="order-rated-label">Avaliada ✓</span>'
-                                : ""}
-                    </div>
-                </div>
-            `).join("");
+            const acoesAvaliacao = (pedido.supermercados || [])
+                .filter(loja => loja.status === "concluido" && !loja.avaliado)
+                .map(loja => `
+                    <a class="order-rate-link" href="avaliacao.html?pedido_id=${Number(pedido.id)}&supermercado_id=${Number(loja.id)}">
+                        Avaliar ${escapar(loja.nome)}
+                    </a>
+                `)
+                .join("");
 
             return `
                 <article class="order-card-real">
@@ -574,21 +612,22 @@
                         <span>📦 ${pedido.tipo_entrega === "pickup" ? "Retirada" : "Entrega"}</span>
                     </div>
 
-                    ${statusLojas ? `<div class="order-market-states">${statusLojas}</div>` : ""}
-
                     <div class="order-card-bottom">
                         <div class="order-total-box">
                             <span>Total</span>
                             <strong>${dinheiro(pedido.total)}</strong>
                         </div>
 
-                        <button
-                            type="button"
-                            class="btn-order-details"
-                            onclick="abrirAcompanhamento(${Number(pedido.id)})"
-                        >
-                            Ver detalhes
-                        </button>
+                        <div class="order-footer-actions">
+                            ${acoesAvaliacao}
+                            <button
+                                type="button"
+                                class="btn-order-details"
+                                onclick="abrirAcompanhamento(${Number(pedido.id)})"
+                            >
+                                Ver detalhes
+                            </button>
+                        </div>
                     </div>
                 </article>
             `;
@@ -852,13 +891,14 @@
 
             const lista = document.getElementById("acompItensList");
 
-            lista.innerHTML = (pedido.itens || []).map(item => `
+            lista.innerHTML = (pedido.itens || []).map(item => {
+                const imagem = imagemItemPedido(item);
+                return `
                 <div class="item-row">
-                    <div
-                        class="item-img"
-                        style="display:grid;place-items:center;font-size:20px;"
-                        aria-hidden="true"
-                    >📦</div>
+                    ${imagem
+                        ? `<img class="item-img" src="${escapar(imagem)}" alt="Foto de ${escapar(item.nome)}" loading="lazy" onerror="this.hidden=true; this.nextElementSibling.hidden=false">
+                           <span class="item-img" style="display:grid;place-items:center;font-size:20px;" aria-hidden="true" hidden>📦</span>`
+                        : `<span class="item-img" style="display:grid;place-items:center;font-size:20px;" aria-hidden="true">📦</span>`}
 
                     <div class="item-info">
                         <h4>${escapar(item.nome)}</h4>
@@ -872,7 +912,8 @@
                         ${dinheiro(item.subtotal)}
                     </div>
                 </div>
-            `).join("");
+            `;
+            }).join("");
 
             const endereco = pedido.tipo_entrega === "pickup"
                 ? "Retirada no supermercado"
