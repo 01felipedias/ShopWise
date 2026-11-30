@@ -169,8 +169,6 @@ class SupermercadoDetalhe(APIView):
         )
 
 
-
-
 class ProdutoList(APIView):
     parser_classes = [
         JSONParser,
@@ -385,7 +383,8 @@ class LoginSupermercado(APIView):
         if getattr(request, 'shopwise_browser_login', False):
             request.session.flush()
             request.session['supermercado_id'] = supermercado.id
-            request.session['shopwise_auth_hash'] = assinatura_sessao('supermercado', supermercado)
+            request.session['shopwise_auth_hash'] = assinatura_sessao(
+                'supermercado', supermercado)
             rotate_token(request._request)
 
         # Cria um usuário do Django para representar
@@ -529,7 +528,8 @@ class LoginCliente(APIView):
         if getattr(request, 'shopwise_browser_login', False):
             request.session.flush()
             request.session['cliente_id'] = cliente.id
-            request.session['shopwise_auth_hash'] = assinatura_sessao('cliente', cliente)
+            request.session['shopwise_auth_hash'] = assinatura_sessao(
+                'cliente', cliente)
             rotate_token(request._request)
 
         # Cria um usuário Django para representar o cliente
@@ -590,7 +590,11 @@ class FeedProdutos(APIView):
                 'preco': str(produto.preco),
                 'estoque': produto.estoque,
                 'descricao': produto.descricao,
-                'imagem': produto.imagem.url if produto.imagem else None,
+                'imagem': (
+                    request.build_absolute_uri(produto.imagem.url)
+                    if produto.imagem
+                    else None
+                ),
                 'media_avaliacoes': (
                     round(produto.media_avaliacoes, 2)
                     if produto.media_avaliacoes is not None
@@ -600,11 +604,17 @@ class FeedProdutos(APIView):
                 'supermercado': {
                     'id': produto.supermercado.id,
                     'nome': produto.supermercado.nome,
-                    'imagem': produto.supermercado.imagem.url if produto.supermercado.imagem else None,
+                    'imagem': (
+                        request.build_absolute_uri(
+                            produto.supermercado.imagem.url)
+                        if produto.supermercado.imagem
+                        else None
+                    ),
                     'cidade': produto.supermercado.cidade,
                     'bairro': produto.supermercado.bairro,
                     'media_avaliacoes': (
-                        round(avaliacoes_lojas[produto.supermercado_id]['media'], 2)
+                        round(
+                            avaliacoes_lojas[produto.supermercado_id]['media'], 2)
                         if produto.supermercado_id in avaliacoes_lojas
                         else None
                     ),
@@ -798,7 +808,8 @@ class CupomGerenciamento(APIView):
         if inicio is None or fim is None:
             return Response({'erro': 'Informe datas de início e fim válidas.'}, status=400)
         if timezone.is_naive(inicio):
-            inicio = timezone.make_aware(inicio, timezone.get_current_timezone())
+            inicio = timezone.make_aware(
+                inicio, timezone.get_current_timezone())
         if timezone.is_naive(fim):
             fim = timezone.make_aware(fim, timezone.get_current_timezone())
         if fim <= inicio:
@@ -1600,7 +1611,8 @@ class AlertaPrecoList(APIView):
             else:
                 return Response({'erro': 'Estado do alerta inválido.'}, status=400)
 
-        alerta.save(update_fields=['preco_alvo', 'ativo', 'atingido', 'atualizado_em'])
+        alerta.save(update_fields=['preco_alvo',
+                    'ativo', 'atingido', 'atualizado_em'])
         return Response({
             'mensagem': 'Alerta atualizado com sucesso.',
             'id': alerta.id,

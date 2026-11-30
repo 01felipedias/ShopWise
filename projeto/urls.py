@@ -1,9 +1,15 @@
+from produtos.csrf import csrf_cookie
+from produtos.seguranca import (
+    AlterarSenhaCliente,
+    AlterarSenhaSupermercado,
+)
 from django.contrib import admin
 from django.conf import settings
 from django.conf.urls.static import static
-from django.urls import path
+from django.urls import path, re_path
 from django.shortcuts import render, redirect
 from django.views.generic import TemplateView
+from django.views.static import serve
 
 from produtos.views import (
     SupermercadoList,
@@ -97,14 +103,6 @@ def avaliacao(request):
 def perfil(request):
     return render(request, 'perfil.html')
 
-
-from produtos.seguranca import (
-    AlterarSenhaCliente,
-    AlterarSenhaSupermercado,
-)
-
-
-from produtos.csrf import csrf_cookie
 
 urlpatterns = [
     path('api/csrf/', csrf_cookie),
@@ -369,4 +367,15 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT
+    )
+else:
+    urlpatterns += [
+        re_path(
+            r'^media/(?P<path>.*)$',
+            serve,
+            {'document_root': settings.MEDIA_ROOT}
+        ),
+    ]
