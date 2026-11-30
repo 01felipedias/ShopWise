@@ -544,6 +544,7 @@
                                 : `<span class="mp-product-placeholder" aria-hidden="true">${escaparHtml((produto.nome || 'P').charAt(0).toUpperCase())}</span>`}
                             <div>
                                 <strong>${escaparHtml(produto.nome)}</strong>
+                                ${produto.ativo === false ? '<span class="mp-product-inactive">Oculto do catálogo</span>' : ''}
                                 <br>
                                 <small style="color:#666;">${escaparHtml(produto.descricao || 'Sem descrição')}</small>
                             </div>
@@ -585,6 +586,17 @@
                         <a
                             role="button"
                             tabindex="0"
+                            class="mp-action-link"
+                            data-alterar-status="${produto.id}"
+                        >
+                            ${produto.ativo === false ? 'Anunciar' : 'Ocultar'}
+                        </a>
+
+                        <span style="color:#bbb; margin:0 8px;">|</span>
+
+                        <a
+                            role="button"
+                            tabindex="0"
                             class="
                                 mp-action-link
                             "
@@ -623,6 +635,15 @@
                     .appendChild(
                         linha
                     );
+            });
+
+        tabelaProdutos
+            .querySelectorAll('[data-alterar-status]')
+            .forEach(link => {
+                link.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    alterarStatusProduto(Number(this.dataset.alterarStatus));
+                });
             });
 
         tabelaProdutos
@@ -1070,6 +1091,43 @@
 
     window.removerProdutoMp =
         removerProduto;
+
+    async function alterarStatusProduto(id) {
+        const produto = produtosCarregados.find(item => Number(item.id) === Number(id));
+        if (!produto) return;
+
+        const novoStatus = produto.ativo === false;
+        if (!novoStatus) {
+            const confirmar = await confirmarFeedback(
+                'Ocultar produto do catálogo?',
+                'Clientes deixarão de ver este produto até você publicá-lo novamente.',
+                'Ocultar produto'
+            );
+            if (!confirmar) return;
+        }
+
+        try {
+            const resposta = await shopwiseFetch(`/api/produtos/${id}/`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ativo: novoStatus })
+            });
+            const dados = await obterJsonResposta(resposta);
+
+            if (resposta.status === 401 || resposta.status === 403) {
+                window.location.href = 'login-supermercado.html';
+                return;
+            }
+            if (!resposta.ok) {
+                throw new Error(dados.ativo?.[0] || dados.erro || 'Não foi possível alterar a publicação do produto.');
+            }
+
+            await carregarProdutos();
+        } catch (erro) {
+            console.error(erro);
+            mostrarFeedback('Não foi possível alterar o status', erro.message || 'Tente novamente.');
+        }
+    }
 
     // ======================================================
     // INICIALIZAÇÃO

@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.functions import Lower
 from django.contrib.auth.hashers import make_password, check_password
 
 
@@ -10,6 +11,7 @@ class Supermercado(models.Model):
     email_comercial = models.EmailField(blank=True)
     senha = models.CharField(max_length=128, blank=True)
     telefone = models.CharField(max_length=20, blank=True)
+    imagem = models.ImageField(upload_to='supermercados/', blank=True, null=True)
 
     cep = models.CharField(max_length=10, blank=True)
     estado = models.CharField(max_length=50, blank=True)
@@ -20,6 +22,15 @@ class Supermercado(models.Model):
     complemento = models.CharField(max_length=100, blank=True)
 
     criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                Lower('email_comercial'),
+                condition=~models.Q(email_comercial=''),
+                name='uniq_supermercado_email_ci',
+            ),
+        ]
 
     def set_senha(self, senha):
         self.senha = make_password(senha)
@@ -56,11 +67,19 @@ class Produto(models.Model):
 
 class Cliente(models.Model):
     nome = models.CharField(max_length=150)
-    cpf = models.CharField(max_length=14, unique=True)
+    cpf = models.CharField(max_length=14, unique=True, blank=True, null=True)
     email = models.EmailField(unique=True)
     cep = models.CharField(max_length=10)
     senha = models.CharField(max_length=128)
     criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                Lower('email'),
+                name='uniq_cliente_email_ci',
+            ),
+        ]
 
     def set_senha(self, senha):
         self.senha = make_password(senha)

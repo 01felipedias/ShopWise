@@ -1,119 +1,169 @@
 :root { --primary: #2ECC71; --primary-dark: #27ae60; }
 
-/* ══════ BANNER SLIDE ══════ */
-.banner-moldura {
-  background-color: #2ECC71;
-  border-radius: 14px;
-  padding: 12px;
-  height: 100%;
+.hero-shopwise {
   display: block;
+  background: none;
+  padding: 0;
+  margin-bottom: 34px;
 }
 
 .banner-slider {
   position: relative;
   width: 100%;
-  height: 100%;
-  border-radius: 8px;
+  height: 280px;
+  border-radius: 22px;
   overflow: hidden;
-  min-height: 260px;
-  display: block;
+  box-shadow: 0 14px 34px rgba(20, 60, 40, .16);
 }
+
 .banner-track {
   display: flex;
   height: 100%;
-  transition: transform .6s cubic-bezier(.65,0,.35,1);
+  transition: transform .6s cubic-bezier(.65, 0, .35, 1);
 }
 
 .banner-slide {
-  min-width: 100%;
+  position: relative;
+  flex: 0 0 100%;
   height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 64px;
+  color: #fff;
+  overflow: hidden;
 }
 
-.banner-slide img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.slide-green { background: linear-gradient(120deg, #27ae60 0%, #2ECC71 55%, #58d68d 100%); }
+.slide-red   { background: linear-gradient(120deg, #8e1c1c 0%, #c0392b 60%, #e74c3c 100%); }
+
+/* detalhe decorativo discreto */
+.banner-slide::after {
+  content: "";
+  position: absolute;
+  right: -90px;
+  top: -90px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .10);
 }
 
-/* Setas */
+.slide-text {
+  position: relative;
+  z-index: 2;
+  max-width: 560px;
+}
+
+.slide-tag {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .2);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+.slide-text h2 {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 3.2vw, 36px);
+  line-height: 1.12;
+  font-weight: 900;
+}
+
+.slide-text p {
+  margin: 0 0 20px;
+  font-size: 16px;
+  line-height: 1.45;
+  opacity: .95;
+}
+
+.slide-btn {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f3b2d;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform .2s;
+}
+.slide-red .slide-btn { color: #8e1c1c; }
+.slide-btn:hover { transform: translateY(-2px); }
+
+.slide-logo {
+  position: absolute;
+  right: 80px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  padding: 14px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .25);
+}
+
+/* setas */
 .banner-arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(0,0,0,.35);
-  border: none;
-  color: white;
-  font-size: 20px;
-  cursor: pointer;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background .2s;
-  z-index: 5;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .9);
+  color: #1f3b2d;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .2s;
 }
-.banner-arrow:hover { background: rgba(0,0,0,.55); }
-.banner-arrow.prev { left: 16px; }
-.banner-arrow.next { right: 16px; }
+.banner-slider:hover .banner-arrow,
+.banner-arrow:focus-visible { opacity: 1; }
+.banner-arrow.prev { left: 14px; }
+.banner-arrow.next { right: 14px; }
 
-/* Bolinhas */
+/* pontinhos */
 .banner-dots {
   position: absolute;
-  bottom: 16px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
+  z-index: 5;
   display: flex;
   gap: 8px;
-  z-index: 5;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .25);
 }
-
 .banner-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: rgba(255,255,255,.5);
+  padding: 0;
   border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .6);
   cursor: pointer;
   transition: all .3s;
-  padding: 0;
-  box-shadow: 0 1px 3px rgba(0,0,0,.3);
 }
+.banner-dot.active { width: 22px; border-radius: 10px; background: #fff; }
 
-.banner-dot.active {
-  background: white;
-  width: 24px;
-  border-radius: 10px;
-}
-
-/* Ajuste de encaixe do slide dentro do hero ShopWise */
-.hero-shopwise {
-  align-items: stretch;
-}
-
-.banner {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.banner-content {
-  width: 100%;
-  height: 100%;
-}
-
+/* celular */
 @media (max-width: 767px) {
-  .banner-slider { min-height: 220px; }
-  .banner-arrow { width: 34px; height: 34px; font-size: 16px; }
-}
-
-
-.hero-shopwise {
-  background-color: #2ECC71;
-  border-radius: 16px;
-  padding: 16px;
+  .banner-slider { height: 230px; border-radius: 16px; }
+  .banner-slide { padding: 0 24px; }
+  .slide-text p { font-size: 14px; margin-bottom: 14px; }
+  .slide-logo { display: none; }
+  .banner-arrow { opacity: 1; width: 32px; height: 32px; font-size: 18px; }
 }

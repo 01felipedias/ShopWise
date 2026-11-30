@@ -5,27 +5,58 @@
 .shopwise-toast-container {
     position: fixed;
     z-index: 3000;
-    right: 22px;
-    bottom: 22px;
-    display: grid;
-    gap: 10px;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    width: max-content;
     max-width: min(420px, calc(100vw - 32px));
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: calc(100vh - 32px);
+    overflow: hidden;
     pointer-events: none;
 }
 
 .shopwise-toast {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: calc(100vh - 32px);
     padding: 14px 18px;
-    border: 1px solid #e1e9e4;
+    border: 1px solid #dce9e0;
     border-left: 4px solid #4585a0;
-    border-radius: 12px;
+    border-radius: 14px;
     background: #fff;
     color: #2d3d34;
-    box-shadow: 0 12px 34px rgba(24, 46, 33, 0.16);
-    font-size: 0.94rem;
-    line-height: 1.45;
+    box-shadow: 0 10px 28px rgba(24, 46, 33, 0.16);
+    font-size: 0.92rem;
+    font-weight: 650;
+    line-height: 1.4;
     opacity: 0;
     transform: translateY(8px);
     transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.shopwise-toast::before {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    place-items: center;
+    border-radius: 50%;
+    background: #e8f7ed;
+    color: #16834a;
+    content: "✓";
+    font-size: 14px;
+    font-weight: 800;
 }
 
 .shopwise-toast.show {
@@ -41,8 +72,26 @@
     border-left-color: #d74d4d;
 }
 
+.shopwise-toast.error::before {
+    background: #fff0ef;
+    color: #bd3838;
+    content: "!";
+}
+
 .shopwise-toast.warning {
     border-left-color: #d99a25;
+}
+
+.shopwise-toast.warning::before {
+    background: #fff5df;
+    color: #9b6900;
+    content: "!";
+}
+
+.shopwise-toast.info::before {
+    background: #eaf4fb;
+    color: #26749a;
+    content: "i";
 }
 
 
@@ -282,10 +331,11 @@
 @media (max-width: 560px) {
 
     .shopwise-toast-container {
+        top: 12px;
         right: 12px;
-        bottom: 12px;
-        left: 12px;
-        max-width: none;
+        left: auto;
+        width: max-content;
+        max-width: calc(100vw - 24px);
     }
 
     .shopwise-action-dialog {

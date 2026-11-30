@@ -54,6 +54,11 @@
     object-fit: contain;
 }
 
+.alert-product-img .fa-box-open {
+    color: #aab8b0;
+    font-size: 28px;
+}
+
 .alert-product-info {
     flex: 1;
     display: flex;

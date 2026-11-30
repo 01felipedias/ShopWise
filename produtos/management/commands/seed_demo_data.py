@@ -36,15 +36,8 @@ class Command(BaseCommand):
 
         self._get_or_create_customer()
 
-        # Não desativa nem remove produtos já cadastrados: a carga só acrescenta
-        # os itens de demonstração que ainda não existem.
-        Produto.objects.filter(
-            supermercado=sao_jorge,
-            nome__iexact='feijao carioca',
-            tamanho_embalagem='1kg',
-            preco=Decimal('2.99'),
-        ).update(ativo=False)
-
+        # A carga só acrescenta itens de demonstração que ainda não existem;
+        # o status dos produtos existentes fica sob controle do supermercado.
         products = (
             {
                 'store': sao_jorge,

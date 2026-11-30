@@ -4,12 +4,13 @@ from .csrf import assinatura_sessao
 from decimal import Decimal, InvalidOperation
 
 from django.contrib.auth.models import User
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q, F, Avg, Count
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from rest_framework.views import APIView
+from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.generics import get_object_or_404
@@ -49,16 +50,19 @@ from .serializers import (
     SupermercadoSerializer,
     ProdutoSerializer,
     ClienteSerializer,
+    normalizar_cep,
 )
 
 
 class SupermercadoList(APIView):
     permission_classes = [AllowAny]
+    parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     def get(self, request):
         supermercados = Supermercado.objects.values(
             'id',
             'nome',
+            'imagem',
             'cidade',
             'estado',
             'bairro'
@@ -70,7 +74,17 @@ class SupermercadoList(APIView):
         serializer = SupermercadoSerializer(data=request.data)
 
         if serializer.is_valid():
-            serializer.save()
+            try:
+                serializer.save()
+            except IntegrityError:
+                return Response(
+                    {
+                        'email_comercial': [
+                            'Este e-mail já está cadastrado para outro supermercado.'
+                        ]
+                    },
+                    status=400
+                )
             return Response(serializer.data, status=201)
 
         return Response(serializer.errors, status=400)
@@ -155,6 +169,8 @@ class SupermercadoDetalhe(APIView):
         )
 
 
+
+
 class ProdutoList(APIView):
     parser_classes = [
         JSONParser,
@@ -172,7 +188,6 @@ class ProdutoList(APIView):
     ]
 
     def get(self, request):
-
         supermercado_id = request.supermercado_id
 
         produtos = Produto.objects.filter(
@@ -185,20 +200,14 @@ class ProdutoList(APIView):
             many=True
         )
 
-        return Response(
-            serializer.data
-        )
+        return Response(serializer.data)
 
     def post(self, request):
-
         supermercado_id = request.supermercado_id
 
         dados = request.data.copy()
 
-        # O produto sempre pertence à loja autenticada
         dados['supermercado'] = supermercado_id
-
-        # Todo produto novo começa ativo
         dados['ativo'] = True
 
         serializer = ProdutoSerializer(
@@ -206,8 +215,9 @@ class ProdutoList(APIView):
         )
 
         if serializer.is_valid():
-
-            produto = serializer.save()
+            produto = serializer.save(
+                ativo=True
+            )
 
             return Response(
                 ProdutoSerializer(produto).data,
@@ -236,7 +246,6 @@ class ProdutoDetalhe(APIView):
             Produto,
             pk=pk,
             supermercado_id=supermercado_id,
-            ativo=True,
         )
 
         return produto
@@ -263,6 +272,7 @@ class ProdutoDetalhe(APIView):
 
         if serializer.is_valid():
             with transaction.atomic():
+                # Editar dados do produto preserva a decisão de visibilidade.
                 produto_atualizado = serializer.save()
 
                 preco_baixou = (
@@ -319,6 +329,20 @@ class ProdutoDetalhe(APIView):
             status=400
         )
 
+    def patch(self, request, pk):
+        produto = self.obter_produto(request, pk)
+        ativo = request.data.get('ativo')
+
+        if not isinstance(ativo, bool):
+            return Response(
+                {'ativo': ['Informe true ou false para o status do produto.']},
+                status=400
+            )
+
+        produto.ativo = ativo
+        produto.save(update_fields=['ativo'])
+        return Response(ProdutoSerializer(produto).data)
+
     def delete(self, request, pk):
         produto = self.obter_produto(request, pk)
 
@@ -361,8 +385,7 @@ class LoginSupermercado(APIView):
         if getattr(request, 'shopwise_browser_login', False):
             request.session.flush()
             request.session['supermercado_id'] = supermercado.id
-            request.session['shopwise_auth_hash'] = assinatura_sessao(
-                'supermercado', supermercado)
+            request.session['shopwise_auth_hash'] = assinatura_sessao('supermercado', supermercado)
             rotate_token(request._request)
 
         # Cria um usuário do Django para representar
@@ -411,6 +434,16 @@ class ClienteList(APIView):
                 status=400
             )
 
+        if not confirma_senha:
+            return Response(
+                {
+                    'confirmasenha': [
+                        'A confirmação da senha é obrigatória.'
+                    ]
+                },
+                status=400
+            )
+
         if (
             confirma_senha is not None
             and senha != confirma_senha
@@ -425,7 +458,24 @@ class ClienteList(APIView):
         serializer = ClienteSerializer(data=dados)
 
         if serializer.is_valid():
-            cliente = serializer.save()
+            try:
+                with transaction.atomic():
+                    cliente = serializer.save()
+            except IntegrityError:
+                if Cliente.objects.filter(email__iexact=dados.get('email', '')).exists():
+                    return Response(
+                        {'email': ['Este e-mail já está cadastrado.']},
+                        status=400
+                    )
+                if Cliente.objects.filter(cpf=dados.get('cpf', '')).exists():
+                    return Response(
+                        {'cpf': ['Este CPF já está cadastrado.']},
+                        status=400
+                    )
+                return Response(
+                    {'erro': 'Não foi possível concluir o cadastro com esses dados.'},
+                    status=400
+                )
 
             return Response(
                 {
@@ -479,8 +529,7 @@ class LoginCliente(APIView):
         if getattr(request, 'shopwise_browser_login', False):
             request.session.flush()
             request.session['cliente_id'] = cliente.id
-            request.session['shopwise_auth_hash'] = assinatura_sessao(
-                'cliente', cliente)
+            request.session['shopwise_auth_hash'] = assinatura_sessao('cliente', cliente)
             rotate_token(request._request)
 
         # Cria um usuário Django para representar o cliente
@@ -551,11 +600,11 @@ class FeedProdutos(APIView):
                 'supermercado': {
                     'id': produto.supermercado.id,
                     'nome': produto.supermercado.nome,
+                    'imagem': produto.supermercado.imagem.url if produto.supermercado.imagem else None,
                     'cidade': produto.supermercado.cidade,
                     'bairro': produto.supermercado.bairro,
                     'media_avaliacoes': (
-                        round(
-                            avaliacoes_lojas[produto.supermercado_id]['media'], 2)
+                        round(avaliacoes_lojas[produto.supermercado_id]['media'], 2)
                         if produto.supermercado_id in avaliacoes_lojas
                         else None
                     ),
@@ -749,8 +798,7 @@ class CupomGerenciamento(APIView):
         if inicio is None or fim is None:
             return Response({'erro': 'Informe datas de início e fim válidas.'}, status=400)
         if timezone.is_naive(inicio):
-            inicio = timezone.make_aware(
-                inicio, timezone.get_current_timezone())
+            inicio = timezone.make_aware(inicio, timezone.get_current_timezone())
         if timezone.is_naive(fim):
             fim = timezone.make_aware(fim, timezone.get_current_timezone())
         if fim <= inicio:
@@ -842,6 +890,7 @@ class PedidoList(APIView):
             .filter(cliente_id=cliente_id)
             .prefetch_related(
                 'itens__supermercado',
+                'itens__produto',
                 'subpedidos__supermercado'
             )
             .order_by('-criado_em')
@@ -894,6 +943,10 @@ class PedidoList(APIView):
                     {
                         'produto_id': item.produto_id,
                         'nome': item.nome_produto,
+                        'imagem': (
+                            item.produto.imagem.url
+                            if item.produto.imagem else None
+                        ),
                         'preco_unitario': str(item.preco_unitario),
                         'quantidade': item.quantidade,
                         'subtotal': str(item.subtotal),
@@ -1391,6 +1444,7 @@ class AlertaPrecoList(APIView):
                     'nome': produto.nome,
                     'categoria': produto.categoria,
                     'preco_atual': str(produto.preco),
+                    'imagem': produto.imagem.url if produto.imagem else None,
                     'estoque': produto.estoque,
                     'supermercado': (
                         produto.supermercado.nome
@@ -1546,8 +1600,7 @@ class AlertaPrecoList(APIView):
             else:
                 return Response({'erro': 'Estado do alerta inválido.'}, status=400)
 
-        alerta.save(update_fields=['preco_alvo',
-                    'ativo', 'atingido', 'atualizado_em'])
+        alerta.save(update_fields=['preco_alvo', 'ativo', 'atingido', 'atualizado_em'])
         return Response({
             'mensagem': 'Alerta atualizado com sucesso.',
             'id': alerta.id,
@@ -2078,20 +2131,24 @@ class PerfilCliente(APIView):
             pk=cliente_id
         )
 
-        nome = request.data.get(
+        nome_recebido = request.data.get(
             'nome',
             cliente.nome
-        ).strip()
+        )
 
-        email = request.data.get(
+        email_recebido = request.data.get(
             'email',
             cliente.email
-        ).strip().lower()
+        )
 
-        cep = request.data.get(
+        cep_recebido = request.data.get(
             'cep',
             cliente.cep
-        ).strip()
+        )
+
+        nome = nome_recebido.strip() if isinstance(nome_recebido, str) else ''
+        email = email_recebido.strip().lower() if isinstance(email_recebido, str) else ''
+        cep = cep_recebido.strip() if isinstance(cep_recebido, str) else ''
 
         if not nome:
             return Response(
@@ -2105,8 +2162,16 @@ class PerfilCliente(APIView):
                 status=400
             )
 
+        try:
+            email = serializers.EmailField().run_validation(email)
+        except serializers.ValidationError as erro:
+            return Response(
+                {'email': erro.detail},
+                status=400
+            )
+
         email_em_uso = Cliente.objects.filter(
-            email=email
+            email__iexact=email
         ).exclude(
             pk=cliente.id
         ).exists()
@@ -2114,6 +2179,14 @@ class PerfilCliente(APIView):
         if email_em_uso:
             return Response(
                 {'erro': 'Este e-mail já está em uso.'},
+                status=400
+            )
+
+        try:
+            cep = normalizar_cep(cep)
+        except serializers.ValidationError as erro:
+            return Response(
+                {'cep': erro.detail},
                 status=400
             )
 
@@ -2432,6 +2505,7 @@ class PerfilSupermercado(APIView):
         return Response({
             'id': supermercado.id,
             'nome': supermercado.nome,
+            'imagem': supermercado.imagem.url if supermercado.imagem else None,
             'responsavel': supermercado.responsavel,
             'cnpj': supermercado.cnpj,
             'razao_social': supermercado.razao_social,
@@ -2631,6 +2705,7 @@ class PerfilSupermercado(APIView):
             'supermercado': {
                 'id': supermercado.id,
                 'nome': supermercado.nome,
+                'imagem': supermercado.imagem.url if supermercado.imagem else None,
                 'responsavel': supermercado.responsavel,
                 'cnpj': supermercado.cnpj,
                 'razao_social': supermercado.razao_social,

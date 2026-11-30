@@ -6,115 +6,223 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro de Supermercado ShopWise</title>
 
-    <link rel="stylesheet" href="{% static 'styles/style.css' %}">
+    <link rel="stylesheet" href="{% static 'styles/style.css' %}?v=password-eye-1">
     <script src="{% static 'utils/shopwise-api.js' %}"></script>
+    <script src="{% static 'utils/auth-forms.js' %}?v=document-format-1" defer></script>
 </head>
 
 <body>
-
-    <header class="header-cadastro">
-        <img src="{% static 'assets/img/logoshopwise.png' %}" alt="Logo ShopWise">
-    </header>
-
-    <main class="form-mercado">
-
-        <div class="card-login">
-
-            <h2>Cadastro de Supermercado</h2>
-            <p class="subtitulo">
-                Preencha os dados da sua loja para continuar
-            </p>
-
-           <form id="form-supermercado">
-
-                <h3>Informações da Loja</h3>
-
-                <div class="input-group">
-                    <input name="responsavel" type="text" placeholder="Nome do responsável">
-                </div>
-
-                <div class="input-group">
-                    <input name="cnpj" type="text" placeholder="CNPJ" >
-                </div>
-
-                <div class="input-group">
-                    <input name="razaosocial" type="text" placeholder="Razão Social" >
-                </div>
-
-                <div class="input-group">
-                    <input name="nomeloja" type="text" placeholder="Nome da Loja" >
-                </div>
-
-                <div class="input-group">
-                    <input name="emailcomercial" type="email" placeholder="Email Comercial" >
-                </div>
-                
-                <div class="input-group">
-                    <input name="senha" type="password" placeholder="Senha" required>
-                </div>
-
-                <div class="input-group">
-                    <input name="telefone" type="tel" placeholder="Telefone para contato" >
-                </div>
-
-                <h3>Localização da Loja</h3>
-
-                <div class="input-group">
-                    <input name="cep" type="text" placeholder="CEP" >
-                </div>
-
-                <div class="linha">
-                    <input name="estado" type="text" placeholder="Estado" >
-                    <input name="cidade" type="text" placeholder="Cidade" >
-                </div>
-
-                <div class="input-group">
-                    <input name="bairro" type="text" placeholder="Bairro" >
-                </div>
-
-                <div class="input-group">
-                    <input name="endereco" type="text" placeholder="Endereço" >
-                </div>
-
-                <div class="linha">
-                    <input name="numloja" type="text" placeholder="Número" >
-                    <input name="complemento" type="text" placeholder="Complemento" >
-                </div>
-
-                <button type="submit" class="btn-verde">
-                    Cadastrar Supermercado
-                </button>
-
-                <p class="auth-feedback" id="authFeedback" role="alert" aria-live="polite" hidden></p>
-
-            </form>
-            <div class="bottom-links">
-                <a href="login-supermercado.html">Já possui conta? Entrar</a>
+    <div class="container auth-layout seller-register-page">
+        <section class="areaverde">
+            <div class="areaverde-conteudo">
+                <img src="{% static 'assets/img/logoshopwise.png' %}" alt="ShopWise" class="auth-brand-logo">
+                <span class="auth-eyebrow">PARA QUEM VENDE</span>
+                <h1>Seu supermercado também está no ShopWise</h1>
+                <p>Cadastre sua loja em duas etapas. Depois, você poderá incluir produtos, atualizar preços e acompanhar pedidos.</p>
             </div>
-            <div style="text-align: center; margin-top: 16px;">
-                    <a
-                        href="login.html"
-                        style="
-                            color: #2ECC71;
-                            text-decoration: none;
-                            font-weight: 600;
-                        "
-                    >
-                        Voltar para o login do usuário
-                    </a>
-            </div>
-        </div>
+        </section>
 
-    </main>
+        <section class="form">
+            <div class="card-login seller-register-card">
+                <h2>Cadastre seu supermercado</h2>
+                <p class="subtitulo">Preencha os dados da loja para começar</p>
+
+                <div class="register-stepper" aria-label="Etapa 1 de 2">
+                    <div class="register-step active" data-step-indicator="1"><span>1</span><strong>Dados da loja</strong></div>
+                    <div class="register-step-line"><span id="registerStepProgress"></span></div>
+                    <div class="register-step" data-step-indicator="2"><span>2</span><strong>Endereço</strong></div>
+                </div>
+
+                <form id="form-supermercado" class="auth-form seller-register-form" novalidate>
+                    <section class="register-step-panel active" data-register-step="1" aria-label="Dados da loja">
+                        <div class="input-group auth-field">
+                            <label for="nomeLoja">Nome da loja</label>
+                            <input id="nomeLoja" name="nomeloja" type="text" placeholder="Como a loja aparecerá no ShopWise" autocomplete="organization" required>
+                        </div>
+                        <div class="input-group auth-field">
+                            <label for="cnpjLoja">CNPJ</label>
+                            <input id="cnpjLoja" name="cnpj" type="text" placeholder="00.000.000/0000-00" inputmode="numeric" autocomplete="off" data-mask="cnpj" data-document="cnpj" maxlength="18">
+                        </div>
+                        <div class="input-group auth-field">
+                            <label for="razaoSocialLoja">Razão social</label>
+                            <input id="razaoSocialLoja" name="razaosocial" type="text" placeholder="Razão social da empresa" autocomplete="organization">
+                        </div>
+                        <div class="input-group auth-field">
+                            <label for="emailLoja">E-mail comercial</label>
+                            <input id="emailLoja" name="emailcomercial" type="email" placeholder="loja@exemplo.com" autocomplete="email" required>
+                        </div>
+                        <div class="input-group auth-field">
+                            <label for="senhaLoja">Senha</label>
+                            <div class="password-input-wrap">
+                                <input id="senhaLoja" name="senha" type="password" placeholder="Pelo menos 8 caracteres" autocomplete="new-password" minlength="8" data-password-toggle required>
+                                <button class="password-toggle" type="button" data-toggle-password aria-label="Mostrar senha" aria-pressed="false">
+                                    <svg data-eye-open viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    <svg data-eye-closed viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M3 3l18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a14 14 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4-.8"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="input-group auth-field">
+                            <label for="telefoneLoja">Telefone para contato</label>
+                            <input id="telefoneLoja" name="telefone" type="text" placeholder="Telefone para contato" autocomplete="tel" maxlength="20">
+                        </div>
+                        <div class="input-group auth-field">
+                            <label for="imagemLoja" class="upload-label">Foto do supermercado</label>
+                            <div class="mp-image-picker">
+                                <input type="file" id="imagemLoja" name="imagem" class="mp-image-input" accept="image/jpeg,image/png,image/webp">
+                                <label class="mp-image-pick-button" for="imagemLoja">
+                                    <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+                                    <span>Escolher foto</span>
+                                </label>
+                                <span class="mp-image-file-name" id="nomeImagemLoja">Nenhuma foto selecionada</span>
+                            </div>
+                            <small class="mp-image-help">JPG, PNG ou WebP · até 5 MB</small>
+                            <div class="mp-image-preview" id="imagemLojaPreview" hidden>
+                                <img id="imagemLojaPreviewImg" alt="Prévia da foto do supermercado">
+                                <span id="imagemLojaPreviewTexto"></span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-verde" id="btnProximaEtapa">Continuar para o endereço</button>
+                    </section>
+
+                    <section class="register-step-panel" data-register-step="2" aria-label="Endereço da loja" hidden>
+                        <div class="input-group auth-field">
+                            <label for="cepLoja">CEP</label>
+                            <input id="cepLoja" name="cep" type="text" placeholder="00000-000" inputmode="numeric" autocomplete="postal-code" data-mask="cep" data-document="cep" data-autofill-address maxlength="9" required>
+                            <small class="cep-lookup-feedback" id="cepLookupFeedback" aria-live="polite"></small>
+                        </div>
+                        <div class="auth-field-pair">
+                            <div class="input-group auth-field">
+                                <label for="estadoLoja">Estado</label>
+                                <input id="estadoLoja" name="estado" type="text" placeholder="UF" maxlength="50" autocomplete="address-level1" required>
+                            </div>
+                            <div class="input-group auth-field">
+                                <label for="cidadeLoja">Cidade</label>
+                                <input id="cidadeLoja" name="cidade" type="text" placeholder="Sua cidade" autocomplete="address-level2" required>
+                            </div>
+                        </div>
+                        <div class="input-group auth-field">
+                            <label for="bairroLoja">Bairro</label>
+                            <input id="bairroLoja" name="bairro" type="text" placeholder="Bairro da loja" autocomplete="address-level3" required>
+                        </div>
+                        <div class="input-group auth-field">
+                            <label for="enderecoLoja">Endereço</label>
+                            <input id="enderecoLoja" name="endereco" type="text" placeholder="Rua ou avenida" autocomplete="street-address" required>
+                        </div>
+                        <div class="auth-field-pair">
+                            <div class="input-group auth-field">
+                                <label for="numeroLoja">Número</label>
+                                <input id="numeroLoja" name="numloja" type="text" placeholder="Número" autocomplete="address-line2" required>
+                            </div>
+                            <div class="input-group auth-field">
+                                <label for="complementoLoja">Complemento <span>(opcional)</span></label>
+                                <input id="complementoLoja" name="complemento" type="text" placeholder="Sala, loja..." autocomplete="address-line2">
+                            </div>
+                        </div>
+                        <div class="register-step-actions">
+                            <button type="button" class="btn-auth-secondary" id="btnEtapaAnterior">Voltar</button>
+                            <button type="submit" class="btn-verde" id="btnCadastrarLoja">Cadastrar supermercado</button>
+                        </div>
+                    </section>
+                    <p class="auth-feedback" id="authFeedback" role="alert" aria-live="polite" hidden></p>
+                </form>
+
+                <div class="bottom-links seller-register-links">
+                    <a href="login-supermercado.html">Já possui conta? Entrar</a>
+                    <a href="login.html">Voltar ao login de cliente</a>
+                </div>
+            </div>
+        </section>
+    </div>
 
 </body>
 <script>
     const form = document.getElementById('form-supermercado');
     const authFeedback = document.getElementById('authFeedback');
+    const campoImagemLoja = document.getElementById('imagemLoja');
+    const botoesEtapa = {
+        proxima: document.getElementById('btnProximaEtapa'),
+        anterior: document.getElementById('btnEtapaAnterior')
+    };
+    const etapasCadastro = [...document.querySelectorAll('[data-register-step]')];
+    const indicadoresEtapa = [...document.querySelectorAll('[data-step-indicator]')];
+    let etapaAtual = 1;
+
+    function mostrarEtapa(numero) {
+        etapaAtual = numero;
+        etapasCadastro.forEach(painel => {
+            const ativo = Number(painel.dataset.registerStep) === numero;
+            painel.hidden = !ativo;
+            painel.classList.toggle('active', ativo);
+            painel.setAttribute('aria-hidden', String(!ativo));
+        });
+        indicadoresEtapa.forEach(indicador => {
+            const etapa = Number(indicador.dataset.stepIndicator);
+            indicador.classList.toggle('active', etapa === numero);
+            indicador.classList.toggle('complete', etapa < numero);
+            if (etapa === numero) indicador.setAttribute('aria-current', 'step');
+            else indicador.removeAttribute('aria-current');
+        });
+        document.querySelector('.register-stepper')?.setAttribute('aria-label', `Etapa ${numero} de 2`);
+        document.getElementById('registerStepProgress').style.width = numero === 1 ? '0%' : '100%';
+        authFeedback.hidden = true;
+        const primeiroCampo = etapasCadastro[numero - 1]?.querySelector('input:not([type="file"])');
+        primeiroCampo?.focus({ preventScroll: true });
+    }
+
+    function primeiroCampoInvalido(painel) {
+        return [...painel.querySelectorAll('input, select, textarea')]
+            .find(campo => campo.willValidate && !campo.checkValidity());
+    }
+
+    function validarEtapa(painel) {
+        const campo = primeiroCampoInvalido(painel);
+        if (!campo) return true;
+        campo.reportValidity();
+        campo.focus();
+        return false;
+    }
+
+    botoesEtapa.proxima.addEventListener('click', () => {
+        if (validarEtapa(etapasCadastro[0])) mostrarEtapa(2);
+    });
+    botoesEtapa.anterior.addEventListener('click', () => mostrarEtapa(1));
+
+    let urlPreviewImagemLoja = null;
+    campoImagemLoja.addEventListener('change', function() {
+        const arquivo = this.files[0];
+        const preview = document.getElementById('imagemLojaPreview');
+        const previewImg = document.getElementById('imagemLojaPreviewImg');
+        const previewTexto = document.getElementById('imagemLojaPreviewTexto');
+        const nomeArquivo = document.getElementById('nomeImagemLoja');
+
+        if (!arquivo) return;
+        if (!arquivo.type.startsWith('image/')) {
+            this.value = '';
+            nomeArquivo.textContent = 'Nenhuma foto selecionada';
+            preview.hidden = true;
+            mostrarFeedbackCadastro('Selecione uma imagem JPG, PNG ou WebP.');
+            return;
+        }
+        if (arquivo.size > 5 * 1024 * 1024) {
+            this.value = '';
+            nomeArquivo.textContent = 'Nenhuma foto selecionada';
+            preview.hidden = true;
+            mostrarFeedbackCadastro('A foto deve ter no máximo 5 MB.');
+            return;
+        }
+
+        if (urlPreviewImagemLoja) URL.revokeObjectURL(urlPreviewImagemLoja);
+        urlPreviewImagemLoja = URL.createObjectURL(arquivo);
+        nomeArquivo.textContent = arquivo.name;
+        previewImg.src = urlPreviewImagemLoja;
+        previewTexto.textContent = arquivo.name;
+        preview.hidden = false;
+    });
 
     function mostrarFeedbackCadastro(mensagem) {
         authFeedback.textContent = mensagem;
         authFeedback.hidden = false;
+        authFeedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function mensagemErroApi(dados) {
@@ -124,16 +232,21 @@
 
     form.addEventListener('submit', async function(event) {
         event.preventDefault();
+        const etapaComErro = etapasCadastro.findIndex(painel => Boolean(primeiroCampoInvalido(painel)));
+        if (etapaComErro >= 0) {
+            mostrarEtapa(etapaComErro + 1);
+            validarEtapa(etapasCadastro[etapaComErro]);
+            return;
+        }
 
         const dadosSupermercado = {
             nome: form.elements['nomeloja'].value,
-            responsavel: form.elements['responsavel'].value,
             cnpj: form.elements['cnpj'].value,
             razao_social: form.elements['razaosocial'].value,
             email_comercial: form.elements['emailcomercial'].value,
             senha: form.elements['senha'].value,
-            telefone: form.elements['telefone'].value,
-            cep: form.elements['cep'].value,
+            telefone: form.elements['telefone'].value.trim(),
+            cep: form.elements['cep'].value.replace(/\D/g, ''),
             estado: form.elements['estado'].value,
             cidade: form.elements['cidade'].value,
             bairro: form.elements['bairro'].value,
@@ -142,13 +255,21 @@
             complemento: form.elements['complemento'].value
         };
 
+        const botaoCadastro = document.getElementById('btnCadastrarLoja');
+        botaoCadastro.disabled = true;
+        botaoCadastro.textContent = 'Cadastrando...';
+
         try {
+            const formulario = new FormData();
+            Object.entries(dadosSupermercado).forEach(([campo, valor]) => {
+                formulario.append(campo, valor);
+            });
+            const imagemLoja = form.elements['imagem'].files[0];
+            if (imagemLoja) formulario.append('imagem', imagemLoja);
+
             const resposta = await shopwiseFetch('/api/supermercados/', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(dadosSupermercado)
+                body: formulario
             });
             const dados = await resposta.json().catch(() => ({}));
 
@@ -162,6 +283,9 @@
         } catch (erro) {
             console.error(erro);
             mostrarFeedbackCadastro('Não foi possível conectar com o servidor. Tente novamente.');
+        } finally {
+            botaoCadastro.disabled = false;
+            botaoCadastro.textContent = 'Cadastrar supermercado';
         }
     });
 </script>
