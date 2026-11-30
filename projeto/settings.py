@@ -132,6 +132,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    'cloudinary_storage',
+    'cloudinary',
+
     'produtos',
 
     'rest_framework',
@@ -319,23 +322,37 @@ STATICFILES_DIRS = [
 ]
 
 
-STORAGES = {
+if os.getenv('CLOUDINARY_URL'):
 
-    'default': {
+    STORAGES = {
 
-        'BACKEND':
-            'django.core.files.storage.FileSystemStorage',
+        'default': {
+            'BACKEND':
+                'cloudinary_storage.storage.MediaCloudinaryStorage',
+        },
 
-    },
+        'staticfiles': {
+            'BACKEND':
+                'whitenoise.storage.CompressedManifestStaticFilesStorage',
+        },
 
-    'staticfiles': {
+    }
 
-        'BACKEND':
-            'whitenoise.storage.CompressedManifestStaticFilesStorage',
+else:
 
-    },
+    STORAGES = {
 
-}
+        'default': {
+            'BACKEND':
+                'django.core.files.storage.FileSystemStorage',
+        },
+
+        'staticfiles': {
+            'BACKEND':
+                'whitenoise.storage.CompressedManifestStaticFilesStorage',
+        },
+
+    }
 
 
 # =========================
