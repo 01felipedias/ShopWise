@@ -35,3 +35,87 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+/* Barra padrão das telas internas do cliente. */
+header.app-page-header {
+  min-height: 88px !important;
+  padding: 20px !important;
+  display: grid !important;
+  grid-template-columns: 40px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 13px !important;
+  box-sizing: border-box;
+  background: #2ecc71 !important;
+  border-radius: 0 0 24px 24px !important;
+}
+
+header.app-page-header.sem-voltar::before {
+  content: '';
+  width: 40px;
+  height: 40px;
+}
+
+header.app-page-header .voltar {
+  width: 40px !important;
+  height: 40px !important;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, .25) !important;
+  color: #fff !important;
+  font-size: 23px !important;
+}
+
+header.app-page-header h1 {
+  margin: 0 !important;
+  color: #222 !important;
+  font-size: 23px !important;
+  font-weight: 900 !important;
+}
+
+header.app-page-header p {
+  margin: 2px 0 0 !important;
+  color: rgba(255, 255, 255, .95) !important;
+  font-size: 11px !important;
+}
+
+/* Cabeçalho único para as telas internas do supermercado. */
+header.app-seller-header {
+  min-height: 88px !important;
+  padding: 14px 20px 18px !important;
+  display: block !important;
+  box-sizing: border-box;
+  background: #2ecc71 !important;
+  border-radius: 0 0 24px 24px !important;
+  color: #fff;
+}
+
+header.app-seller-header .topo-linha {
+  display: none !important;
+}
+
+header.app-seller-header .cabecalho-painel,
+header.app-seller-header .cabecalho {
+  margin: 0 !important;
+}
+
+header.app-seller-header .seller-logo {
+  display: block;
+  width: 112px;
+  height: 32px;
+  margin: 0 auto 5px;
+  object-fit: contain;
+  object-position: center;
+}
+
+header.app-seller-header h1 {
+  margin: 0 !important;
+  text-align: center;
+  color: #222 !important;
+  font-size: 21px !important;
+  font-weight: 900 !important;
+}
+
+header.app-seller-header p {
+  display: none !important;
+}

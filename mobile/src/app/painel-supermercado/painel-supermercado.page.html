@@ -3,40 +3,13 @@
   <div class="painel-lojista">
 
     <!-- TOPO -->
-    <header class="topo-lojista">
-
-      <div class="topo-linha">
-
-        <img
-          src="assets/logoshopwise.png"
-          alt="ShopWise"
-          class="logo"
-        >
-
-        <button
-          type="button"
-          class="btn-sair"
-          (click)="sair()"
-        >
-          Sair
-        </button>
-
-      </div>
-
+    <header class="topo-lojista app-seller-header">
+      <img src="assets/logoshopwise.png" alt="ShopWise" class="seller-logo">
 
       <div class="cabecalho-painel">
-
-        <span>
-          PAINEL DO SUPERMERCADO
-        </span>
-
         <h1>
           {{ nomeSupermercado || 'Minha loja' }}
         </h1>
-
-        <p>
-          Acompanhe os principais dados da sua operação.
-        </p>
 
       </div>
 
@@ -114,6 +87,26 @@
 
         </article>
 
+      </section>
+
+
+      <section class="secao">
+        <div class="titulo-secao titulo-com-acao">
+          <div>
+            <h2>Pedidos recentes</h2>
+            <p>Os pedidos em andamento aparecem primeiro.</p>
+          </div>
+          <button type="button" (click)="abrirPedidos()">Ver todos</button>
+        </div>
+
+        <div class="estado-info" *ngIf="carregandoPedidos">Carregando pedidos...</div>
+        <div class="lista-vazia" *ngIf="!carregandoPedidos && pedidos.length === 0">Sua loja ainda não recebeu pedidos.</div>
+        <div class="lista-pedidos" *ngIf="!carregandoPedidos && pedidos.length > 0">
+          <article class="pedido-recente" *ngFor="let pedido of pedidos.slice(0, 4)">
+            <div><strong>Pedido {{ pedido.id.toString().padStart(5, '0') }}</strong><span>{{ pedido.cliente?.nome || 'Cliente' }}</span></div>
+            <span class="status-pedido">{{ rotuloStatus(pedido.status) }}</span>
+          </article>
+        </div>
       </section>
 
 
@@ -197,82 +190,7 @@
     </main>
 
 
-    <!-- MENU INFERIOR -->
-    <nav class="menu-lojista">
-
-      <!-- PAINEL -->
-      <button
-        type="button"
-        class="menu-item ativo"
-      >
-
-        <svg viewBox="0 0 24 24">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-          <polyline points="9 22 9 12 15 12 15 22"></polyline>
-        </svg>
-
-        <span>
-          Painel
-        </span>
-
-      </button>
-
-
-      <!-- PRODUTOS -->
-      <button
-        type="button"
-        class="menu-item"
-        (click)="abrirProdutos()"
-      >
-
-        <svg viewBox="0 0 24 24">
-          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-        </svg>
-
-        <span>
-          Produtos
-        </span>
-
-      </button>
-
-
-      <!-- PEDIDOS -->
-      <button
-        type="button"
-        class="menu-item"
-      >
-
-        <svg viewBox="0 0 24 24">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-        </svg>
-
-        <span>
-          Pedidos
-        </span>
-
-      </button>
-
-
-      <!-- PERFIL -->
-      <button
-        type="button"
-        class="menu-item"
-      >
-
-        <svg viewBox="0 0 24 24">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-          <circle cx="12" cy="7" r="4"></circle>
-        </svg>
-
-        <span>
-          Perfil
-        </span>
-
-      </button>
-
-    </nav>
+    <app-menu-supermercado paginaAtiva="painel"></app-menu-supermercado>
 
   </div>
 

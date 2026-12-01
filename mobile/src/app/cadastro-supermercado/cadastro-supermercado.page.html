@@ -67,22 +67,6 @@
 
           <div class="campo">
 
-            <label>
-              Nome do responsável
-            </label>
-
-            <input
-              type="text"
-              name="responsavel"
-              [(ngModel)]="responsavel"
-              placeholder="Nome do responsável"
-            >
-
-          </div>
-
-
-          <div class="campo">
-
             <label>CNPJ</label>
 
             <input
@@ -169,6 +153,22 @@
           </div>
 
 
+          <div class="campo">
+            <label for="fotoSupermercado">Foto do supermercado</label>
+            <input
+              id="fotoSupermercado"
+              class="arquivo-foto"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="selecionarImagem($event)"
+            >
+            <label class="botao-escolher-foto" for="fotoSupermercado">Escolher foto</label>
+            <span class="nome-arquivo">{{ nomeImagem }}</span>
+            <small class="ajuda-foto">JPG, PNG ou WebP · até 5 MB</small>
+            <img *ngIf="imagemPreview" class="previa-foto" [src]="imagemPreview" alt="Prévia da foto do supermercado">
+          </div>
+
+
           <h2 class="titulo-localizacao">
             Localização da Loja
           </h2>
@@ -184,10 +184,20 @@
               [(ngModel)]="cep"
               (input)="formatarCep($event)"
               inputmode="numeric"
+              autocomplete="postal-code"
               maxlength="9"
               placeholder="00000-000"
               required
             >
+
+            <small
+              class="cep-feedback"
+              [class.erro]="cepFeedbackErro"
+              *ngIf="cepFeedback"
+              aria-live="polite"
+            >
+              {{ cepFeedback }}
+            </small>
 
           </div>
 

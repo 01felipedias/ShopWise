@@ -2,37 +2,10 @@
 
   <div class="pagina-produtos">
 
-    <header class="topo-produtos">
-
-      <div class="topo-linha">
-
-        <button
-          type="button"
-          class="btn-voltar"
-          (click)="voltarPainel()"
-        >
-          ←
-        </button>
-
-        <img
-          src="assets/logoshopwise.png"
-          alt="ShopWise"
-          class="logo"
-        >
-
-        <div class="espaco-topo"></div>
-
-      </div>
-
+    <header class="topo-produtos app-seller-header">
+      <img src="assets/logoshopwise.png" alt="ShopWise" class="seller-logo">
       <div class="cabecalho">
-
-        <span>SUPERMERCADO</span>
-
         <h1>Meus Produtos</h1>
-
-        <p>
-          Cadastre e gerencie os produtos da sua loja.
-        </p>
 
       </div>
 
@@ -41,8 +14,27 @@
 
     <main class="conteudo">
 
+      <section class="opcoes-cadastro" aria-label="Método de integração">
+        <button type="button" class="opcao-cadastro" [class.ativa]="!modoApi" (click)="modoApi = false">
+          <span aria-hidden="true">✍️</span>
+          <strong>Cadastro manual</strong>
+          <small>Adicione produtos pelo ShopWise.</small>
+        </button>
+        <button type="button" class="opcao-cadastro" [class.ativa]="modoApi" (click)="modoApi = true">
+          <span aria-hidden="true">🔄</span>
+          <strong>API / ERP</strong>
+          <small>Sincronização com seu sistema de gestão.</small>
+        </button>
+      </section>
+
+      <section class="card-api" *ngIf="modoApi">
+        <h2>Conecte seu ERP ao ShopWise</h2>
+        <p>Uma chave segura permitirá atualizar preços e estoque automaticamente pelo sistema de gestão da sua loja.</p>
+        <button type="button" disabled title="A geração de chaves ainda não está disponível">Geração de chave indisponível</button>
+      </section>
+
       <!-- FORMULÁRIO -->
-      <section class="card-formulario">
+      <section class="card-formulario" *ngIf="!modoApi">
 
         <div class="titulo-card">
 
@@ -390,5 +382,5 @@
     </main>
 
   </div>
-
+  <app-menu-supermercado paginaAtiva="produtos"></app-menu-supermercado>
 </ion-content>

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -26,7 +26,8 @@ export class LoginSupermercadoPage {
   private apiUrl = environment.apiUrl;
 
   constructor(
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
 
@@ -36,10 +37,14 @@ export class LoginSupermercadoPage {
 
     if (!this.email.trim() || !this.senha) {
       this.erro = 'Digite o e-mail e a senha.';
+      this.cdr.detectChanges();
       return;
     }
 
     this.carregando = true;
+    this.cdr.detectChanges();
+    const controlador = new AbortController();
+    const temporizador = window.setTimeout(() => controlador.abort(), 30000);
 
     try {
 
@@ -51,6 +56,8 @@ export class LoginSupermercadoPage {
           headers: {
             'Content-Type': 'application/json'
           },
+
+          signal: controlador.signal,
 
           body: JSON.stringify({
             email: this.email.trim(),
@@ -100,12 +107,15 @@ export class LoginSupermercadoPage {
         erro
       );
 
-      this.erro =
-        'Não foi possível conectar com o servidor.';
+      this.erro = erro instanceof DOMException && erro.name === 'AbortError'
+        ? 'O servidor demorou para responder. Tente novamente.'
+        : 'Não foi possível conectar com o servidor.';
 
     } finally {
 
+      window.clearTimeout(temporizador);
       this.carregando = false;
+      this.cdr.detectChanges();
 
     }
   }

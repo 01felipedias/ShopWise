@@ -1,5 +1,5 @@
 <ion-content [fullscreen]="true"><div class="pagina">
-<header class="topo-pagina"><button class="voltar" (click)="irPara('/home')">←</button><div><h1>Meu Perfil</h1><p>Conta e atividades no ShopWise.</p></div></header>
+<header class="topo-pagina app-page-header"><button class="voltar" (click)="irPara('/home')">←</button><div><h1>Meu Perfil</h1><p>Conta e atividades no ShopWise.</p></div></header>
 <main class="conteudo-pagina">
 <div class="estado-loading" *ngIf="carregando">Carregando perfil...</div><div class="estado-erro" *ngIf="erro">{{ erro }}</div>
 <ng-container *ngIf="!carregando && perfil">

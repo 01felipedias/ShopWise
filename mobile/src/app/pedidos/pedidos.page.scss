@@ -21,24 +21,15 @@ textarea {
 }
 
 .topo-pagina {
+  min-height: 88px;
   padding: 20px;
   display: flex;
   align-items: center;
-  gap: 13px;
   background: #2ecc71;
   border-radius: 0 0 24px 24px;
 }
 
-.topo-pagina .voltar {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255,255,255,.25);
-  color: white;
-  font-size: 23px;
-  cursor: pointer;
-}
+.topo-pagina .voltar { display: none; }
 
 .topo-pagina h1 {
   margin: 0;

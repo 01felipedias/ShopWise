@@ -1,0 +1,64 @@
+<ion-content [fullscreen]="true">
+  <main class="seller-page">
+    <header class="seller-header app-seller-header"><img src="assets/logoshopwise.png" alt="ShopWise" class="seller-logo"><h1>Meu perfil</h1></header>
+    <section class="seller-content">
+      <div class="empty" *ngIf="carregando">Carregando perfil…</div>
+      <p class="feedback" [class.error]="erro" *ngIf="mensagem" role="status">{{ mensagem }}</p>
+      <ng-container *ngIf="perfil && !carregando">
+        <section class="profile-card company-card" *ngIf="!editando">
+          <div class="store-card">
+            <img *ngIf="imagemUrl()" [src]="imagemUrl()" alt="Foto da loja">
+            <div *ngIf="!imagemUrl()" class="store-placeholder" aria-hidden="true">{{ perfil.nome.charAt(0).toUpperCase() }}</div>
+            <div class="store-title"><h2>{{ perfil.nome }}</h2><span>{{ perfil.email_comercial }}</span><small>Loja desde {{ dataCadastro(perfil.criado_em) }}</small></div>
+          </div>
+          <h2>Dados da empresa</h2>
+          <div class="company-fields">
+            <div class="company-field"><span>Nome da loja</span><strong>{{ perfil.nome || '—' }}</strong></div>
+            <div class="company-field"><span>Responsável</span><strong>{{ perfil.responsavel || '—' }}</strong></div>
+            <div class="company-field"><span>CNPJ</span><strong>{{ perfil.cnpj || '—' }}</strong></div>
+            <div class="company-field"><span>Razão social</span><strong>{{ perfil.razao_social || '—' }}</strong></div>
+            <div class="company-field"><span>E-mail comercial</span><strong>{{ perfil.email_comercial || '—' }}</strong></div>
+            <div class="company-field"><span>Telefone</span><strong>{{ perfil.telefone || '—' }}</strong></div>
+            <div class="company-field"><span>CEP</span><strong>{{ perfil.cep || '—' }}</strong></div>
+            <div class="company-field"><span>Estado</span><strong>{{ perfil.estado || '—' }}</strong></div>
+            <div class="company-field"><span>Cidade</span><strong>{{ perfil.cidade || '—' }}</strong></div>
+            <div class="company-field"><span>Bairro</span><strong>{{ perfil.bairro || '—' }}</strong></div>
+            <div class="company-field"><span>Endereço</span><strong>{{ perfil.endereco || '—' }}</strong></div>
+            <div class="company-field"><span>Número</span><strong>{{ perfil.numero || '—' }}</strong></div>
+            <div class="company-field"><span>Complemento</span><strong>{{ perfil.complemento || '—' }}</strong></div>
+          </div>
+          <div class="store-actions">
+            <button type="button" class="secondary" (click)="editando = true">Editar perfil</button>
+            <button type="button" class="logout" (click)="sair()">Sair da conta</button>
+          </div>
+        </section>
+
+        <h2 class="section-title">Resumo da loja</h2>
+        <section class="stats-grid">
+          <article><span>Produtos cadastrados</span><strong>{{ perfil.estatisticas?.produtos ?? 0 }}</strong></article>
+          <article><span>Pedidos recebidos</span><strong>{{ perfil.estatisticas?.pedidos_recebidos ?? 0 }}</strong></article>
+          <article><span>Pedidos em andamento</span><strong>{{ perfil.estatisticas?.pedidos_abertos ?? 0 }}</strong></article>
+          <article><span>Total vendido</span><strong>{{ moeda(perfil.estatisticas?.total_vendido || 0) }}</strong></article>
+        </section>
+
+        <form class="profile-card" *ngIf="editando" (ngSubmit)="salvar()">
+          <h2>Dados da loja</h2>
+          <label>Nome da loja *<input [(ngModel)]="dados.nome" name="nome" required></label>
+          <label>Responsável<input [(ngModel)]="dados.responsavel" name="responsavel"></label>
+          <label>CNPJ<input [value]="perfil.cnpj || '—'" disabled></label>
+          <label>Razão social<input [(ngModel)]="dados.razao_social" name="razao_social"></label>
+          <label>E-mail comercial *<input [(ngModel)]="dados.email_comercial" name="email_comercial" type="email" required></label>
+          <label>Telefone<input [(ngModel)]="dados.telefone" name="telefone" type="tel"></label>
+          <h3>Endereço</h3>
+          <label>CEP<input [(ngModel)]="dados.cep" name="cep" inputmode="numeric"></label>
+          <div class="form-grid"><label>Estado<input [(ngModel)]="dados.estado" name="estado" maxlength="2"></label><label>Cidade<input [(ngModel)]="dados.cidade" name="cidade"></label></div>
+          <label>Bairro<input [(ngModel)]="dados.bairro" name="bairro"></label>
+          <label>Endereço *<input [(ngModel)]="dados.endereco" name="endereco" required></label>
+          <div class="form-grid"><label>Número<input [(ngModel)]="dados.numero" name="numero"></label><label>Complemento<input [(ngModel)]="dados.complemento" name="complemento"></label></div>
+          <div class="form-actions"><button class="primary" type="submit" [disabled]="salvando">{{ salvando ? 'Salvando…' : 'Salvar alterações' }}</button><button class="secondary" type="button" (click)="cancelarEdicao()">Cancelar</button><button class="logout" type="button" (click)="sair()">Sair da conta</button></div>
+        </form>
+      </ng-container>
+    </section>
+  </main>
+  <app-menu-supermercado paginaAtiva="perfil"></app-menu-supermercado>
+</ion-content>

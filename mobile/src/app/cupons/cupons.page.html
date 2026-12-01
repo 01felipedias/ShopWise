@@ -1,6 +1,6 @@
 <ion-content [fullscreen]="true">
 <div class="pagina">
-<header class="topo-pagina"><button class="voltar" (click)="irPara('/perfil')">←</button><div><h1>Cupons</h1><p>Benefícios disponíveis no ShopWise.</p></div></header>
+<header class="topo-pagina app-page-header"><button class="voltar" (click)="irPara('/perfil')">←</button><div><h1>Cupons</h1><p>Benefícios disponíveis no ShopWise.</p></div></header>
 <main class="conteudo-pagina">
 <div class="estado-loading" *ngIf="carregando">Carregando cupons...</div>
 <div class="estado-erro" *ngIf="erro">{{ erro }}</div>

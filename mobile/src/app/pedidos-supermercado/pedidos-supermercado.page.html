@@ -1,0 +1,52 @@
+<ion-content [fullscreen]="true">
+  <main class="seller-page">
+    <header class="seller-header app-seller-header">
+      <img src="assets/logoshopwise.png" alt="ShopWise" class="seller-logo">
+      <h1>Pedidos recebidos</h1>
+    </header>
+
+    <section class="seller-content">
+      <div class="order-metrics">
+        <article><span>Todos</span><strong>{{ pedidos.length }}</strong></article>
+        <article><span>Em andamento</span><strong>{{ pedidosAtivos }}</strong></article>
+        <article><span>Concluídos</span><strong>{{ pedidosConcluidos }}</strong></article>
+      </div>
+
+      <label class="search-field"><span class="sr-only">Buscar pedido ou cliente</span><input [(ngModel)]="busca" type="search" placeholder="Buscar pedido ou cliente"></label>
+      <label class="filter-field"><span>Mostrar</span>
+        <select [(ngModel)]="filtro">
+          <option value="todos">Todos os pedidos</option><option value="ativos">Em andamento</option><option value="aguardando_pagamento">Aguardando pagamento</option><option value="concluido">Concluídos</option><option value="cancelado">Cancelados</option>
+        </select>
+      </label>
+
+      <p class="feedback error" *ngIf="erro">{{ erro }}</p>
+      <div class="empty-state" *ngIf="carregando">Carregando pedidos…</div>
+      <div class="empty-state" *ngIf="!carregando && !pedidosVisiveis.length">{{ pedidos.length ? 'Nenhum pedido corresponde à busca ou ao filtro.' : 'Sua loja ainda não recebeu pedidos.' }}</div>
+
+      <article class="order-card" *ngFor="let pedido of pedidosVisiveis">
+        <button class="order-summary" type="button" (click)="pedidoSelecionado = pedidoSelecionado === pedido.id ? null : pedido.id" [attr.aria-expanded]="pedidoSelecionado === pedido.id">
+          <span class="order-number">Pedido {{ pedido.id.toString().padStart(5, '0') }}</span>
+          <span class="status" [class]="'status ' + pedido.status">{{ rotuloStatus(pedido.status) }}</span>
+          <strong>{{ pedido.cliente?.nome || 'Cliente' }}</strong>
+          <span>{{ dataPedido(pedido.criado_em) }} · {{ pedido.itens?.length || 0 }} produto(s)</span>
+          <b>{{ valorEmReais(pedido.subtotal_supermercado) }}</b>
+        </button>
+
+        <section class="order-detail" *ngIf="pedidoSelecionado === pedido.id">
+          <h2>Produtos</h2>
+          <div class="item-row" *ngFor="let item of pedido.itens"><span>{{ item.quantidade }}× {{ item.nome }}</span><strong>{{ valorEmReais(item.subtotal) }}</strong></div>
+          <h2>Dados do pedido</h2>
+          <dl><dt>Pagamento</dt><dd>{{ pedido.forma_pagamento || '—' }}<span *ngIf="pedido.pagamento_status"> · {{ pedido.pagamento_status }}</span></dd><dt>Recebimento</dt><dd>{{ pedido.tipo_entrega === 'pickup' ? 'Retirada na loja' : 'Entrega' }}</dd><dt>{{ pedido.tipo_entrega === 'pickup' ? 'Loja' : 'Endereço' }}</dt><dd>{{ pedido.tipo_entrega === 'pickup' ? 'Retirada no supermercado' : (pedido.endereco_entrega || 'Não informado') }}</dd><dt>Cliente</dt><dd>{{ pedido.cliente?.nome }} · {{ pedido.cliente?.email }}</dd></dl>
+          <p class="note" *ngIf="pedido.observacoes">Observações: {{ pedido.observacoes }}</p>
+          <p class="note warning" *ngIf="pedido.status === 'aguardando_pagamento' || pedido.pagamento_status === 'pending'">As ações ficam disponíveis após a confirmação do pagamento.</p>
+          <div class="actions" *ngIf="podeAtualizar(pedido)">
+            <button type="button" *ngIf="proximoStatus" [disabled]="atualizandoId === pedido.id" (click)="atualizarStatus(pedido, proximoStatus!)">{{ atualizandoId === pedido.id ? 'Atualizando…' : textoProximoStatus }}</button>
+            <button type="button" class="cancel" [disabled]="atualizandoId === pedido.id" (click)="atualizarStatus(pedido, 'cancelado')">Cancelar pedido</button>
+          </div>
+          <p class="note" *ngIf="pedido.status === 'concluido' || pedido.status === 'cancelado'">Este pedido foi finalizado.</p>
+        </section>
+      </article>
+    </section>
+  </main>
+  <app-menu-supermercado paginaAtiva="pedidos"></app-menu-supermercado>
+</ion-content>

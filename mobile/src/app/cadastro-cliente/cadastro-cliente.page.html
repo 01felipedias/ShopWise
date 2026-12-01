@@ -56,7 +56,10 @@
               type="text"
               name="cpf"
               [(ngModel)]="cpf"
-              placeholder="Digite seu CPF"
+              (ngModelChange)="formatarCpf($event)"
+              placeholder="000.000.000-00"
+              inputmode="numeric"
+              maxlength="14"
               required
             >
 

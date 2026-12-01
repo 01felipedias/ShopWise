@@ -14,6 +14,7 @@ import {
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { environment } from '../../environments/environment';
+import { MenuSupermercadoComponent } from '../menu-supermercado/menu-supermercado.component';
 
 
 interface Produto {
@@ -26,6 +27,8 @@ interface Produto {
 interface Pedido {
   id: number;
   status: string;
+  criado_em?: string;
+  cliente?: { nome?: string };
 }
 
 
@@ -35,7 +38,8 @@ interface Pedido {
   styleUrls: ['./painel-supermercado.page.scss'],
   imports: [
     CommonModule,
-    IonContent
+    IonContent,
+    MenuSupermercadoComponent
   ],
 })
 export class PainelSupermercadoPage implements OnInit {
@@ -283,6 +287,14 @@ export class PainelSupermercadoPage implements OnInit {
     this.router.navigateByUrl(
       '/produtos-supermercado'
     );
+  }
+
+  abrirPedidos() {
+    this.router.navigateByUrl('/pedidos-supermercado');
+  }
+
+  rotuloStatus(status: string): string {
+    return ({ aguardando_pagamento: 'Aguardando pagamento', confirmado: 'Recebido', preparando: 'Em preparação', enviado: 'Saiu para entrega', concluido: 'Concluído', cancelado: 'Cancelado' } as Record<string, string>)[status] || status;
   }
 
 

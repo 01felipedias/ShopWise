@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { environment } from '../../environments/environment';
+import { MenuSupermercadoComponent } from '../menu-supermercado/menu-supermercado.component';
 
 
 interface Produto {
@@ -30,7 +31,8 @@ interface Produto {
   imports: [
     CommonModule,
     FormsModule,
-    IonContent
+    IonContent,
+    MenuSupermercadoComponent
   ],
 })
 export class ProdutosSupermercadoPage implements OnInit {
@@ -48,6 +50,7 @@ export class ProdutosSupermercadoPage implements OnInit {
   nomeImagem = '';
 
   produtoEditandoId: number | null = null;
+  modoApi = false;
 
   carregando = true;
   salvando = false;
@@ -221,6 +224,8 @@ export class ProdutosSupermercadoPage implements OnInit {
 
 
   editarProduto(produto: Produto) {
+
+    this.modoApi = false;
 
     this.produtoEditandoId =
       produto.id;

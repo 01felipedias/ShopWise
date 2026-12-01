@@ -178,6 +178,58 @@ form h2:first-child {
 }
 
 
+.cep-feedback {
+  display: block;
+  margin-top: 6px;
+  color: #66736c;
+  font-size: 12px;
+}
+
+.cep-feedback.erro {
+  color: #a33325;
+}
+
+.arquivo-foto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.botao-escolher-foto {
+  display: inline-flex !important;
+  width: fit-content;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid #bfe9cf;
+  border-radius: 9px;
+  background: #f1fbf5;
+  color: #168749 !important;
+  cursor: pointer;
+  font-size: 13px !important;
+}
+
+.nome-arquivo,
+.ajuda-foto {
+  display: block;
+  margin-top: 6px;
+  color: #718078;
+  font-size: 11px;
+}
+
+.previa-foto {
+  display: block;
+  width: min(100%, 240px);
+  max-height: 180px;
+  margin-top: 10px;
+  border: 1px solid #e1e9e4;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+
 .linha {
   display: grid;
   grid-template-columns: 1fr 1fr;

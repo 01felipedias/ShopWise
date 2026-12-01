@@ -176,6 +176,67 @@ ion-content {
   font-size: 12px;
 }
 
+.titulo-com-acao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.titulo-com-acao button {
+  border: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #e8f8ee;
+  color: #19874a;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lista-pedidos {
+  display: grid;
+  gap: 9px;
+}
+
+.pedido-recente {
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.pedido-recente div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pedido-recente strong {
+  color: #26352d;
+  font-size: 13px;
+}
+
+.pedido-recente div span {
+  overflow: hidden;
+  color: #77827b;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-pedido {
+  color: #25824c;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: right;
+}
+
 /* ================= ESTOQUE ================= */
 
 .lista-estoque {

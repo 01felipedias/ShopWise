@@ -1,0 +1,40 @@
+<ion-content [fullscreen]="true">
+  <main class="seller-page">
+    <header class="seller-header app-seller-header"><img src="assets/logoshopwise.png" alt="ShopWise" class="seller-logo"><h1>Gerenciar cupons</h1></header>
+    <section class="seller-content">
+      <article class="panel coupon-form">
+        <h2>{{ editandoId ? 'Editar cupom' : 'Novo cupom' }}</h2>
+        <form (ngSubmit)="salvarCupom()">
+          <label>Código<input [(ngModel)]="codigo" name="codigo" maxlength="50" autocomplete="off" required></label>
+          <label>Descrição<input [(ngModel)]="descricao" name="descricao" maxlength="200"></label>
+          <div class="form-grid">
+            <label>Tipo de desconto<select [(ngModel)]="tipo" name="tipo"><option value="percentual">Percentual</option><option value="valor">Valor fixo</option></select></label>
+            <label>Desconto<input [(ngModel)]="valor" name="valor" type="number" min="0.01" step="0.01" required></label>
+          </div>
+          <div class="form-grid">
+            <label>Compra mínima (R$)<input [(ngModel)]="valorMinimo" name="valorMinimo" type="number" min="0" step="0.01"></label>
+            <label>Limite de usos<input [(ngModel)]="limiteUso" name="limiteUso" type="number" min="1" step="1" placeholder="Sem limite"></label>
+          </div>
+          <div class="form-grid">
+            <label>Início<input [(ngModel)]="dataInicio" name="dataInicio" type="datetime-local" required></label>
+            <label>Fim<input [(ngModel)]="dataFim" name="dataFim" type="datetime-local" required></label>
+          </div>
+          <label class="active-toggle" *ngIf="editandoId"><input [(ngModel)]="ativo" name="ativo" type="checkbox"> Cupom ativo</label>
+          <p class="feedback" [class.error]="erro" *ngIf="mensagem" role="status">{{ mensagem }}</p>
+          <div class="form-actions"><button class="primary" type="submit" [disabled]="salvando">{{ salvando ? 'Salvando…' : (editandoId ? 'Salvar alterações' : 'Criar cupom') }}</button><button class="secondary" type="button" *ngIf="editandoId" (click)="limparFormulario()">Cancelar edição</button></div>
+        </form>
+      </article>
+
+      <section class="coupon-list-section"><h2>Cupons da sua loja</h2>
+        <div class="empty" *ngIf="carregando">Carregando cupons…</div>
+        <div class="empty" *ngIf="!carregando && !cupons.length">Você ainda não cadastrou cupons.</div>
+        <article class="coupon-card" *ngFor="let cupom of cupons" [class.inactive]="!cupom.ativo">
+          <div class="coupon-heading"><div><h3>{{ cupom.codigo }}</h3><strong>{{ beneficio(cupom) }}</strong></div><span class="coupon-status" [class.inactive]="!cupom.ativo">{{ cupom.ativo ? 'Ativo' : 'Desativado' }}</span></div>
+          <p>{{ cupom.descricao || 'Sem descrição' }}</p><p>Compra mínima: {{ moeda(cupom.valor_minimo) }} · {{ resumoUsos(cupom) }}</p><p>De {{ dataLegivel(cupom.data_inicio) }} até {{ dataLegivel(cupom.data_fim) }}</p>
+          <div class="card-actions"><button type="button" class="secondary" (click)="editar(cupom)">Editar</button><button type="button" class="danger" *ngIf="cupom.ativo" (click)="desativar(cupom)">Desativar</button></div>
+        </article>
+      </section>
+    </section>
+  </main>
+  <app-menu-supermercado paginaAtiva="cupons"></app-menu-supermercado>
+</ion-content>

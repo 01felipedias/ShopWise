@@ -47,6 +47,20 @@ export class CadastroClientePage {
     private cdr: ChangeDetectorRef
   ) {}
 
+  formatarCpf(valor: string) {
+    const digitos = String(valor || '').replace(/\D/g, '').slice(0, 11);
+
+    if (digitos.length > 9) {
+      this.cpf = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
+    } else if (digitos.length > 6) {
+      this.cpf = `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
+    } else if (digitos.length > 3) {
+      this.cpf = `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
+    } else {
+      this.cpf = digitos;
+    }
+  }
+
 
   cadastrar() {
 
@@ -156,8 +170,9 @@ export class CadastroClientePage {
 
         } else if (dadosErro.cpf) {
 
-          this.erro =
-            'Este CPF já está cadastrado.';
+          this.erro = Array.isArray(dadosErro.cpf)
+            ? dadosErro.cpf.join(' ')
+            : String(dadosErro.cpf);
 
         } else if (dadosErro.erro) {
 

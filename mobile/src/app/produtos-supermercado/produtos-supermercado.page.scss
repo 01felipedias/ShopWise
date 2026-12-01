@@ -8,6 +8,7 @@ ion-content {
 
 .pagina-produtos {
   min-height: 100%;
+  padding-bottom: 90px;
   background: #f4f7f6;
   font-family: Arial, sans-serif;
 }
@@ -97,6 +98,51 @@ ion-content {
 
   padding: 20px;
 }
+
+.opcoes-cadastro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.opcao-cadastro {
+  min-height: 112px;
+  padding: 13px 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  border: 1px solid #e0e8e3;
+  border-radius: 14px;
+  background: #fff;
+  color: #344039;
+  text-align: left;
+}
+
+.opcao-cadastro.ativa {
+  border-color: #2ecc71;
+  background: #f2fbf6;
+  box-shadow: 0 0 0 2px rgba(46, 204, 113, .12);
+}
+
+.opcao-cadastro > span { font-size: 20px; }
+.opcao-cadastro strong { font-size: 13px; }
+.opcao-cadastro small { color: #77817c; font-size: 10px; line-height: 1.35; }
+
+.card-api {
+  margin-bottom: 14px;
+  padding: 20px;
+  border: 1px solid #e0e8e3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .06);
+  text-align: center;
+}
+
+.card-api h2 { margin: 0 0 9px; color: #333; font-size: 18px; }
+.card-api p { margin: 0 auto 16px; color: #6d7771; font-size: 12px; line-height: 1.5; }
+.card-api button { min-height: 42px; padding: 10px 14px; border: 0; border-radius: 10px; background: #dce4df; color: #748078; font-weight: 700; }
 
 /* ================= FORMULÁRIO ================= */
 

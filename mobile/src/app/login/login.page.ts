@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -28,7 +28,8 @@ export class LoginPage {
 
 
   constructor(
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
 
@@ -43,12 +44,16 @@ export class LoginPage {
 
       this.erro =
         'Digite seu e-mail e sua senha.';
+      this.cdr.detectChanges();
 
       return;
     }
 
 
     this.carregando = true;
+    this.cdr.detectChanges();
+    const controlador = new AbortController();
+    const temporizador = window.setTimeout(() => controlador.abort(), 30000);
 
 
     try {
@@ -62,6 +67,8 @@ export class LoginPage {
             'Content-Type':
               'application/json'
           },
+
+          signal: controlador.signal,
 
           body: JSON.stringify({
             email: this.email.trim(),
@@ -114,13 +121,16 @@ export class LoginPage {
         erro
       );
 
-      this.erro =
-        'Não foi possível conectar com o servidor.';
+      this.erro = erro instanceof DOMException && erro.name === 'AbortError'
+        ? 'O servidor demorou para responder. Tente novamente.'
+        : 'Não foi possível conectar com o servidor.';
 
 
     } finally {
 
+      window.clearTimeout(temporizador);
       this.carregando = false;
+      this.cdr.detectChanges();
     }
   }
 
