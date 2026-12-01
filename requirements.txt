@@ -11,5 +11,4 @@ whitenoise
 dj-database-url
 psycopg2-binary
 
-cloudinary
-django-cloudinary-storage
+cloudinary==1.47.0

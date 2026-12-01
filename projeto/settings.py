@@ -132,7 +132,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    'cloudinary_storage',
     'cloudinary',
 
     'produtos',
@@ -322,13 +321,23 @@ STATICFILES_DIRS = [
 ]
 
 
+# =========================
+# ARMAZENAMENTO
+# =========================
+
+# No Render, se CLOUDINARY_URL estiver definido,
+# usa o Cloudinary para arquivos enviados pelos usuários.
+#
+# No computador local, sem CLOUDINARY_URL,
+# continua usando a pasta local media/.
+
 if os.getenv('CLOUDINARY_URL'):
 
     STORAGES = {
 
         'default': {
             'BACKEND':
-                'cloudinary_storage.storage.MediaCloudinaryStorage',
+                'produtos.cloudinary_storage.CloudinaryMediaStorage',
         },
 
         'staticfiles': {
