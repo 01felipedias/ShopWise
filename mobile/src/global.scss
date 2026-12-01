@@ -119,3 +119,253 @@ header.app-seller-header h1 {
 header.app-seller-header p {
   display: none !important;
 }
+
+/* Ações e filtros da página inicial mobile. */
+.filtros-categorias {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 -2px 12px;
+  padding: 2px 2px 7px;
+  scrollbar-width: none;
+}
+
+.filtros-categorias::-webkit-scrollbar { display: none; }
+
+.filtro-categoria {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border: 1px solid #dce9e1;
+  border-radius: 999px;
+  background: white;
+  color: #476052;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filtro-categoria span {
+  margin-left: 4px;
+  color: #7c9184;
+  font-size: 10px;
+}
+
+.filtro-categoria.ativo {
+  border-color: #2ecc71;
+  background: #2ecc71;
+  color: white;
+}
+
+.filtro-categoria.ativo span { color: white; }
+
+.ferramentas-ofertas {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #e7eeea;
+  border-radius: 14px;
+  background: white;
+}
+
+.resumo-ofertas {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.resumo-ofertas strong { color: #26372d; font-size: 12px; }
+.resumo-ofertas span { overflow: hidden; color: #829087; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+
+.ordenar-ofertas {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #78847d;
+  font-size: 10px;
+}
+
+.ordenar-ofertas select {
+  max-width: 120px;
+  padding: 7px 8px;
+  border: 1px solid #dce7e0;
+  border-radius: 9px;
+  background: white;
+  color: #27382e;
+  font-size: 11px;
+}
+
+.limpar-filtros {
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: #f0faf4;
+  color: #168f4b;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mensagem-acao {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eaf9f0;
+  color: #188348;
+  font-size: 12px;
+}
+
+.mensagem-acao.erro { background: #fff0ef; color: #b93831; }
+
+.produto-loja {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #218d4c;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.produto-loja-dados { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.produto-loja-dados strong { max-width: 100%; color: #218d4c; line-height: 1.1; overflow-wrap: anywhere; }
+.produto-loja-dados small { max-width: 100%; color: #849087; font-size: 9px; line-height: 1.1; overflow-wrap: anywhere; }
+
+.produto-nome-linha {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.produto-info h3 {
+  min-width: 0;
+  flex: 1;
+  margin: 6px 0 2px;
+  color: #333;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.produto-loja-logo {
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #e2ece6;
+  border-radius: 50%;
+  background: white;
+  color: #218d4c;
+}
+
+.produto-loja-logo img { width: 100%; height: 100%; object-fit: contain; }
+.produto-loja-logo b { font-size: 11px; }
+
+.estoque-oferta {
+  margin-top: 5px;
+  color: #849087;
+  font-size: 10px;
+}
+
+.produto-nome-linha .alerta-oferta {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  padding: 6px;
+  border: 1px solid #f0dca8;
+  border-radius: 50%;
+  background: #fffaf0;
+  color: #d79c1b;
+  cursor: pointer;
+}
+
+.acoes-oferta {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.acoes-oferta button {
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 3px;
+  border: 1px solid #2ecc71;
+  border-radius: 9px;
+  background: white;
+  color: #15944d;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.acoes-oferta .adicionar-oferta { background: #2ecc71; color: white; }
+.acoes-oferta button:disabled { border-color: #d7dfda; background: #edf1ee; color: #9ba49e; cursor: default; }
+.alerta-oferta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Ajustes responsivos da grade de produtos na página inicial. */
+@media(max-width:520px) {
+  .hero-shopwise {
+    width: calc(100% - 28px);
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .hero-selo {
+    display: none;
+  }
+
+  .app-home .produto-grid .produto-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-home .produto-card .produto-imagem {
+    width: 100%;
+    height: 142px;
+    min-height: 142px;
+    padding: 8px;
+    background: #fff;
+  }
+
+  .app-home .produto-card .produto-imagem img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .app-home .produto-card .produto-info { min-width: 0; padding: 14px; }
+  .app-home .produto-card .produto-info h3 { font-size: 15px; }
+  .app-home .produto-card .produto-preco { font-size: 18px; }
+  .ferramentas-ofertas { flex-wrap: wrap; }
+  .resumo-ofertas { flex-basis: 100%; }
+
+  .produto-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .app-home .produto-card .produto-info { padding: 10px; }
+  .app-home .produto-card .produto-info h3 { font-size: 13px; line-height: 1.25; }
+  .app-home .produto-card .produto-info p { margin-bottom: 5px; font-size: 11px; }
+  .app-home .produto-card .produto-preco { font-size: 17px; }
+  .app-home .produto-card .produto-loja { gap: 4px; font-size: 9px; }
+  .app-home .produto-card .produto-loja-logo { width: 22px; height: 22px; flex-basis: 22px; }
+  .app-home .produto-card .estoque-oferta { font-size: 9px; }
+  .app-home .produto-card .acoes-oferta { gap: 4px; margin-top: 9px; }
+  .app-home .produto-card .acoes-oferta button { min-height: 32px; padding: 4px 1px; font-size: 9px; }
+  .app-home .produto-card .produto-nome-linha { gap: 4px; }
+  .app-home .produto-card .produto-nome-linha .alerta-oferta { width: 27px; height: 27px; flex-basis: 27px; padding: 4px; }
+}
+

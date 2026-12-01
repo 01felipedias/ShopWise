@@ -169,17 +169,22 @@
           "
         >
 
-          <div
+          <button
+            type="button"
             class="mercado-card"
             *ngFor="let mercado of supermercados"
+            [class.selecionado]="supermercadoSelecionado === mercado.id"
+            (click)="selecionarSupermercado(mercado.id)"
           >
 
             <div class="mercado-logo">
-              {{
-                inicialMercado(
-                  mercado.nome
-                )
-              }}
+              <img
+                *ngIf="imagemSupermercado(mercado)"
+                [src]="imagemSupermercado(mercado)"
+                [alt]="'Logo ' + mercado.nome"
+                (error)="logoMercadoFalhou(mercado.id)"
+              >
+              <span *ngIf="!imagemSupermercado(mercado)">{{ inicialMercado(mercado.nome) }}</span>
             </div>
 
             <strong>
@@ -200,7 +205,7 @@
               </ng-container>
             </small>
 
-          </div>
+          </button>
 
         </div>
 
@@ -211,13 +216,42 @@
 
         <div class="titulo-secao">
           <div>
-            <h2>Compare preços</h2>
+            <h2>Ofertas recentes</h2>
             <p>
-              Toque em um produto para ver
-              os preços em todos os mercados.
+              Compare preços, adicione à sacola ou acompanhe uma oferta.
             </p>
           </div>
         </div>
+
+        <div class="filtros-categorias" *ngIf="categoriasDisponiveis.length > 1" aria-label="Categorias de produtos">
+          <button
+            type="button"
+            class="filtro-categoria"
+            *ngFor="let categoria of categoriasDisponiveis"
+            [class.ativo]="categoriaSelecionada === categoria.chave"
+            (click)="selecionarCategoria(categoria.chave)"
+          >
+            {{ categoria.nome }} <span>{{ categoria.quantidade }}</span>
+          </button>
+        </div>
+
+        <div class="ferramentas-ofertas" *ngIf="!carregandoProdutos">
+          <div class="resumo-ofertas">
+            <strong>{{ produtosFiltrados.length }} produto(s)</strong>
+            <span>{{ resumoFiltros }}</span>
+          </div>
+          <label class="ordenar-ofertas">
+            <span>Ordenar</span>
+            <select [(ngModel)]="ordenacao">
+              <option value="menor-preco">Menor preço</option>
+              <option value="maior-preco">Maior preço</option>
+              <option value="nome">Nome A–Z</option>
+            </select>
+          </label>
+          <button class="limpar-filtros" type="button" *ngIf="filtrosAtivos" (click)="limparFiltros()">Limpar</button>
+        </div>
+
+        <p class="mensagem-acao" [class.erro]="erroAcao" *ngIf="mensagemAcao" role="status">{{ mensagemAcao }}</p>
 
 
         <div
@@ -236,13 +270,11 @@
           "
         >
 
-          <button
-            type="button"
+          <article
             class="produto-card"
             *ngFor="
               let grupo of produtosFiltrados
             "
-            (click)="abrirComparacao(grupo)"
           >
 
             <div class="produto-imagem">
@@ -262,13 +294,23 @@
 
             <div class="produto-info">
 
-              <span class="comparacao-label">
-                Comparar preços
-              </span>
+              <div class="produto-loja">
+                <span class="produto-loja-logo">
+                  <img *ngIf="logoDaOferta(grupo.melhorOferta)" [src]="logoDaOferta(grupo.melhorOferta)" [alt]="'Logo ' + grupo.melhorOferta.supermercado.nome">
+                  <b *ngIf="!logoDaOferta(grupo.melhorOferta)">{{ inicialMercado(grupo.melhorOferta.supermercado.nome) }}</b>
+                </span>
+                <span class="produto-loja-dados">
+                  <strong>{{ grupo.melhorOferta.supermercado.nome }}</strong>
+                  <small>{{ grupo.melhorOferta.categoria || 'Sem categoria' }}</small>
+                </span>
+              </div>
 
-              <h3>
-                {{ grupo.nome }}
-              </h3>
+              <div class="produto-nome-linha">
+                <h3>{{ grupo.nome }}</h3>
+                <button type="button" class="alerta-oferta" aria-label="Criar alerta de preço" title="Acompanhar preço" (click)="pedirAlerta(grupo)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+                </button>
+              </div>
 
               <p
                 *ngIf="
@@ -299,13 +341,16 @@
                 }}
               </span>
 
-              <span class="ver-precos">
-                Ver comparação →
-              </span>
+              <small class="estoque-oferta">{{ grupo.melhorOferta.estoque }} unidade(s) em estoque</small>
+
+              <div class="acoes-oferta">
+                <button type="button" class="adicionar-oferta" [disabled]="grupo.melhorOferta.estoque <= 0" (click)="adicionarOferta(grupo.melhorOferta)">Adicionar</button>
+                <button type="button" class="comparar-oferta" (click)="abrirComparacao(grupo)">Comparar</button>
+              </div>
 
             </div>
 
-          </button>
+          </article>
 
         </div>
 

@@ -8,11 +8,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { IonContent } from '@ionic/angular';
+import { AlertController, IonContent } from '@ionic/angular';
 
 import { environment } from '../../environments/environment';
 
 import {
+  adicionarCarrinho,
   cabecalhosAuth,
   quantidadeCarrinho
 } from '../shopwise-mobile';
@@ -21,6 +22,7 @@ import {
 interface Supermercado {
   id: number;
   nome: string;
+  imagem: string | null;
   cidade: string;
   estado: string;
   bairro: string;
@@ -39,6 +41,7 @@ interface Produto {
   supermercado: {
     id: number;
     nome: string;
+    imagem: string | null;
     cidade: string;
     bairro: string;
   };
@@ -54,6 +57,8 @@ interface GrupoProduto {
   imagem: string | null;
   melhorPreco: number;
   totalMercados: number;
+  ofertas: Produto[];
+  melhorOferta: Produto;
 }
 
 
@@ -72,10 +77,16 @@ export class HomePage implements OnInit {
   nomeCliente = 'Cliente';
 
   supermercados: Supermercado[] = [];
+  logosComErro = new Set<number>();
   produtos: Produto[] = [];
   gruposProdutos: GrupoProduto[] = [];
 
   busca = '';
+  categoriaSelecionada = 'todos';
+  ordenacao = 'menor-preco';
+  supermercadoSelecionado: number | null = null;
+  mensagemAcao = '';
+  erroAcao = false;
 
   carregandoSupermercados = true;
   carregandoProdutos = true;
@@ -90,7 +101,8 @@ export class HomePage implements OnInit {
   constructor(
     private http: HttpClient,
     private cdr: ChangeDetectorRef,
-    private router: Router
+    private router: Router,
+    private alertController: AlertController
   ) {}
 
 
@@ -273,7 +285,8 @@ export class HomePage implements OnInit {
       ),
       this.normalizarTexto(
         produto.tamanho_embalagem || ''
-      )
+      ),
+      this.normalizarTexto(produto.categoria || '')
     ].join('|');
   }
 
@@ -372,7 +385,9 @@ export class HomePage implements OnInit {
           melhorPreco:
             Number(melhor.preco),
           totalMercados:
-            ofertas.length
+            ofertas.length,
+          ofertas,
+          melhorOferta: melhor
         };
       })
       .sort(
@@ -393,12 +408,35 @@ export class HomePage implements OnInit {
         this.busca
       );
 
-    if (!termo) {
-      return this.gruposProdutos;
+    let grupos = this.gruposProdutos;
+
+    if (this.supermercadoSelecionado !== null) {
+      grupos = grupos.flatMap((grupo) => {
+        const ofertas = grupo.ofertas.filter(
+          (oferta) => oferta.supermercado.id === this.supermercadoSelecionado
+        );
+        if (!ofertas.length) return [];
+        const melhorOferta = ofertas.reduce((melhor, oferta) =>
+          Number(oferta.preco) < Number(melhor.preco) ? oferta : melhor
+        );
+        return [{
+          ...grupo,
+          ofertas,
+          melhorOferta,
+          melhorPreco: Number(melhorOferta.preco),
+          totalMercados: ofertas.length,
+        }];
+      });
     }
 
-    return this.gruposProdutos.filter(
-      (grupo) => {
+    if (this.categoriaSelecionada !== 'todos') {
+      grupos = grupos.filter((grupo) =>
+        this.normalizarTexto(grupo.categoria) === this.categoriaSelecionada
+      );
+    }
+
+    if (termo) {
+      grupos = grupos.filter((grupo) => {
         const texto =
           this.normalizarTexto(
             `${grupo.nome} ` +
@@ -407,8 +445,46 @@ export class HomePage implements OnInit {
           );
 
         return texto.includes(termo);
-      }
-    );
+      });
+    }
+
+    return [...grupos].sort((a, b) => {
+      if (this.ordenacao === 'maior-preco') return b.melhorPreco - a.melhorPreco;
+      if (this.ordenacao === 'nome') return a.nome.localeCompare(b.nome, 'pt-BR');
+      return a.melhorPreco - b.melhorPreco;
+    });
+  }
+
+  get categoriasDisponiveis(): Array<{ nome: string; chave: string; quantidade: number }> {
+    const categorias = new Map<string, { nome: string; quantidade: number }>();
+    for (const grupo of this.gruposProdutos) {
+      const chave = this.normalizarTexto(grupo.categoria || 'Sem categoria');
+      const existente = categorias.get(chave);
+      if (existente) existente.quantidade += 1;
+      else categorias.set(chave, { nome: grupo.categoria || 'Sem categoria', quantidade: 1 });
+    }
+    return [
+      { nome: 'Todos', chave: 'todos', quantidade: this.gruposProdutos.length },
+      ...Array.from(categorias.entries())
+        .map(([chave, categoria]) => ({ ...categoria, chave }))
+        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+    ];
+  }
+
+  get filtrosAtivos(): boolean {
+    return Boolean(this.busca.trim()) || this.categoriaSelecionada !== 'todos' || this.supermercadoSelecionado !== null;
+  }
+
+  get resumoFiltros(): string {
+    const partes: string[] = [];
+    if (this.categoriaSelecionada !== 'todos') {
+      partes.push(this.categoriasDisponiveis.find(c => c.chave === this.categoriaSelecionada)?.nome || 'Categoria');
+    }
+    if (this.supermercadoSelecionado !== null) {
+      partes.push(this.supermercados.find(m => m.id === this.supermercadoSelecionado)?.nome || 'Supermercado');
+    }
+    if (this.busca.trim()) partes.push(`Busca: “${this.busca.trim()}”`);
+    return partes.length ? `Filtros: ${partes.join(' · ')}` : 'Todos os produtos';
   }
 
 
@@ -419,6 +495,96 @@ export class HomePage implements OnInit {
       '/comparar',
       grupo.produtoIdReferencia
     ]);
+  }
+
+  selecionarCategoria(chave: string) {
+    this.categoriaSelecionada = chave;
+  }
+
+  selecionarSupermercado(id: number) {
+    this.supermercadoSelecionado = this.supermercadoSelecionado === id ? null : id;
+    this.irParaProdutos();
+  }
+
+  limparFiltros() {
+    this.busca = '';
+    this.categoriaSelecionada = 'todos';
+    this.supermercadoSelecionado = null;
+    this.ordenacao = 'menor-preco';
+  }
+
+  logoDaOferta(oferta: Produto): string {
+    return this.imagemSupermercado(oferta.supermercado);
+  }
+
+  async adicionarOferta(oferta: Produto) {
+    const quantidadeAntes = this.itensSacola;
+    adicionarCarrinho(oferta);
+    this.itensSacola = quantidadeCarrinho();
+    this.erroAcao = this.itensSacola === quantidadeAntes;
+    this.mensagemAcao = this.erroAcao
+      ? 'Limite de estoque atingido para este produto.'
+      : `${oferta.nome} adicionado à sacola.`;
+  }
+
+  async pedirAlerta(grupo: GrupoProduto) {
+    if (!localStorage.getItem('shopwise_token')) {
+      await this.router.navigateByUrl('/login');
+      return;
+    }
+
+    const dialogo = await this.alertController.create({
+      header: 'Criar alerta de preço',
+      message: `Qual preço deseja acompanhar para ${grupo.nome}?`,
+      inputs: [{
+        name: 'preco_alvo',
+        type: 'number',
+        value: grupo.melhorPreco.toFixed(2),
+        min: '0.01',
+        attributes: { step: '0.01', inputmode: 'decimal' },
+      }],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Criar alerta',
+          handler: (valores) => {
+            const precoAlvo = Number(String(valores.preco_alvo || '').replace(',', '.'));
+            if (!Number.isFinite(precoAlvo) || precoAlvo <= 0) {
+              this.mostrarAcao('Informe um preço maior que zero.', true);
+              return false;
+            }
+            void this.salvarAlerta(grupo.melhorOferta.id, precoAlvo);
+            return true;
+          },
+        },
+      ],
+    });
+    await dialogo.present();
+  }
+
+  private async salvarAlerta(produtoId: number, precoAlvo: number) {
+    try {
+      const resposta = await fetch(`${this.apiUrl}/alertas-preco/`, {
+        method: 'POST',
+        headers: { ...cabecalhosAuth(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ produto_id: produtoId, preco_alvo: precoAlvo }),
+      });
+      const dados = await resposta.json().catch(() => ({}));
+      if (resposta.status === 401 || resposta.status === 403) {
+        await this.router.navigateByUrl('/login');
+        return;
+      }
+      if (!resposta.ok) throw new Error(dados.erro || 'Não foi possível criar o alerta.');
+      this.mostrarAcao(dados.mensagem || 'Alerta de preço criado.');
+    } catch (erro) {
+      this.mostrarAcao(erro instanceof Error ? erro.message : 'Não foi possível criar o alerta.', true);
+    }
+  }
+
+  private mostrarAcao(mensagem: string, erro = false) {
+    this.mensagemAcao = mensagem;
+    this.erroAcao = erro;
+    this.cdr.detectChanges();
   }
 
 
@@ -447,6 +613,28 @@ export class HomePage implements OnInit {
           .charAt(0)
           .toUpperCase()
       : 'S';
+  }
+
+  imagemSupermercado(mercado: Pick<Supermercado, 'id' | 'nome' | 'imagem'>): string {
+    const imagem = mercado.imagem?.trim();
+    if (imagem && !this.logosComErro.has(mercado.id)) {
+      if (/^https?:\/\//i.test(imagem)) return imagem;
+      const origemApi = this.apiUrl.replace(/\/api\/?$/, '');
+      const caminho = imagem.startsWith('/')
+        ? imagem
+        : imagem.startsWith('media/')
+          ? `/${imagem}`
+          : `/media/${imagem}`;
+      return `${origemApi}${caminho}`;
+    }
+
+    const nome = (mercado.nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if (nome.includes('sao jorge') || nome === 'jorge') return 'assets/sao-jorge-super.png';
+    return '';
+  }
+
+  logoMercadoFalhou(id: number) {
+    this.logosComErro.add(id);
   }
 
 

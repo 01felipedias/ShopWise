@@ -39,6 +39,9 @@ export class PerfilSupermercadoPage implements OnInit {
   salvando = false;
   mensagem = '';
   erro = false;
+  imagemSelecionada: File | null = null;
+  imagemPreview = '';
+  nomeImagem = '';
   dados = {
     nome: '', responsavel: '', razao_social: '', email_comercial: '', telefone: '',
     cep: '', estado: '', cidade: '', bairro: '', endereco: '', numero: '', complemento: '',
@@ -87,18 +90,28 @@ export class PerfilSupermercadoPage implements OnInit {
     this.salvando = true;
     this.feedback('');
     try {
+      const formulario = new FormData();
+      const campos = {
+        ...this.dados,
+        nome: this.dados.nome.trim(),
+        email_comercial: this.dados.email_comercial.trim().toLowerCase(),
+      };
+      Object.entries(campos).forEach(([campo, valor]) => formulario.append(campo, valor));
+      if (this.imagemSelecionada) formulario.append('imagem', this.imagemSelecionada);
+
       const resposta = await fetch(`${this.apiUrl}/perfil-supermercado/`, {
         method: 'PUT',
-        headers: { ...this.headers(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...this.dados, nome: this.dados.nome.trim(), email_comercial: this.dados.email_comercial.trim().toLowerCase() }),
+        headers: this.headers(),
+        body: formulario,
       });
       const retorno = await resposta.json().catch(() => ({}));
       if (resposta.status === 401 || resposta.status === 403) { this.sair(); return; }
       if (!resposta.ok) throw new Error(retorno.erro || 'Não foi possível atualizar o perfil.');
-      const supermercado = retorno.supermercado || { ...this.perfil, ...this.dados };
+      const supermercado = retorno.supermercado || { ...this.perfil, ...campos };
       this.perfil = { ...(this.perfil as PerfilLoja), ...supermercado };
       localStorage.setItem('shopwise_supermercado', JSON.stringify(supermercado));
       this.editando = false;
+      this.limparImagemSelecionada();
       this.feedback('Perfil atualizado com sucesso.');
     } catch (erro) {
       this.feedback(erro instanceof Error ? erro.message : 'Não foi possível atualizar o perfil.', true);
@@ -111,7 +124,44 @@ export class PerfilSupermercadoPage implements OnInit {
   cancelarEdicao() {
     if (this.perfil) this.preencherFormulario(this.perfil);
     this.editando = false;
+    this.limparImagemSelecionada();
     this.feedback('');
+  }
+
+  iniciarEdicao() {
+    if (this.perfil) this.preencherFormulario(this.perfil);
+    this.limparImagemSelecionada();
+    this.editando = true;
+  }
+
+  selecionarImagem(evento: Event) {
+    const input = evento.target as HTMLInputElement;
+    const arquivo = input.files?.[0];
+    if (!arquivo) return;
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(arquivo.type)) {
+      this.feedback('Escolha uma imagem JPG, PNG ou WebP.', true);
+      input.value = '';
+      return;
+    }
+    if (arquivo.size > 5 * 1024 * 1024) {
+      this.feedback('A foto deve ter no máximo 5 MB.', true);
+      input.value = '';
+      return;
+    }
+
+    this.limparImagemSelecionada();
+    this.imagemSelecionada = arquivo;
+    this.imagemPreview = URL.createObjectURL(arquivo);
+    this.nomeImagem = arquivo.name;
+    this.feedback('');
+  }
+
+  private limparImagemSelecionada() {
+    if (this.imagemPreview.startsWith('blob:')) URL.revokeObjectURL(this.imagemPreview);
+    this.imagemSelecionada = null;
+    this.imagemPreview = '';
+    this.nomeImagem = '';
   }
 
   imagemUrl(): string {
@@ -119,6 +169,10 @@ export class PerfilSupermercadoPage implements OnInit {
     if (!imagem) return '';
     if (/^https?:\/\//i.test(imagem)) return imagem;
     return `${this.apiUrl.replace(/\/api\/?$/, '')}${imagem.startsWith('/') ? '' : '/'}${imagem}`;
+  }
+
+  imagemExibida(): string {
+    return this.imagemPreview || this.imagemUrl() || 'assets/sao-jorge-super.png';
   }
 
   moeda(valor: string | number): string {

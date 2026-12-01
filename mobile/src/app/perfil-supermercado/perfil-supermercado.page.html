@@ -7,8 +7,7 @@
       <ng-container *ngIf="perfil && !carregando">
         <section class="profile-card company-card" *ngIf="!editando">
           <div class="store-card">
-            <img *ngIf="imagemUrl()" [src]="imagemUrl()" alt="Foto da loja">
-            <div *ngIf="!imagemUrl()" class="store-placeholder" aria-hidden="true">{{ perfil.nome.charAt(0).toUpperCase() }}</div>
+            <img [src]="imagemExibida()" alt="Foto da loja">
             <div class="store-title"><h2>{{ perfil.nome }}</h2><span>{{ perfil.email_comercial }}</span><small>Loja desde {{ dataCadastro(perfil.criado_em) }}</small></div>
           </div>
           <h2>Dados da empresa</h2>
@@ -28,21 +27,31 @@
             <div class="company-field"><span>Complemento</span><strong>{{ perfil.complemento || '—' }}</strong></div>
           </div>
           <div class="store-actions">
-            <button type="button" class="secondary" (click)="editando = true">Editar perfil</button>
+            <button type="button" class="secondary" (click)="iniciarEdicao()">Editar perfil</button>
             <button type="button" class="logout" (click)="sair()">Sair da conta</button>
           </div>
         </section>
 
-        <h2 class="section-title">Resumo da loja</h2>
-        <section class="stats-grid">
-          <article><span>Produtos cadastrados</span><strong>{{ perfil.estatisticas?.produtos ?? 0 }}</strong></article>
-          <article><span>Pedidos recebidos</span><strong>{{ perfil.estatisticas?.pedidos_recebidos ?? 0 }}</strong></article>
-          <article><span>Pedidos em andamento</span><strong>{{ perfil.estatisticas?.pedidos_abertos ?? 0 }}</strong></article>
-          <article><span>Total vendido</span><strong>{{ moeda(perfil.estatisticas?.total_vendido || 0) }}</strong></article>
+        <section class="loja-resumo" *ngIf="!editando">
+          <h2 class="section-title">Resumo da loja</h2>
+          <section class="stats-grid">
+            <article><span>Produtos cadastrados</span><strong>{{ perfil.estatisticas?.produtos ?? 0 }}</strong></article>
+            <article><span>Pedidos recebidos</span><strong>{{ perfil.estatisticas?.pedidos_recebidos ?? 0 }}</strong></article>
+            <article><span>Pedidos em andamento</span><strong>{{ perfil.estatisticas?.pedidos_abertos ?? 0 }}</strong></article>
+            <article><span>Total vendido</span><strong>{{ moeda(perfil.estatisticas?.total_vendido || 0) }}</strong></article>
+          </section>
         </section>
 
         <form class="profile-card" *ngIf="editando" (ngSubmit)="salvar()">
           <h2>Dados da loja</h2>
+          <div class="photo-editor">
+            <img [src]="imagemPreview || imagemUrl() || 'assets/sao-jorge-super.png'" alt="Prévia da foto da loja">
+            <div>
+              <strong>Foto da loja</strong>
+              <label class="photo-picker">{{ nomeImagem || 'Escolher foto' }}<input type="file" accept="image/jpeg,image/png,image/webp" (change)="selecionarImagem($event)"></label>
+              <small>JPG, PNG ou WebP · até 5 MB</small>
+            </div>
+          </div>
           <label>Nome da loja *<input [(ngModel)]="dados.nome" name="nome" required></label>
           <label>Responsável<input [(ngModel)]="dados.responsavel" name="responsavel"></label>
           <label>CNPJ<input [value]="perfil.cnpj || '—'" disabled></label>

@@ -59,16 +59,22 @@ class SupermercadoList(APIView):
     parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     def get(self, request):
-        supermercados = Supermercado.objects.values(
-            'id',
-            'nome',
-            'imagem',
-            'cidade',
-            'estado',
-            'bairro'
-        )
-
-        return Response(list(supermercados))
+        supermercados = Supermercado.objects.all().order_by('nome')
+        return Response([
+            {
+                'id': supermercado.id,
+                'nome': supermercado.nome,
+                'imagem': (
+                    request.build_absolute_uri(supermercado.imagem.url)
+                    if supermercado.imagem
+                    else None
+                ),
+                'cidade': supermercado.cidade,
+                'estado': supermercado.estado,
+                'bairro': supermercado.bairro,
+            }
+            for supermercado in supermercados
+        ])
 
     def post(self, request):
         serializer = SupermercadoSerializer(data=request.data)
@@ -2490,6 +2496,7 @@ class StatusPedidoSupermercado(APIView):
 class PerfilSupermercado(APIView):
     authentication_classes = [TokenAuthentication, SessionAuthentication]
     permission_classes = [SupermercadoAutenticado]
+    parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     def get(self, request):
         supermercado_id = request.supermercado_id
@@ -2687,6 +2694,17 @@ class PerfilSupermercado(APIView):
                 status=400
             )
 
+        imagem = request.FILES.get('imagem')
+        if imagem:
+            serializer_imagem = SupermercadoSerializer(
+                supermercado,
+                data={'imagem': imagem},
+                partial=True,
+            )
+            if not serializer_imagem.is_valid():
+                return Response(serializer_imagem.errors, status=400)
+            supermercado.imagem = serializer_imagem.validated_data['imagem']
+
         supermercado.nome = nome
         supermercado.responsavel = responsavel
         supermercado.razao_social = razao_social
@@ -2701,8 +2719,7 @@ class PerfilSupermercado(APIView):
         supermercado.numero = numero
         supermercado.complemento = complemento
 
-        supermercado.save(
-            update_fields=[
+        campos_atualizados = [
                 'nome',
                 'responsavel',
                 'razao_social',
@@ -2716,7 +2733,9 @@ class PerfilSupermercado(APIView):
                 'numero',
                 'complemento',
             ]
-        )
+        if imagem:
+            campos_atualizados.append('imagem')
+        supermercado.save(update_fields=campos_atualizados)
 
         return Response({
             'mensagem':

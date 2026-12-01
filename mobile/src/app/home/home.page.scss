@@ -32,7 +32,8 @@ button {
 .logo {
   width: 145px;
   max-height: 50px;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
 }
 
 .acoes-topo {
@@ -269,6 +270,7 @@ button {
   min-width: 110px;
   max-width: 120px;
   padding: 14px 10px;
+  border: 1px solid transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -276,6 +278,14 @@ button {
   border-radius: 16px;
   text-align: center;
   box-shadow: 0 4px 14px rgba(0,0,0,.05);
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.mercado-card.selecionado {
+  border-color: #2ecc71;
+  box-shadow: 0 0 0 2px rgba(46,204,113,.14), 0 4px 14px rgba(0,0,0,.05);
+  transform: translateY(-2px);
 }
 
 .mercado-logo {
@@ -290,6 +300,15 @@ button {
   color: #2ecc71;
   font-size: 22px;
   font-weight: 900;
+}
+
+.mercado-logo img {
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  border-radius: 50%;
+  background: white;
+  object-fit: contain;
 }
 
 .mercado-card strong {
@@ -311,20 +330,15 @@ button {
 
 .produto-card {
   width: 100%;
+  min-width: 0;
   padding: 0;
   overflow: hidden;
-  border: none;
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: minmax(82px, 34%) minmax(0, 1fr);
   background: white;
   border-radius: 17px;
   text-align: left;
-  cursor: pointer;
   box-shadow: 0 4px 15px rgba(0,0,0,.06);
-}
-
-.produto-card:active {
-  transform: scale(.99);
 }
 
 .produto-imagem {
@@ -341,27 +355,15 @@ button {
   width: 100%;
   height: 100%;
   min-height: 155px;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .produto-info {
+  min-width: 0;
   padding: 15px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-}
-
-.comparacao-label {
-  color: #2ecc71;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.produto-info h3 {
-  margin: 6px 0 2px;
-  color: #333;
-  font-size: 18px;
-  font-weight: 800;
 }
 
 .produto-info p {
@@ -388,12 +390,6 @@ button {
   font-size: 11px;
 }
 
-.ver-precos {
-  margin-top: 10px;
-  color: #2ecc71;
-  font-size: 12px;
-  font-weight: 800;
-}
 
 .menu-inferior {
   position: fixed;
@@ -439,20 +435,4 @@ button {
 
 .menu-item.ativo {
   color: #2ecc71;
-}
-
-@media(max-width:520px) {
-  .hero-shopwise {
-    width: calc(100% - 28px);
-    grid-template-columns: 1fr;
-    padding: 18px;
-  }
-
-  .hero-selo {
-    display: none;
-  }
-
-  .produto-card {
-    grid-template-columns: 105px 1fr;
-  }
 }
