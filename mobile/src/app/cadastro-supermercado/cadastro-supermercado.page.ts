@@ -8,6 +8,9 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 
+import { environment } from '../../environments/environment';
+
+
 @Component({
   selector: 'app-cadastro-supermercado',
   templateUrl: './cadastro-supermercado.page.html',
@@ -39,13 +42,106 @@ export class CadastroSupermercadoPage {
   cadastrando = false;
   erro = '';
 
-  private apiUrl =
-    'http://127.0.0.1:8000/api';
+  private apiUrl = environment.apiUrl;
+
 
   constructor(
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
+
+
+  formatarCnpj(event: Event) {
+
+    const input =
+      event.target as HTMLInputElement;
+
+    let valor =
+      input.value
+        .replace(/\D/g, '')
+        .slice(0, 14);
+
+    valor = valor
+      .replace(
+        /^(\d{2})(\d)/,
+        '$1.$2'
+      )
+      .replace(
+        /^(\d{2})\.(\d{3})(\d)/,
+        '$1.$2.$3'
+      )
+      .replace(
+        /\.(\d{3})(\d)/,
+        '.$1/$2'
+      )
+      .replace(
+        /(\d{4})(\d)/,
+        '$1-$2'
+      );
+
+    this.cnpj = valor;
+    input.value = valor;
+  }
+
+
+  formatarCep(event: Event) {
+
+    const input =
+      event.target as HTMLInputElement;
+
+    let valor =
+      input.value
+        .replace(/\D/g, '')
+        .slice(0, 8);
+
+    valor = valor.replace(
+      /^(\d{5})(\d)/,
+      '$1-$2'
+    );
+
+    this.cep = valor;
+    input.value = valor;
+  }
+
+
+  formatarTelefone(event: Event) {
+
+    const input =
+      event.target as HTMLInputElement;
+
+    let valor =
+      input.value
+        .replace(/\D/g, '')
+        .slice(0, 11);
+
+    if (valor.length <= 10) {
+
+      valor = valor
+        .replace(
+          /^(\d{2})(\d)/,
+          '($1) $2'
+        )
+        .replace(
+          /(\d{4})(\d)/,
+          '$1-$2'
+        );
+
+    } else {
+
+      valor = valor
+        .replace(
+          /^(\d{2})(\d)/,
+          '($1) $2'
+        )
+        .replace(
+          /(\d{5})(\d)/,
+          '$1-$2'
+        );
+    }
+
+    this.telefone = valor;
+    input.value = valor;
+  }
 
 
   async cadastrar() {
@@ -56,18 +152,58 @@ export class CadastroSupermercadoPage {
       !this.nome.trim() ||
       !this.emailComercial.trim() ||
       !this.senha ||
-      !this.endereco.trim()
+      !this.cep.trim() ||
+      !this.estado.trim() ||
+      !this.cidade.trim() ||
+      !this.bairro.trim() ||
+      !this.endereco.trim() ||
+      !this.numero.trim()
     ) {
 
       this.erro =
-        'Preencha nome da loja, e-mail, senha e endereço.';
+        'Preencha todos os campos obrigatórios.';
+
+      return;
+    }
+
+
+    const cnpjNumeros =
+      this.cnpj.replace(/\D/g, '');
+
+    if (
+      this.cnpj &&
+      cnpjNumeros.length !== 14
+    ) {
+
+      this.erro =
+        'Informe os 14 números do CNPJ.';
+
+      return;
+    }
+
+
+    const cepNumeros =
+      this.cep.replace(/\D/g, '');
+
+    if (cepNumeros.length !== 8) {
+
+      this.erro =
+        'Informe os 8 números do CEP.';
+
+      return;
+    }
+
+
+    if (this.senha.length < 8) {
+
+      this.erro =
+        'A senha deve ter pelo menos 8 caracteres.';
 
       return;
     }
 
 
     this.cadastrando = true;
-
     this.cdr.detectChanges();
 
 
@@ -79,7 +215,8 @@ export class CadastroSupermercadoPage {
           method: 'POST',
 
           headers: {
-            'Content-Type': 'application/json'
+            'Content-Type':
+              'application/json'
           },
 
           body: JSON.stringify({
@@ -97,7 +234,9 @@ export class CadastroSupermercadoPage {
               this.razaoSocial.trim(),
 
             email_comercial:
-              this.emailComercial.trim(),
+              this.emailComercial
+                .trim()
+                .toLowerCase(),
 
             senha:
               this.senha,
@@ -109,7 +248,9 @@ export class CadastroSupermercadoPage {
               this.cep.trim(),
 
             estado:
-              this.estado.trim(),
+              this.estado
+                .trim()
+                .toUpperCase(),
 
             cidade:
               this.cidade.trim(),
@@ -144,9 +285,10 @@ export class CadastroSupermercadoPage {
           dados
         );
 
-
         this.erro =
-          this.obterMensagemErro(dados);
+          this.obterMensagemErro(
+            dados
+          );
 
         return;
       }
@@ -183,7 +325,6 @@ export class CadastroSupermercadoPage {
     } finally {
 
       this.cadastrando = false;
-
       this.cdr.detectChanges();
     }
   }
@@ -205,15 +346,20 @@ export class CadastroSupermercadoPage {
       const mensagens =
         Object.values(dados)
           .flat()
-          .map(valor => String(valor));
+          .map(
+            valor =>
+              String(valor)
+          );
 
       if (mensagens.length) {
-
         return mensagens.join(' ');
       }
     }
 
-    return 'Não foi possível cadastrar o supermercado.';
+    return (
+      'Não foi possível cadastrar ' +
+      'o supermercado.'
+    );
   }
 
 
@@ -223,4 +369,5 @@ export class CadastroSupermercadoPage {
       '/login-supermercado'
     );
   }
+
 }

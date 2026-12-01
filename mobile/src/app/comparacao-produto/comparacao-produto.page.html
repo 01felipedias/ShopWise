@@ -1,0 +1,331 @@
+<ion-content [fullscreen]="true">
+
+  <div class="pagina-comparacao">
+
+    <header class="cabecalho">
+
+      <button
+        type="button"
+        class="voltar"
+        (click)="voltar()"
+      >
+        ←
+      </button>
+
+      <div class="cabecalho-titulo">
+        <span>ShopWise</span>
+        <h1>Comparar preços</h1>
+      </div>
+
+      <button
+        type="button"
+        class="sacola-topo"
+        (click)="abrirSacola()"
+        aria-label="Sacola"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+
+        <span *ngIf="itensSacola > 0">
+          {{ itensSacola }}
+        </span>
+      </button>
+
+    </header>
+
+
+    <section class="comparacao-banner">
+      <span>ShopWise</span>
+      <strong>
+        Compare antes de comprar
+      </strong>
+      <p>
+        Preços atualizados dos supermercados
+        cadastrados no ShopWise.
+      </p>
+    </section>
+
+
+    <main class="conteudo">
+
+      <div
+        class="mensagem"
+        *ngIf="mensagem"
+      >
+        {{ mensagem }}
+      </div>
+
+      <div
+        class="estado"
+        *ngIf="carregando"
+      >
+        Carregando comparação...
+      </div>
+
+
+      <div
+        class="estado erro"
+        *ngIf="
+          !carregando &&
+          erro
+        "
+      >
+        {{ erro }}
+      </div>
+
+
+      <ng-container
+        *ngIf="
+          !carregando &&
+          !erro &&
+          produtoReferencia
+        "
+      >
+
+        <section class="produto-resumo">
+
+          <div class="imagem">
+
+            <img
+              *ngIf="
+                produtoReferencia.imagem
+              "
+              [src]="
+                produtoReferencia.imagem
+              "
+              [alt]="
+                produtoReferencia.nome
+              "
+            >
+
+            <span
+              *ngIf="
+                !produtoReferencia.imagem
+              "
+            >
+              Sem imagem
+            </span>
+
+          </div>
+
+
+          <div class="dados">
+
+            <small>
+              {{
+                produtoReferencia.categoria
+              }}
+            </small>
+
+            <h2>
+              {{
+                produtoReferencia.nome
+              }}
+            </h2>
+
+            <p
+              *ngIf="
+                produtoReferencia
+                  .tamanho_embalagem
+              "
+            >
+              {{
+                produtoReferencia
+                  .tamanho_embalagem
+              }}
+            </p>
+
+            <span class="menor-label">
+              Menor preço encontrado
+            </span>
+
+            <strong>
+              {{
+                formatarPreco(
+                  menorPreco
+                )
+              }}
+            </strong>
+
+          </div>
+
+        </section>
+
+
+        <section
+          class="economia"
+          *ngIf="
+            ofertas.length > 1
+          "
+        >
+
+          <div>
+            <span>Comparando</span>
+            <strong>
+              {{ ofertas.length }}
+              mercados
+            </strong>
+          </div>
+
+          <div>
+            <span>
+              Você pode economizar
+            </span>
+            <strong>
+              {{
+                formatarPreco(
+                  economia
+                )
+              }}
+            </strong>
+          </div>
+
+        </section>
+
+
+        <section class="lista">
+
+          <div class="titulo-lista">
+            <h3>
+              Preços nos supermercados
+            </h3>
+
+            <p>
+              Escolha onde comprar.
+            </p>
+          </div>
+
+
+          <article
+            class="oferta"
+            *ngFor="
+              let oferta of ofertas;
+              let i = index
+            "
+            [class.melhor]="
+              isMelhorPreco(oferta)
+            "
+          >
+
+            <div class="linha-oferta">
+
+              <div class="ranking">
+                {{ i + 1 }}º
+              </div>
+
+              <div class="mercado">
+
+                <div class="mercado-topo">
+
+                  <strong>
+                    {{
+                      oferta.supermercado.nome
+                    }}
+                  </strong>
+
+                  <span
+                    class="selo"
+                    *ngIf="
+                      isMelhorPreco(
+                        oferta
+                      )
+                    "
+                  >
+                    MELHOR PREÇO
+                  </span>
+
+                </div>
+
+                <p>
+                  {{
+                    oferta.supermercado.bairro
+                  }}
+                  •
+                  {{
+                    oferta.supermercado.cidade
+                  }}
+                </p>
+
+                <small>
+                  Estoque:
+                  {{ oferta.estoque }}
+                </small>
+
+              </div>
+
+              <div class="preco">
+
+                <strong>
+                  {{
+                    formatarPreco(
+                      oferta.preco
+                    )
+                  }}
+                </strong>
+
+                <span
+                  *ngIf="
+                    !isMelhorPreco(
+                      oferta
+                    )
+                  "
+                >
+                  +
+                  {{
+                    formatarPreco(
+                      diferencaParaMenor(
+                        oferta
+                      )
+                    )
+                  }}
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <div class="acoes-oferta">
+
+              <button
+                type="button"
+                class="btn-alerta"
+                (click)="criarAlerta(oferta)"
+              >
+                🔔 Alerta
+              </button>
+
+              <button
+                type="button"
+                class="btn-sacola"
+                [disabled]="oferta.estoque <= 0"
+                (click)="adicionar(oferta)"
+              >
+                Adicionar à sacola
+              </button>
+
+              <button
+                type="button"
+                class="btn-comprar"
+                [disabled]="oferta.estoque <= 0"
+                (click)="comprarAgora(oferta)"
+              >
+                Comprar agora
+              </button>
+
+            </div>
+
+          </article>
+
+        </section>
+
+      </ng-container>
+
+    </main>
+
+  </div>
+
+</ion-content>

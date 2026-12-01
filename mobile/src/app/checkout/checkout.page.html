@@ -1,0 +1,236 @@
+<ion-content [fullscreen]="true">
+
+  <div class="pagina checkout-pagina">
+
+    <header class="topo-pagina">
+      <button
+        class="voltar"
+        (click)="irPara('/sacola')"
+      >
+        ←
+      </button>
+
+      <div>
+        <h1>Finalizar pedido</h1>
+        <p>
+          Entrega e forma de pagamento.
+        </p>
+      </div>
+    </header>
+
+
+    <main class="conteudo-pagina">
+
+      <div
+        class="feedback erro"
+        *ngIf="erro"
+      >
+        {{ erro }}
+      </div>
+
+      <div
+        class="feedback sucesso"
+        *ngIf="sucesso"
+      >
+        {{ sucesso }}
+      </div>
+
+
+      <ng-container *ngIf="!pedidoId">
+
+        <section class="card">
+
+          <h2>Entrega</h2>
+
+          <label class="opcao">
+            <input
+              type="radio"
+              name="entrega"
+              value="pickup"
+              [(ngModel)]="tipoEntrega"
+            >
+            Retirar no supermercado
+          </label>
+
+          <label class="opcao">
+            <input
+              type="radio"
+              name="entrega"
+              value="delivery"
+              [(ngModel)]="tipoEntrega"
+            >
+            Entrega
+          </label>
+
+          <textarea
+            *ngIf="
+              tipoEntrega ===
+              'delivery'
+            "
+            [(ngModel)]="endereco"
+            placeholder="Endereço completo para entrega"
+          ></textarea>
+
+        </section>
+
+
+        <section class="card">
+
+          <h2>Pagamento</h2>
+
+          <select
+            [(ngModel)]="formaPagamento"
+          >
+            <option value="entrega">
+              Pagamento na entrega
+            </option>
+
+            <option value="pix">
+              PIX
+            </option>
+
+            <option value="credito">
+              Cartão de crédito
+            </option>
+
+            <option value="debito">
+              Cartão de débito
+            </option>
+          </select>
+
+        </section>
+
+
+        <section class="card">
+
+          <h2>Cupom</h2>
+
+          <input
+            type="text"
+            [(ngModel)]="cupom"
+            placeholder="Código do cupom"
+          >
+
+          <button
+            class="link-cupons"
+            (click)="irPara('/cupons')"
+          >
+            Ver cupons disponíveis
+          </button>
+
+        </section>
+
+
+        <section class="card">
+
+          <h2>Observações</h2>
+
+          <textarea
+            [(ngModel)]="observacoes"
+            placeholder="Alguma observação para o pedido?"
+          ></textarea>
+
+        </section>
+
+
+        <section class="card resumo-checkout">
+
+          <div
+            *ngFor="
+              let item of carrinho
+            "
+          >
+            <span>
+              {{ item.quantidade }}×
+              {{ item.nome }}
+            </span>
+
+            <strong>
+              {{
+                formatarPreco(
+                  subtotalItem(item)
+                )
+              }}
+            </strong>
+          </div>
+
+          <hr>
+
+          <div class="total">
+            <span>Total</span>
+            <strong>
+              {{
+                formatarPreco(
+                  subtotal
+                )
+              }}
+            </strong>
+          </div>
+
+          <button
+            class="btn-verde concluir"
+            [disabled]="enviando"
+            (click)="finalizar()"
+          >
+            {{
+              enviando
+                ? 'Finalizando...'
+                : 'Confirmar pedido'
+            }}
+          </button>
+
+        </section>
+
+      </ng-container>
+
+
+      <section
+        class="card pix"
+        *ngIf="
+          pedidoId &&
+          formaPagamento === 'pix'
+        "
+      >
+
+        <h2>Pagamento PIX</h2>
+
+        <p>
+          Pedido #{{ pedidoId }}
+        </p>
+
+        <img
+          *ngIf="pixQrBase64"
+          [src]="
+            'data:image/png;base64,' +
+            pixQrBase64
+          "
+          alt="QR Code PIX"
+        >
+
+        <textarea
+          *ngIf="pixQrCode"
+          readonly
+          [value]="pixQrCode"
+        ></textarea>
+
+        <button
+          class="btn-verde"
+          (click)="copiarPix()"
+        >
+          Copiar código PIX
+        </button>
+
+        <button
+          class="btn-secundario"
+          (click)="irPara('/pedidos')"
+        >
+          Ver meu pedido
+        </button>
+
+      </section>
+
+    </main>
+
+  </div>
+
+</ion-content>

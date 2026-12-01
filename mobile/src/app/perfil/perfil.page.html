@@ -1,0 +1,27 @@
+<ion-content [fullscreen]="true"><div class="pagina">
+<header class="topo-pagina"><button class="voltar" (click)="irPara('/home')">←</button><div><h1>Meu Perfil</h1><p>Conta e atividades no ShopWise.</p></div></header>
+<main class="conteudo-pagina">
+<div class="estado-loading" *ngIf="carregando">Carregando perfil...</div><div class="estado-erro" *ngIf="erro">{{ erro }}</div>
+<ng-container *ngIf="!carregando && perfil">
+<section class="card perfil-hero"><div class="avatar">{{ iniciais }}</div><div><h2>{{ perfil.nome }}</h2><p>{{ perfil.email }}</p><small>Cliente desde {{ formatarData(perfil.criado_em) }}</small></div><button class="btn-verde" (click)="editando=!editando">Editar perfil</button></section>
+<section class="estatisticas"><div class="card"><strong>{{ perfil.estatisticas.pedidos }}</strong><span>Compras realizadas</span></div><div class="card"><strong>{{ perfil.estatisticas.alertas_ativos }}</strong><span>Alertas ativos</span></div><div class="card"><strong>{{ formatarPreco(perfil.estatisticas.economizado) }}</strong><span>Economizados</span></div></section>
+<section class="card formulario" *ngIf="editando"><h2>Editar perfil</h2><label>Nome<input [(ngModel)]="nome" type="text"></label><label>E-mail<input [(ngModel)]="email" type="email"></label><label>CEP<input [(ngModel)]="cep" (input)="formatarCep($event)" maxlength="9" inputmode="numeric" type="text"></label><button class="btn-verde" (click)="salvarPerfil()">Salvar alterações</button></section>
+<div class="mensagem" *ngIf="mensagem">{{ mensagem }}</div>
+<section class="card grupo"><h2>Perfil</h2><p class="muted">Gerencie seus dados pessoais.</p>
+<button class="linha-acao" (click)="mostrarDados=!mostrarDados"><span><strong>Meus dados</strong><small>Nome, CPF, e-mail e CEP</small></span><b>›</b></button>
+<button class="linha-acao"><span><strong>CEP cadastrado</strong><small>{{ perfil.cep }}</small></span></button>
+<button class="linha-acao" (click)="irPara('/alertas')"><span><strong>Notificações</strong><small>Alertas de preço e avisos</small></span><b>›</b></button></section>
+<section class="card dados-conta" *ngIf="mostrarDados"><h2>Dados da conta</h2><div><span>Nome</span><strong>{{ perfil.nome }}</strong></div><div><span>CPF</span><strong>{{ perfil.cpf || 'Não informado' }}</strong></div><div><span>E-mail</span><strong>{{ perfil.email }}</strong></div><div><span>CEP</span><strong>{{ perfil.cep }}</strong></div><div><span>Cadastro</span><strong>{{ formatarData(perfil.criado_em) }}</strong></div></section>
+<section class="card grupo"><h2>Atividades</h2><p class="muted">Acompanhe seu uso no ShopWise.</p>
+<button class="linha-acao" (click)="irPara('/pedidos')"><span><strong>Minhas compras</strong><small>Histórico de pedidos</small></span><b>›</b></button>
+<button class="linha-acao" (click)="irPara('/alertas')"><span><strong>Alertas de preço</strong><small>Produtos monitorados</small></span><b>›</b></button>
+<button class="linha-acao" (click)="irPara('/sacola')"><span><strong>Produtos salvos</strong><small>Itens na sua sacola</small></span><b>›</b></button>
+<button class="linha-acao" (click)="irPara('/cupons')"><span><strong>Cupons e cashback</strong><small>Benefícios disponíveis</small></span><b>›</b></button></section>
+<section class="card grupo"><h2>Conta</h2><p class="muted">Segurança e preferências.</p>
+<button class="linha-acao" (click)="mostrarSeguranca=!mostrarSeguranca"><span><strong>Segurança</strong><small>Alterar senha da conta</small></span><b>›</b></button>
+<button class="linha-acao" (click)="mostrarDados=!mostrarDados"><span><strong>Dados da conta</strong><small>CPF, e-mail, CEP e cadastro</small></span><b>›</b></button>
+<button class="linha-acao sair" (click)="sair()"><span><strong>Sair da conta</strong><small>Encerrar sessão atual</small></span></button></section>
+<section class="card formulario" *ngIf="mostrarSeguranca"><h2>Alterar senha</h2><label>Senha atual<input type="password" [(ngModel)]="senhaAtual"></label><label>Nova senha<input type="password" [(ngModel)]="novaSenha"></label><label>Confirmar nova senha<input type="password" [(ngModel)]="confirmarSenha"></label><button class="btn-verde" (click)="alterarSenha()">Alterar senha</button></section>
+</ng-container></main>
+<nav class="menu-inferior"><button class="menu-item" (click)="irPara('/home')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Início</span></button><button class="menu-item" (click)="irPara('/alertas')"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span>Alertas</span></button><button class="menu-item" (click)="irPara('/pedidos')"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line></svg><span>Pedidos</span></button><button class="menu-item ativo"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Perfil</span></button></nav>
+</div></ion-content>

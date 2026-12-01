@@ -1,0 +1,25 @@
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { IonContent } from '@ionic/angular';
+import { environment } from '../../environments/environment';
+
+interface Cupom { id:number; codigo:string; descricao:string; tipo:string; valor:string; valor_minimo:string; data_fim:string; usos_restantes:number|null; supermercado:string|null; }
+
+@Component({ selector:'app-cupons', templateUrl:'cupons.page.html', styleUrls:['cupons.page.scss'], imports:[CommonModule,IonContent] })
+export class CuponsPage implements OnInit {
+  private apiUrl=environment.apiUrl;
+  cupons:Cupom[]=[]; carregando=true; erro='';
+  constructor(private router:Router, private cdr:ChangeDetectorRef) {}
+  ngOnInit(){ this.carregar(); }
+  async carregar(){
+    try { const r=await fetch(`${this.apiUrl}/cupons/`); const d=await r.json(); if(!r.ok) throw new Error(); this.cupons=Array.isArray(d)?d:[]; }
+    catch { this.erro='Não foi possível carregar os cupons.'; }
+    this.carregando=false; this.cdr.detectChanges();
+  }
+  copiar(codigo:string){ navigator.clipboard?.writeText(codigo); window.alert(`Cupom ${codigo} copiado.`); }
+  descricaoDesconto(c:Cupom){ return c.tipo==='percentual' ? `${Number(c.valor)}% de desconto` : `${this.formatarPreco(c.valor)} de desconto`; }
+  formatarPreco(v:number|string){ return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+  formatarData(v:string){ return v?new Date(v).toLocaleDateString('pt-BR'):''; }
+  irPara(r:string){ this.router.navigateByUrl(r); }
+}

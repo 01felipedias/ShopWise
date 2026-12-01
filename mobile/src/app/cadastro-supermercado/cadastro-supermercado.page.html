@@ -34,7 +34,8 @@
           </h1>
 
           <p>
-            Preencha os dados da sua loja para continuar.
+            Preencha os dados da sua loja
+            para continuar.
           </p>
 
         </div>
@@ -88,7 +89,11 @@
               type="text"
               name="cnpj"
               [(ngModel)]="cnpj"
-              placeholder="CNPJ"
+              (input)="formatarCnpj($event)"
+              inputmode="numeric"
+              maxlength="18"
+              placeholder="00.000.000/0000-00"
+              autocomplete="off"
             >
 
           </div>
@@ -137,7 +142,8 @@
               type="password"
               name="senha"
               [(ngModel)]="senha"
-              placeholder="Crie uma senha"
+              placeholder="Mínimo 8 caracteres"
+              minlength="8"
               required
             >
 
@@ -154,7 +160,10 @@
               type="tel"
               name="telefone"
               [(ngModel)]="telefone"
-              placeholder="Telefone para contato"
+              (input)="formatarTelefone($event)"
+              inputmode="numeric"
+              maxlength="15"
+              placeholder="(00) 00000-0000"
             >
 
           </div>
@@ -167,13 +176,17 @@
 
           <div class="campo">
 
-            <label>CEP</label>
+            <label>CEP *</label>
 
             <input
               type="text"
               name="cep"
               [(ngModel)]="cep"
-              placeholder="CEP"
+              (input)="formatarCep($event)"
+              inputmode="numeric"
+              maxlength="9"
+              placeholder="00000-000"
+              required
             >
 
           </div>
@@ -184,14 +197,16 @@
             <div class="campo">
 
               <label>
-                Estado
+                Estado *
               </label>
 
               <input
                 type="text"
                 name="estado"
                 [(ngModel)]="estado"
+                maxlength="2"
                 placeholder="PI"
+                required
               >
 
             </div>
@@ -200,7 +215,7 @@
             <div class="campo">
 
               <label>
-                Cidade
+                Cidade *
               </label>
 
               <input
@@ -208,6 +223,7 @@
                 name="cidade"
                 [(ngModel)]="cidade"
                 placeholder="Cidade"
+                required
               >
 
             </div>
@@ -218,7 +234,7 @@
           <div class="campo">
 
             <label>
-              Bairro
+              Bairro *
             </label>
 
             <input
@@ -226,6 +242,7 @@
               name="bairro"
               [(ngModel)]="bairro"
               placeholder="Bairro"
+              required
             >
 
           </div>
@@ -253,7 +270,7 @@
             <div class="campo">
 
               <label>
-                Número
+                Número *
               </label>
 
               <input
@@ -261,6 +278,7 @@
                 name="numero"
                 [(ngModel)]="numero"
                 placeholder="Número"
+                required
               >
 
             </div>

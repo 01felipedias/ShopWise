@@ -1,0 +1,269 @@
+ion-content {
+  --background: #f4f7f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.pagina {
+  min-height: 100%;
+  padding-bottom: 84px;
+  background: #f4f7f6;
+  font-family: Arial, sans-serif;
+}
+
+.topo-pagina {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: #2ecc71;
+  border-radius: 0 0 24px 24px;
+}
+
+.topo-pagina .voltar {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,.25);
+  color: white;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.topo-pagina h1 {
+  margin: 0;
+  color: #222;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.topo-pagina p {
+  margin: 2px 0 0;
+  color: rgba(255,255,255,.95);
+  font-size: 11px;
+}
+
+.conteudo-pagina {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.card {
+  margin-bottom: 14px;
+  padding: 17px;
+  background: white;
+  border-radius: 17px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.05);
+}
+
+.card h2,
+.card h3 {
+  margin-top: 0;
+  color: #2d3436;
+}
+
+.muted {
+  color: #7a8580;
+  font-size: 12px;
+}
+
+.estado-vazio,
+.estado-erro,
+.estado-loading {
+  padding: 25px;
+  background: white;
+  border-radius: 16px;
+  color: #777;
+  text-align: center;
+}
+
+.estado-erro {
+  color: #b42318;
+}
+
+.btn-verde,
+.btn-secundario,
+.btn-perigo {
+  min-height: 42px;
+  padding: 10px 15px;
+  border-radius: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-verde {
+  border: 1px solid #2ecc71;
+  background: #2ecc71;
+  color: white;
+}
+
+.btn-secundario {
+  border: 1px solid #d8e3dd;
+  background: white;
+  color: #33413a;
+}
+
+.btn-perigo {
+  border: 1px solid #efb5b5;
+  background: #fff3f3;
+  color: #b42318;
+}
+
+.menu-inferior {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  height: 70px;
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  background: white;
+  border-top: 1px solid #eee;
+  box-shadow: 0 -4px 15px rgba(0,0,0,.05);
+}
+
+.menu-item {
+  padding: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: transparent;
+  color: #999;
+  cursor: pointer;
+}
+
+.menu-item svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu-item span {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.menu-item.ativo {
+  color: #2ecc71;
+}
+
+.pedido-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.pedido-topo > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pedido-topo span,
+.pedido-topo small {
+  color: #89918d;
+  font-size: 10px;
+}
+
+.pedido-topo > div > strong {
+  color: #18864b;
+  font-size: 15px;
+}
+
+.total {
+  color: #2ecc71;
+  font-size: 19px;
+}
+
+.resumo-pedido {
+  margin: 14px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.resumo-pedido span {
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: #f1f7f4;
+  color: #56635c;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.detalhes-btn {
+  width: 100%;
+}
+
+.detalhes {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #edf2ef;
+}
+
+.detalhes h4 {
+  margin: 12px 0 8px;
+  color: #333;
+}
+
+.mercado-pedido {
+  margin-bottom: 7px;
+  padding: 9px 11px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 10px;
+  background: #f6faf8;
+  font-size: 11px;
+}
+
+.item-pedido {
+  margin-bottom: 9px;
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.item-pedido img {
+  width: 48px;
+  height: 48px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: #f3f5f4;
+}
+
+.item-pedido div {
+  display: flex;
+  flex-direction: column;
+}
+
+.item-pedido div strong {
+  font-size: 12px;
+}
+
+.item-pedido span,
+.item-pedido small {
+  color: #7f8984;
+  font-size: 10px;
+}

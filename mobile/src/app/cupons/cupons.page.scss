@@ -1,0 +1,29 @@
+ion-content { --background:#f4f7f6; }
+* { box-sizing:border-box; }
+button,input,select,textarea { font:inherit; }
+.pagina { min-height:100%; padding-bottom:84px; background:#f4f7f6; font-family:Arial,sans-serif; }
+.topo-pagina { padding:20px; display:flex; align-items:center; gap:13px; background:#2ecc71; border-radius:0 0 24px 24px; }
+.topo-pagina .voltar { width:40px; height:40px; border:0; border-radius:50%; background:rgba(255,255,255,.25); color:white; font-size:23px; cursor:pointer; }
+.topo-pagina h1 { margin:0; color:#222; font-size:23px; font-weight:900; }
+.topo-pagina p { margin:2px 0 0; color:rgba(255,255,255,.95); font-size:11px; }
+.conteudo-pagina { width:100%; max-width:720px; margin:0 auto; padding:20px; }
+.card { margin-bottom:14px; padding:17px; background:white; border-radius:17px; box-shadow:0 4px 14px rgba(0,0,0,.05); }
+.card h2,.card h3 { margin-top:0; color:#2d3436; }
+.muted { color:#7a8580; font-size:12px; }
+.estado-vazio,.estado-erro,.estado-loading { padding:25px; background:white; border-radius:16px; color:#777; text-align:center; }
+.estado-erro { color:#b42318; }
+.btn-verde,.btn-secundario,.btn-perigo { min-height:42px; padding:10px 15px; border-radius:11px; font-weight:800; cursor:pointer; }
+.btn-verde { border:1px solid #2ecc71; background:#2ecc71; color:white; }
+.btn-secundario { border:1px solid #d8e3dd; background:white; color:#33413a; }
+.btn-perigo { border:1px solid #efb5b5; background:#fff3f3; color:#b42318; }
+.menu-inferior { position:fixed; left:0; right:0; bottom:0; z-index:1000; height:70px; display:grid; grid-template-columns:repeat(4,1fr); background:white; border-top:1px solid #eee; box-shadow:0 -4px 15px rgba(0,0,0,.05); }
+.menu-item { padding:0; border:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; background:transparent; color:#999; cursor:pointer; }
+.menu-item svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.menu-item span { font-size:10px; font-weight:600; }
+.menu-item.ativo { color:#2ecc71; }
+
+.pagina { padding-bottom:20px; }
+.cupom { display:flex; justify-content:space-between; gap:14px; align-items:center; border-left:5px solid #2ecc71; }
+.codigo { display:inline-block; padding:5px 8px; border-radius:7px; background:#eafaf1; color:#18864b; font-size:11px; font-weight:900; }
+.cupom h3 { margin:8px 0 4px; }
+.cupom p,.cupom small { margin:0; color:#76807b; font-size:11px; }

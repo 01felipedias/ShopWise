@@ -13,6 +13,7 @@ import {
 
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
+import { environment } from '../../environments/environment';
 
 
 interface Produto {
@@ -49,8 +50,7 @@ export class PainelSupermercadoPage implements OnInit {
 
   erro = '';
 
-  private apiUrl =
-    'http://127.0.0.1:8000/api';
+  private apiUrl = environment.apiUrl;
 
 
   constructor(

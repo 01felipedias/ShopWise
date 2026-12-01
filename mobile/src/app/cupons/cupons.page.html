@@ -1,0 +1,12 @@
+<ion-content [fullscreen]="true">
+<div class="pagina">
+<header class="topo-pagina"><button class="voltar" (click)="irPara('/perfil')">←</button><div><h1>Cupons</h1><p>Benefícios disponíveis no ShopWise.</p></div></header>
+<main class="conteudo-pagina">
+<div class="estado-loading" *ngIf="carregando">Carregando cupons...</div>
+<div class="estado-erro" *ngIf="erro">{{ erro }}</div>
+<div class="estado-vazio" *ngIf="!carregando && !erro && cupons.length===0">Nenhum cupom disponível agora.</div>
+<article class="card cupom" *ngFor="let cupom of cupons">
+<div><span class="codigo">{{ cupom.codigo }}</span><h3>{{ descricaoDesconto(cupom) }}</h3><p>{{ cupom.descricao || 'Cupom ShopWise' }}</p><small>{{ cupom.supermercado || 'Todos os mercados' }} • Válido até {{ formatarData(cupom.data_fim) }}</small></div>
+<button class="btn-verde" (click)="copiar(cupom.codigo)">Copiar</button>
+</article>
+</main></div></ion-content>

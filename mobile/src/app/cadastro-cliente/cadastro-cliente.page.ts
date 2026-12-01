@@ -6,6 +6,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 import {
   HttpClient,
@@ -37,8 +38,7 @@ export class CadastroClientePage {
   cadastrando = false;
   erro = '';
 
-  private apiUrl =
-    'http://127.0.0.1:8000/api';
+  private apiUrl = environment.apiUrl;
 
 
   constructor(
