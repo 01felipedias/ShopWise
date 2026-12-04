@@ -1,0 +1,53 @@
+<ion-content [fullscreen]="true">
+  <div class="sw-avaliacoes">
+    <header class="sw-topo">
+      <button class="sw-voltar" type="button" (click)="voltar()" [disabled]="enviando" aria-label="Voltar aos pedidos">‹</button>
+      <div><h1>Minhas avaliações</h1><p>Compartilhe sua experiência de compra.</p></div>
+    </header>
+    <main class="sw-conteudo">
+      <p *ngIf="carregando" role="status">Carregando avaliações...</p>
+      <div class="sw-erro" *ngIf="erro" role="alert">{{ erro }}
+        <button type="button" class="sw-secundario" *ngIf="!selecionada" (click)="carregar()">Tentar novamente</button>
+      </div>
+      <p *ngIf="sucesso" class="sw-sucesso" role="status">{{ sucesso }}</p>
+      <ng-container *ngIf="!selecionada && !carregando">
+        <h2>Aguardando avaliação</h2>
+        <div class="avaliacao-card sw-vazio" *ngIf="!lojas.length && !erro">
+          <span class="sw-icone" aria-hidden="true">☆</span>
+          <strong>Nenhuma avaliação pendente</strong>
+          <p>Quando seu pedido for concluído, você poderá avaliar o supermercado aqui.</p>
+        </div>
+        <article class="avaliacao-card" *ngFor="let loja of lojas">
+          <strong>{{ loja.supermercado }}</strong><small>Pedido #{{ loja.pedido_id }}</small>
+          <p *ngFor="let produto of loja.produtos">{{ produto.quantidade }} × {{ produto.nome }}</p>
+          <button class="sw-primario" type="button" (click)="selecionar(loja)">Avaliar supermercado</button>
+        </article>
+        <h2>Avaliações enviadas</h2>
+        <div class="avaliacao-card sw-vazio" *ngIf="!avaliacoes.length && !erro">
+          <span class="sw-icone" aria-hidden="true">✓</span>
+          <strong>Seu histórico está vazio</strong>
+          <p>As avaliações que você enviar aparecerão aqui.</p>
+        </div>
+        <article class="avaliacao-card" *ngFor="let item of avaliacoes">
+          <strong>{{ item.supermercado }}</strong><small>Pedido #{{ item.pedido_id }}</small>
+          <div class="estrelas" [attr.aria-label]="'Nota ' + item.nota + ' de 5'"><span *ngFor="let n of estrelas" [class.ativa]="n <= item.nota">★</span></div>
+          <small>Geral: {{ item.nota }}/5 · Produtos: {{ item.nota_produtos }}/5 · Entrega: {{ item.nota_entrega }}/5</small>
+          <p *ngIf="item.comentario">{{ item.comentario }}</p>
+        </article>
+      </ng-container>
+      <section class="avaliacao-card" *ngIf="selecionada as loja">
+        <h2>{{ loja.supermercado }}</h2><small>Pedido #{{ loja.pedido_id }}</small>
+        <div *ngFor="let rotulo of rotulos; let i = index">
+          <strong>{{ rotulo }}</strong>
+          <div class="estrelas" role="group" [attr.aria-label]="rotulo">
+            <button type="button" *ngFor="let n of estrelas" [disabled]="enviando" [class.ativa]="n <= notas[i]" [attr.aria-label]="rotulo + ': ' + n" [attr.aria-pressed]="notas[i] === n" (click)="notas[i] = n">★</button>
+          </div>
+        </div>
+        <label for="comentario-avaliacao">Comentário (opcional)</label>
+        <textarea id="comentario-avaliacao" [(ngModel)]="comentario" [disabled]="enviando" maxlength="500" rows="4"></textarea>
+        <button type="button" class="sw-primario" [disabled]="enviando" (click)="enviar()">{{ enviando ? 'Enviando...' : 'Enviar avaliação' }}</button>
+        <button type="button" class="sw-secundario" [disabled]="enviando" (click)="cancelar()">Cancelar</button>
+      </section>
+    </main>
+  </div>
+</ion-content>

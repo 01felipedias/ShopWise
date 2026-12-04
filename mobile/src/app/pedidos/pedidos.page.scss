@@ -258,3 +258,13 @@ textarea {
   color: #7f8984;
   font-size: 10px;
 }
+
+
+/* ShopWise - botao de avaliacoes */
+.sw-btn-avaliacoes {
+  width: 100%; min-height: 48px; margin-bottom: 16px;
+  border: 1px solid #bce8ce; border-radius: 14px;
+  padding: 14px 16px; background: #2ecc71; color: #173b26;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.sw-btn-avaliacoes:focus-visible { outline: 3px solid #197542; outline-offset: 2px; }

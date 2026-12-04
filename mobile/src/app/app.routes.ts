@@ -18,5 +18,6 @@ export const routes: Routes = [
 {path:'sacola',loadComponent:()=>import('./sacola/sacola.page').then(m=>m.SacolaPage)},
 {path:'checkout',loadComponent:()=>import('./checkout/checkout.page').then(m=>m.CheckoutPage)},
 {path:'cupons',loadComponent:()=>import('./cupons/cupons.page').then(m=>m.CuponsPage)},
+{path:'avaliacoes',loadComponent:()=>import('./avaliacoes/avaliacoes.page').then(m=>m.AvaliacoesPage)},
 {path:'**',redirectTo:'home'}
 ];
