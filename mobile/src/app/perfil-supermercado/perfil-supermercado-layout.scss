@@ -57,12 +57,12 @@
   margin-top: 2px;
 }
 
-.seller-content .form-actions .logout {
-  grid-column: 1 / -1;
-  border: 1px solid #efb5b5;
-  background: #fff3f3;
-  color: #b42318;
-}
+.edit-intro { margin-bottom: 3px; }
+.edit-intro h2 { margin-bottom: 5px !important; }
+.edit-intro p { margin: 0; color: #75817a; font-size: 12px; line-height: 1.45; }
+.profile-card > h3 { padding-top: 12px; border-top: 1px solid #edf1ef; }
+.profile-card input:focus { border-color: #2ecc71; outline: 3px solid #2ecc7128; }
+.profile-card input:disabled { background: #f1f4f2; color: #818a84; }
 
 .photo-editor {
   display: flex;
@@ -73,6 +73,8 @@
   border-radius: 12px;
   background: #fafcfb;
 }
+
+.photo-editor > img { object-fit: contain; }
 
 .photo-editor > img {
   width: 76px;

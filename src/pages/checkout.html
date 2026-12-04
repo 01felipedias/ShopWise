@@ -1039,6 +1039,7 @@ async function finalizarPedido() {
             const pixCode = document.getElementById("pixCode");
             const pixQrImage = document.getElementById("pixQrImage");
             const pixPlaceholder = document.getElementById("pixPlaceholder");
+            const pixArea = document.querySelector(".pix-qrcode");
             const pixTicketLink = document.getElementById("pixTicketLink");
             const pixInstructions = document.getElementById("pixInstructions");
             const pixTimer = document.getElementById("pixTimer");
@@ -1053,30 +1054,44 @@ async function finalizarPedido() {
                 pixPlaceholder.hidden = true;
             }
 
+            if (pagamento.simulado) {
+                pixPlaceholder.hidden = true;
+                pixArea.hidden = true;
+            }
+
             if (pagamento.ticket_url) {
                 pixTicketLink.href = pagamento.ticket_url;
                 pixTicketLink.hidden = false;
             }
 
-            pixInstructions.textContent =
-                "Escaneie o QR Code ou use o código copia e cola para concluir o pagamento.";
-            pixTimer.textContent = "Aguardando pagamento";
+            pixInstructions.textContent = pagamento.simulado
+                ? "Código PIX disponível no campo abaixo."
+                : "Escaneie o QR Code ou use o código copia e cola para concluir o pagamento.";
+            pixTimer.textContent = pagamento.simulado
+                ? "PIX gerado"
+                : "Aguardando pagamento";
 
             exibirStatusPagamento(
-                `Pedido SW-${String(dados.pedido.id).padStart(6, "0")} criado. Aguardando confirmação do PIX pelo Mercado Pago.`,
-                "processing"
+                pagamento.simulado
+                    ? `Pedido SW-${String(dados.pedido.id).padStart(6, "0")} criado. Código PIX disponível.`
+                    : `Pedido SW-${String(dados.pedido.id).padStart(6, "0")} criado. Aguardando confirmação do PIX pelo Mercado Pago.`,
+                pagamento.simulado ? "success" : "processing"
             );
 
-            botao.textContent = "PIX gerado - aguardando pagamento";
+            botao.textContent = pagamento.simulado
+                ? "PIX gerado"
+                : "PIX gerado - aguardando pagamento";
             botaoMobile.textContent = "PIX gerado";
             botao.disabled = true;
             botaoMobile.disabled = true;
 
-            iniciarMonitoramentoPix(
-                dados.pedido.id,
-                dados.pedido.total,
-                pagamento
-            );
+            if (!pagamento.simulado) {
+                iniciarMonitoramentoPix(
+                    dados.pedido.id,
+                    dados.pedido.total,
+                    pagamento
+                );
+            }
 
             return;
         }

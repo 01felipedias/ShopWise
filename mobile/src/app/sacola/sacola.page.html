@@ -1,209 +1,51 @@
 <ion-content [fullscreen]="true">
-
   <div class="pagina">
-
-    <header class="topo-pagina app-page-header">
-      <button
-        class="voltar"
-        (click)="irPara('/home')"
-      >
-        ←
-      </button>
-
-      <div>
-        <h1>Minha sacola</h1>
-        <p>
-          Produtos escolhidos para comprar.
-        </p>
-      </div>
+    <header class="sacola-header">
+      <button type="button" class="sacola-voltar" aria-label="Voltar para a página inicial" (click)="irPara('/home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+      <h1>Carrinho de compras</h1>
+      <span class="espaco-header" aria-hidden="true"></span>
     </header>
 
-
     <main class="conteudo-pagina">
+      <p class="aviso-sacola" *ngIf="aviso" role="status">{{ aviso }}</p>
 
-      <div
-        class="estado-vazio"
-        *ngIf="
-          carrinho.length === 0
-        "
-      >
-        <h3>Sua sacola está vazia.</h3>
-
-        <p>
-          Compare preços e escolha
-          o mercado com melhor oferta.
-        </p>
-
-        <button
-          class="btn-verde"
-          (click)="irPara('/home')"
-        >
-          Ver produtos
-        </button>
+      <div class="estado-vazio sacola-vazia" *ngIf="carrinho.length === 0">
+        <div class="icone-sacola-vazia" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg></div>
+        <h3>Sua sacola está vazia</h3>
+        <p>Compare os preços e adicione os produtos que deseja comprar.</p>
+        <button type="button" class="btn-verde" (click)="irPara('/home')">Ver produtos</button>
       </div>
 
-
-      <article
-        class="card item-sacola"
-        *ngFor="let item of carrinho"
-      >
-
-        <img
-          *ngIf="item.imagem"
-          [src]="item.imagem"
-          [alt]="item.nome"
-        >
+      <article class="card item-sacola" *ngFor="let item of carrinho">
+        <div class="imagem-sacola">
+          <img *ngIf="item.imagem" [src]="item.imagem" [alt]="item.nome">
+          <span *ngIf="!item.imagem">Sem foto</span>
+        </div>
 
         <div class="info-item">
-
-          <strong>
-            {{ item.nome }}
-          </strong>
-
-          <span>
-            {{ item.tamanho_embalagem }}
-          </span>
-
-          <small>
-            {{ item.supermercado.nome }}
-          </small>
-
-          <b>
-            {{
-              formatarPreco(
-                item.preco
-              )
-            }}
-          </b>
-
+          <strong>{{ item.nome }}</strong>
+          <small *ngIf="item.tamanho_embalagem">{{ item.tamanho_embalagem }}</small>
+          <small class="mercado-item">{{ item.supermercado.nome }}</small>
+          <small class="preco-unitario">{{ formatarPreco(item.preco) }} cada</small>
+          <div class="linha-preco-quantidade">
+            <strong class="subtotal-item">{{ formatarPreco(subtotalItem(item)) }}</strong>
+            <div class="quantidade" [attr.aria-label]="'Quantidade: ' + item.quantidade">
+              <button type="button" class="diminuir" [attr.aria-label]="item.quantidade === 1 ? 'Excluir ' + item.nome : 'Diminuir ' + item.nome" (click)="diminuir(item)">
+                <svg *ngIf="item.quantidade === 1" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"></path></svg>
+                <span *ngIf="item.quantidade > 1">−</span>
+              </button>
+              <strong>{{ item.quantidade }}</strong>
+              <button type="button" class="aumentar" [disabled]="item.quantidade >= item.estoque" [attr.aria-label]="'Aumentar ' + item.nome" (click)="aumentar(item)">+</button>
+            </div>
+          </div>
+          <button type="button" class="alerta-sacola" (click)="criarAlerta(item)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M10 21h4"></path></svg><span>Criar alerta</span></button>
         </div>
-
-
-        <div class="quantidade">
-
-          <button
-            (click)="diminuir(item)"
-          >
-            −
-          </button>
-
-          <strong>
-            {{ item.quantidade }}
-          </strong>
-
-          <button
-            (click)="aumentar(item)"
-          >
-            +
-          </button>
-
-        </div>
-
-
-        <button
-          class="remover"
-          (click)="remover(item)"
-        >
-          Remover
-        </button>
-
       </article>
 
-
-      <section
-        class="card resumo"
-        *ngIf="
-          carrinho.length > 0
-        "
-      >
-
-        <div>
-          <span>Subtotal</span>
-          <strong>
-            {{
-              formatarPreco(
-                subtotal
-              )
-            }}
-          </strong>
-        </div>
-
-        <div>
-          <span>Entrega</span>
-          <strong>Grátis</strong>
-        </div>
-
-        <hr>
-
-        <div class="total">
-          <span>Total</span>
-          <strong>
-            {{
-              formatarPreco(
-                subtotal
-              )
-            }}
-          </strong>
-        </div>
-
-        <button
-          class="btn-verde finalizar"
-          (click)="finalizar()"
-        >
-          Finalizar pedido
-        </button>
-
+      <section class="resumo-sacola" *ngIf="carrinho.length > 0">
+        <div class="total-sacola"><span>Total dos produtos</span><strong>{{ formatarPreco(subtotal) }}</strong></div>
+        <button type="button" class="btn-finalizar-sacola" (click)="finalizar()">Realizar pedido</button>
       </section>
-
     </main>
-
-
-    <nav class="menu-inferior">
-      <button
-        class="menu-item ativo"
-        (click)="irPara('/home')"
-      >
-        <svg viewBox="0 0 24 24">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-          <polyline points="9 22 9 12 15 12 15 22"></polyline>
-        </svg>
-        <span>Início</span>
-      </button>
-
-      <button
-        class="menu-item"
-        (click)="irPara('/alertas')"
-      >
-        <svg viewBox="0 0 24 24">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-        </svg>
-        <span>Alertas</span>
-      </button>
-
-      <button
-        class="menu-item"
-        (click)="irPara('/pedidos')"
-      >
-        <svg viewBox="0 0 24 24">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-        </svg>
-        <span>Pedidos</span>
-      </button>
-
-      <button
-        class="menu-item"
-        (click)="irPara('/perfil')"
-      >
-        <svg viewBox="0 0 24 24">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-          <circle cx="12" cy="7" r="4"></circle>
-        </svg>
-        <span>Perfil</span>
-      </button>
-    </nav>
-
   </div>
-
 </ion-content>

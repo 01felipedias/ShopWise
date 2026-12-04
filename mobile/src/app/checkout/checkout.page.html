@@ -1,236 +1,148 @@
 <ion-content [fullscreen]="true">
-
   <div class="pagina checkout-pagina">
-
-    <header class="topo-pagina app-page-header">
-      <button
-        class="voltar"
-        (click)="irPara('/sacola')"
-      >
-        ←
+    <header class="checkout-header">
+      <button type="button" class="checkout-voltar" [attr.aria-label]="etapa === 1 ? 'Voltar à sacola' : 'Voltar aos dados do pedido'" (click)="voltarEtapa()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
       </button>
-
-      <div>
-        <h1>Finalizar pedido</h1>
-        <p>
-          Entrega e forma de pagamento.
-        </p>
-      </div>
+      <div class="checkout-titulo"><h1>{{ etapa === 1 ? 'Realizar pedido' : 'Pagamento' }}</h1></div>
+      <span class="checkout-espaco" aria-hidden="true"></span>
     </header>
 
-
     <main class="conteudo-pagina">
-
-      <div
-        class="feedback erro"
-        *ngIf="erro"
-      >
-        {{ erro }}
-      </div>
-
-      <div
-        class="feedback sucesso"
-        *ngIf="sucesso"
-      >
-        {{ sucesso }}
-      </div>
-
+      <div class="feedback erro" *ngIf="erro" role="alert">{{ erro }}</div>
+      <div class="feedback sucesso" *ngIf="sucesso" role="status">{{ sucesso }}</div>
 
       <ng-container *ngIf="!pedidoId">
+        <nav class="progresso-compra" aria-label="Etapas do pedido">
+          <span [class.ativo]="etapa === 1"><b>1</b> Pedido</span>
+          <i [class.ativo]="etapa === 2" aria-hidden="true"></i>
+          <span [class.ativo]="etapa === 2"><b>2</b> Pagamento</span>
+        </nav>
 
-        <section class="card">
+        <ng-container *ngIf="etapa === 1">
+          <section class="card recebimento-card">
+            <div class="cabecalho-card-checkout">
+              <div class="selo-secao" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 6h11v12H3zM14 10h4l3 3v5h-7z"></path><circle cx="7.5" cy="18" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>
+              </div>
+              <div><h2>Como você quer receber?</h2><p>Escolha entrega ou retirada na loja.</p></div>
+            </div>
 
-          <h2>Entrega</h2>
+            <div class="seletor-entrega" role="radiogroup" aria-label="Forma de recebimento">
+              <label class="opcao-entrega" [class.selecionada]="tipoEntrega==='delivery'">
+                <input type="radio" name="entrega" value="delivery" [(ngModel)]="tipoEntrega">
+                <span class="opcao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h11v12H3zM14 10h4l3 3v5h-7z"></path><circle cx="7.5" cy="18" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg></span>
+                <span class="texto-opcao-entrega"><strong>Entrega</strong><small>Em casa</small></span>
+                <span class="check-entrega" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5 10 3.2 3.2L15 6.5"></path></svg></span>
+              </label>
+              <label class="opcao-entrega" [class.selecionada]="tipoEntrega==='pickup'">
+                <input type="radio" name="entrega" value="pickup" [(ngModel)]="tipoEntrega">
+                <span class="opcao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18l-2 11H5L3 10Z"></path><path d="M5 10 8 3h8l3 7M9 14v3m6-3v3"></path></svg></span>
+                <span class="texto-opcao-entrega"><strong>Retirar</strong><small>Na loja</small></span>
+                <span class="check-entrega" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5 10 3.2 3.2L15 6.5"></path></svg></span>
+              </label>
+            </div>
 
-          <label class="opcao">
-            <input
-              type="radio"
-              name="entrega"
-              value="pickup"
-              [(ngModel)]="tipoEntrega"
-            >
-            Retirar no supermercado
-          </label>
+            <div class="mercados-retirada" *ngIf="tipoEntrega==='pickup'">
+              <span class="pin-loja" aria-hidden="true">⌖</span>
+              <div><small>Retirar em</small><strong>{{ supermercadosPedido }}</strong></div>
+            </div>
 
-          <label class="opcao">
-            <input
-              type="radio"
-              name="entrega"
-              value="delivery"
-              [(ngModel)]="tipoEntrega"
-            >
-            Entrega
-          </label>
+            <label class="campo-endereco" *ngIf="tipoEntrega==='delivery'">
+              Endereço de entrega
+              <textarea [(ngModel)]="endereco" name="endereco" placeholder="Rua, número, bairro e complemento" autocomplete="street-address" rows="2"></textarea>
+              <small *ngIf="enderecoSalvo">Endereço carregado do seu perfil. Você pode alterá-lo para este pedido.</small>
+            </label>
+          </section>
 
-          <textarea
-            *ngIf="
-              tipoEntrega ===
-              'delivery'
-            "
-            [(ngModel)]="endereco"
-            placeholder="Endereço completo para entrega"
-          ></textarea>
+          <section class="card itens-pedido-card">
+            <div class="titulo-lista-pedido">
+              <div><h2>Itens do pedido</h2><small>{{ carrinho.length }} {{ carrinho.length === 1 ? 'produto' : 'produtos' }}</small></div>
+            </div>
+            <article class="produto-checkout" *ngFor="let item of carrinho">
+              <img *ngIf="item.imagem" [src]="item.imagem" [alt]="item.nome">
+              <span class="sem-imagem-checkout" *ngIf="!item.imagem">—</span>
+              <div class="dados-produto-checkout">
+                <strong>{{ item.nome }}</strong>
+                <small>{{ item.quantidade }} × {{ formatarPreco(item.preco) }} · {{ item.supermercado.nome }}</small>
+              </div>
+              <strong class="preco-produto-checkout">{{ formatarPreco(subtotalItem(item)) }}</strong>
+            </article>
+          </section>
+        </ng-container>
 
-        </section>
+        <ng-container *ngIf="etapa === 2">
+          <section class="card resumo-compacto-checkout">
+            <div class="titulo-resumo-compacto"><h2>Resumo do pedido</h2></div>
+            <div class="resumo-linha"><span>Subtotal dos itens</span><strong>{{ formatarPreco(subtotal) }}</strong></div>
+            <div class="resumo-linha desconto" *ngIf="descontoCupom > 0"><span>Desconto · {{ cupomSelecionado?.codigo }}</span><strong>− {{ formatarPreco(descontoCupom) }}</strong></div>
+            <div class="resumo-linha total"><span>Total</span><strong>{{ formatarPreco(totalPedido) }}</strong></div>
+          </section>
 
+          <section class="card secao-pagamento">
+            <div class="cabecalho-card-checkout">
+              <div class="selo-secao" aria-hidden="true">$</div>
+              <div><h2>Forma de pagamento</h2><p>Escolha como deseja pagar o pedido.</p></div>
+            </div>
+            <div class="opcoes-pagamento" role="radiogroup" aria-label="Forma de pagamento">
+              <label class="opcao-pagamento" [class.selecionada]="formaPagamento==='pix'"><input type="radio" name="pagamento" value="pix" [(ngModel)]="formaPagamento"><span class="icone-pagamento">PIX</span><span><strong>PIX</strong><small>Pagamento digital</small></span></label>
+              <label class="opcao-pagamento" [class.selecionada]="formaPagamento==='credito'"><input type="radio" name="pagamento" value="credito" [(ngModel)]="formaPagamento"><span class="icone-pagamento"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"></rect><path d="M3 10h18M7 15h3"></path></svg></span><span><strong>Crédito</strong><small>Cartão de crédito</small></span></label>
+              <label class="opcao-pagamento" [class.selecionada]="formaPagamento==='debito'"><input type="radio" name="pagamento" value="debito" [(ngModel)]="formaPagamento"><span class="icone-pagamento"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h4"></path></svg></span><span><strong>Débito</strong><small>Cartão de débito</small></span></label>
+              <label class="opcao-pagamento" [class.selecionada]="formaPagamento==='entrega'"><input type="radio" name="pagamento" value="entrega" [(ngModel)]="formaPagamento"><span class="icone-pagamento"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2"></rect><path d="M3 10h18M7 15h2"></path></svg></span><span><strong>Na entrega</strong><small>Pague ao receber</small></span></label>
+            </div>
+          </section>
 
-        <section class="card">
+          <section class="card cupom-checkout-card">
+            <div class="cabecalho-cupom-checkout">
+              <span class="icone-cupom-checkout" aria-hidden="true">%</span>
+              <div *ngIf="!cupomSelecionado"><strong>Cupom de desconto</strong><small>Escolha um cupom para esta compra</small></div>
+              <div *ngIf="cupomSelecionado"><strong>{{ cupomSelecionado.codigo }} aplicado</strong><small>{{ beneficioCupom(cupomSelecionado) }} de desconto</small></div>
+              <button type="button" (click)="cupomSelecionado ? removerCupom() : abrirCupons()">{{ cupomSelecionado ? 'Remover' : 'Adicionar ›' }}</button>
+            </div>
+            <p class="feedback-cupom" *ngIf="cupomFeedback && !modalCuponsAberto" [class.erro]="cupomErro" role="status">{{ cupomFeedback }}</p>
+          </section>
 
-          <h2>Pagamento</h2>
-
-          <select
-            [(ngModel)]="formaPagamento"
-          >
-            <option value="entrega">
-              Pagamento na entrega
-            </option>
-
-            <option value="pix">
-              PIX
-            </option>
-
-            <option value="credito">
-              Cartão de crédito
-            </option>
-
-            <option value="debito">
-              Cartão de débito
-            </option>
-          </select>
-
-        </section>
-
-
-        <section class="card">
-
-          <h2>Cupom</h2>
-
-          <input
-            type="text"
-            [(ngModel)]="cupom"
-            placeholder="Código do cupom"
-          >
-
-          <button
-            class="link-cupons"
-            (click)="irPara('/cupons')"
-          >
-            Ver cupons disponíveis
-          </button>
-
-        </section>
-
-
-        <section class="card">
-
-          <h2>Observações</h2>
-
-          <textarea
-            [(ngModel)]="observacoes"
-            placeholder="Alguma observação para o pedido?"
-          ></textarea>
-
-        </section>
-
-
-        <section class="card resumo-checkout">
-
-          <div
-            *ngFor="
-              let item of carrinho
-            "
-          >
-            <span>
-              {{ item.quantidade }}×
-              {{ item.nome }}
-            </span>
-
-            <strong>
-              {{
-                formatarPreco(
-                  subtotalItem(item)
-                )
-              }}
-            </strong>
-          </div>
-
-          <hr>
-
-          <div class="total">
-            <span>Total</span>
-            <strong>
-              {{
-                formatarPreco(
-                  subtotal
-                )
-              }}
-            </strong>
-          </div>
-
-          <button
-            class="btn-verde concluir"
-            [disabled]="enviando"
-            (click)="finalizar()"
-          >
-            {{
-              enviando
-                ? 'Finalizando...'
-                : 'Confirmar pedido'
-            }}
-          </button>
-
-        </section>
-
+          <details class="card observacoes-card">
+            <summary>Observações para o pedido <small>Opcional</small></summary>
+            <textarea [(ngModel)]="observacoes" name="observacoes" placeholder="Ex.: entregar na portaria" rows="2"></textarea>
+          </details>
+        </ng-container>
       </ng-container>
 
-
-      <section
-        class="card pix"
-        *ngIf="
-          pedidoId &&
-          formaPagamento === 'pix'
-        "
-      >
-
-        <h2>Pagamento PIX</h2>
-
-        <p>
-          Pedido #{{ pedidoId }}
-        </p>
-
-        <img
-          *ngIf="pixQrBase64"
-          [src]="
-            'data:image/png;base64,' +
-            pixQrBase64
-          "
-          alt="QR Code PIX"
-        >
-
-        <textarea
-          *ngIf="pixQrCode"
-          readonly
-          [value]="pixQrCode"
-        ></textarea>
-
-        <button
-          class="btn-verde"
-          (click)="copiarPix()"
-        >
-          Copiar código PIX
-        </button>
-
-        <button
-          class="btn-secundario"
-          (click)="irPara('/pedidos')"
-        >
-          Ver meu pedido
-        </button>
-
+      <section class="card confirmacao-pedido" *ngIf="pedidoId">
+        <div class="icone-confirmacao" aria-hidden="true">✓</div>
+        <h2>Pedido recebido!</h2>
+        <p>Seu pedido <strong>#{{ pedidoId }}</strong> foi registrado. Você pode acompanhar o andamento na área de pedidos.</p>
+        <button type="button" class="btn-verde" (click)="irPara('/pedidos')">Acompanhar pedido</button>
+        <button type="button" class="btn-secundario" (click)="irPara('/home')">Voltar ao início</button>
       </section>
 
     </main>
-
   </div>
-
 </ion-content>
+
+<ion-footer class="checkout-footer" *ngIf="!pedidoId">
+  <div class="checkout-barra-fixa">
+    <div><small>{{ etapa === 1 ? 'Subtotal dos itens' : (descontoCupom ? 'Total com desconto' : 'Total do pedido') }}</small><strong>{{ formatarPreco(etapa === 1 ? subtotal : totalPedido) }}</strong></div>
+    <button type="button" [disabled]="enviando || carregandoCatalogo" (click)="etapa === 1 ? avancarPagamento() : finalizar()">{{ carregandoCatalogo ? 'Atualizando preços…' : (enviando ? 'Enviando...' : (etapa === 1 ? 'Ir para pagamento' : 'Confirmar pedido')) }}</button>
+  </div>
+</ion-footer>
+
+<div class="modal-cupons-overlay" *ngIf="modalCuponsAberto" (click)="fecharCupons()">
+  <section class="modal-cupons" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-cupons" (click)="$event.stopPropagation()">
+    <div class="puxador-modal" aria-hidden="true"></div>
+    <header><div><h2 id="titulo-modal-cupons">Cupons disponíveis</h2><p>Escolha um desconto para esta compra.</p></div><button type="button" aria-label="Fechar cupons" (click)="fecharCupons()">×</button></header>
+    <div class="cupom-manual-modal"><input type="text" [(ngModel)]="cupom" name="cupom" placeholder="Digite o código do cupom" autocomplete="off" (keyup.enter)="aplicarCupom()"><button type="button" (click)="aplicarCupom()">Aplicar</button></div>
+    <p class="feedback-cupom modal-feedback-cupom" *ngIf="cupomFeedback" [class.erro]="cupomErro" role="status">{{ cupomFeedback }}</p>
+    <div class="lista-cupons-modal">
+      <div class="estado-cupons" *ngIf="carregandoCupons">Buscando cupons disponíveis…</div>
+      <div class="estado-cupons erro" *ngIf="!carregandoCupons && erroCupons">{{ erroCupons }}</div>
+      <div class="estado-cupons" *ngIf="!carregandoCupons && !erroCupons && !cupons.length">Nenhum cupom disponível no momento.</div>
+      <article class="cupom-modal-card" *ngFor="let item of cupons">
+        <div class="cupom-selo" aria-hidden="true">%</div>
+        <div class="cupom-modal-info"><strong>{{ beneficioCupom(item) }}</strong><span>{{ item.codigo }}</span><small>{{ item.descricao || (item.supermercado || 'Válido nos mercados participantes') }}</small><small *ngIf="temCompraMinima(item)">Compra mínima de {{ formatarPreco(item.valor_minimo) }}</small><small *ngIf="item.supermercado">{{ item.supermercado }}</small><small *ngIf="item.usos_restantes !== null">{{ item.usos_restantes }} uso(s) restante(s)</small><small>Válido até {{ dataCupom(item.data_fim) }}</small></div>
+        <button type="button" [disabled]="cupomSelecionado?.id === item.id" (click)="selecionarCupom(item)">{{ cupomSelecionado?.id === item.id ? 'Usado' : 'Usar' }}</button>
+      </article>
+    </div>
+  </section>
+</div>

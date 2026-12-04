@@ -236,7 +236,7 @@
     </main>
 
 
-    <nav class="menu-inferior">
+    <nav class="menu-inferior menu-cliente">
       <button
         class="menu-item"
         (click)="irPara('/home')"
@@ -254,6 +254,11 @@
           <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
         </svg>
         <span>Alertas</span>
+      </button>
+
+      <button class="menu-item" (click)="irPara('/cupons')">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6z"></path><path d="M13 8v2m0 4v2"></path></svg>
+        <span>Cupons</span>
       </button>
 
       <button

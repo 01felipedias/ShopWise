@@ -70,6 +70,12 @@ class Cliente(models.Model):
     cpf = models.CharField(max_length=14, unique=True, blank=True, null=True)
     email = models.EmailField(unique=True)
     cep = models.CharField(max_length=10)
+    endereco = models.CharField(max_length=200, blank=True)
+    numero = models.CharField(max_length=20, blank=True)
+    complemento = models.CharField(max_length=100, blank=True)
+    bairro = models.CharField(max_length=100, blank=True)
+    cidade = models.CharField(max_length=100, blank=True)
+    estado = models.CharField(max_length=50, blank=True)
     senha = models.CharField(max_length=128)
     criado_em = models.DateTimeField(auto_now_add=True)
 

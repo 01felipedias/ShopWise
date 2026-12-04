@@ -92,7 +92,8 @@ def criar_order_pix(
     referencia,
     email="",
     primeiro_nome="",
-    modo_teste=True
+    modo_teste=True,
+    simular=None
 ):
     try:
         total_decimal = Decimal(str(total)).quantize(
@@ -113,14 +114,30 @@ def criar_order_pix(
             "Referência externa inválida."
         )
 
-    if modo_teste:
-        # O teste oficial de PIX da Orders API usa R$ 50,00.
-        if total_decimal != Decimal("50.00"):
-            raise MercadoPagoErro(
-                "No sandbox oficial do PIX, faça o teste "
-                "com um pedido de R$ 50,00."
-            )
+    if simular is None:
+        simular = getattr(
+            settings,
+            "MERCADO_PAGO_PIX_SIMULADO",
+            False
+        )
 
+    valor = f"{total_decimal:.2f}"
+
+    if simular:
+        return {
+            "order_id": f"DEMO_{referencia}",
+            "payment_id": f"DEMO_{referencia}",
+            "status": "action_required",
+            "status_detail": "waiting_transfer",
+            "payment_status": "pending",
+            "payment_status_detail": "pending_waiting_transfer",
+            "qr_code": f"PIX-DEMO-{referencia}-{valor}",
+            "qr_code_base64": "",
+            "ticket_url": "",
+            "simulado": True,
+        }
+
+    if modo_teste:
         pagador = {
             "email": "test_user_br@testuser.com",
             "first_name": "APRO",
@@ -138,8 +155,6 @@ def criar_order_pix(
 
         if primeiro_nome:
             pagador["first_name"] = primeiro_nome
-
-    valor = f"{total_decimal:.2f}"
 
     dados = {
         "type": "online",
@@ -196,6 +211,7 @@ def criar_order_pix(
         "ticket_url": metodo_pagamento.get(
             "ticket_url"
         ),
+        "simulado": False,
     }
 
 

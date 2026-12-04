@@ -1,13 +1,14 @@
 import {
   Component,
   OnInit,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  ViewChild
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { IonContent } from '@ionic/angular';
+import { IonContent, IonFooter } from '@ionic/angular';
 
 import { environment } from '../../environments/environment';
 
@@ -19,6 +20,19 @@ import {
   obterTokenCliente
 } from '../shopwise-mobile';
 
+interface Cupom {
+  id: number;
+  codigo: string;
+  descricao: string;
+  tipo: string;
+  valor: string;
+  valor_minimo: string;
+  data_fim: string;
+  usos_restantes: number | null;
+  supermercado: string | null;
+  supermercado_id: number | null;
+}
+
 
 @Component({
   selector: 'app-checkout',
@@ -27,31 +41,42 @@ import {
   imports: [
     CommonModule,
     FormsModule,
-    IonContent
+    IonContent,
+    IonFooter
   ]
 })
 export class CheckoutPage
   implements OnInit {
 
+  @ViewChild(IonContent) private ionContent?: IonContent;
+
   private apiUrl = environment.apiUrl;
 
   carrinho: CarrinhoItem[] = [];
+  etapa = 1;
 
-  tipoEntrega = 'pickup';
+  tipoEntrega = 'delivery';
   endereco = '';
+  enderecoSalvo = false;
   observacoes = '';
-  formaPagamento = 'entrega';
+  formaPagamento = 'pix';
   cupom = '';
+  cupons: Cupom[] = [];
+  cupomSelecionado: Cupom | null = null;
+  descontoCupom = 0;
+  carregandoCupons = false;
+  erroCupons = '';
+  modalCuponsAberto = false;
+  cupomFeedback = '';
+  cupomErro = false;
 
   enviando = false;
   erro = '';
   sucesso = '';
+  carregandoCatalogo = false;
 
   pedidoId:
     number | null = null;
-
-  pixQrCode = '';
-  pixQrBase64 = '';
 
   constructor(
     private router: Router,
@@ -75,6 +100,77 @@ export class CheckoutPage
       this.router.navigateByUrl(
         '/sacola'
       );
+      return;
+    }
+
+    void this.carregarEnderecoPerfil();
+    this.carregandoCatalogo = true;
+    void this.sincronizarCarrinhoComCatalogo().finally(() => {
+      this.carregandoCatalogo = false;
+      void this.carregarCupons();
+      this.cdr.detectChanges();
+    });
+  }
+
+
+  private async carregarEnderecoPerfil() {
+    try {
+      const resposta = await fetch(`${this.apiUrl}/perfil/`, {
+        headers: cabecalhosAuth(),
+      });
+      if (!resposta.ok) return;
+      const perfil = await resposta.json();
+      const endereco = [
+        perfil.endereco,
+        perfil.numero,
+        perfil.complemento,
+        perfil.bairro,
+        perfil.cidade,
+        perfil.estado,
+        perfil.cep ? `CEP ${perfil.cep}` : '',
+      ].filter(Boolean).join(', ');
+      if (!this.endereco.trim() && endereco) {
+        this.endereco = endereco;
+        this.enderecoSalvo = true;
+        this.cdr.detectChanges();
+      }
+    } catch {
+      // O endereço pode ser digitado normalmente se o perfil não carregar.
+    }
+  }
+
+  private async sincronizarCarrinhoComCatalogo() {
+    try {
+      const resposta = await fetch(`${this.apiUrl}/feed/produtos/`);
+      if (!resposta.ok) return;
+      const produtos = await resposta.json();
+      if (!Array.isArray(produtos)) return;
+
+      const porId = new Map<number, any>(
+        produtos.map((produto: any) => [Number(produto.id), produto])
+      );
+      this.carrinho = this.carrinho.map(item => {
+        const produto = porId.get(Number(item.id));
+        if (!produto) return item;
+
+        return {
+          ...item,
+          nome: produto.nome || item.nome,
+          preco: String(produto.preco ?? item.preco),
+          imagem: produto.imagem ?? item.imagem,
+          estoque: Number(produto.estoque ?? item.estoque),
+          tamanho_embalagem: produto.tamanho_embalagem || item.tamanho_embalagem,
+          supermercado: produto.supermercado?.id
+            ? {
+                id: Number(produto.supermercado.id),
+                nome: produto.supermercado.nome || item.supermercado.nome,
+              }
+            : item.supermercado,
+        };
+      });
+      salvarCarrinho(this.carrinho);
+    } catch {
+      // Mantém os preços guardados no carrinho se o catálogo estiver indisponível.
     }
   }
 
@@ -87,6 +183,129 @@ export class CheckoutPage
         item.quantidade,
       0
     );
+  }
+
+  get totalPedido() {
+    return Math.max(0, this.subtotal - this.descontoCupom);
+  }
+
+  get supermercadosPedido() {
+    const nomes = [...new Set(this.carrinho.map(item => item.supermercado.nome).filter(Boolean))];
+    return nomes.length ? nomes.join(', ') : 'Supermercado do pedido';
+  }
+
+  async carregarCupons() {
+    this.carregandoCupons = true;
+    this.erroCupons = '';
+    try {
+      const resposta = await fetch(`${this.apiUrl}/cupons/`);
+      const dados = await resposta.json();
+      if (!resposta.ok) throw new Error('Não foi possível buscar os cupons.');
+      this.cupons = Array.isArray(dados) ? dados : [];
+    } catch (erro) {
+      this.erroCupons = erro instanceof Error ? erro.message : 'Não foi possível buscar os cupons.';
+    } finally {
+      this.carregandoCupons = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  abrirCupons() {
+    this.cupomFeedback = '';
+    this.cupomErro = false;
+    this.modalCuponsAberto = true;
+    if (!this.cupons.length && !this.carregandoCupons) {
+      void this.carregarCupons();
+    }
+  }
+
+  fecharCupons() {
+    this.modalCuponsAberto = false;
+  }
+
+  selecionarCupom(item: Cupom) {
+    this.validarEAplicarCupom(item);
+  }
+
+  aplicarCupom(codigo = this.cupom) {
+    const normalizado = codigo.trim().toUpperCase();
+    if (!normalizado) {
+      this.mostrarFeedbackCupom('Digite o código do cupom.', true);
+      return;
+    }
+    if (this.carregandoCupons) {
+      this.mostrarFeedbackCupom('Aguarde, estamos carregando os cupons.');
+      return;
+    }
+    if (this.erroCupons) {
+      this.mostrarFeedbackCupom(this.erroCupons, true);
+      return;
+    }
+    const item = this.cupons.find(cupom => cupom.codigo.toUpperCase() === normalizado);
+    if (!item) {
+      this.mostrarFeedbackCupom('Esse cupom não está disponível ou não foi encontrado.', true);
+      return;
+    }
+    this.validarEAplicarCupom(item);
+  }
+
+  private validarEAplicarCupom(item: Cupom) {
+    const elegivel = item.supermercado_id == null
+      ? this.subtotal
+      : this.carrinho.some(produto => !produto.supermercado.id)
+        ? null
+        : this.carrinho.reduce((total, produto) =>
+          total + (produto.supermercado.id === item.supermercado_id ? Number(produto.preco) * produto.quantidade : 0), 0);
+
+    if (elegivel === null) {
+      this.mostrarFeedbackCupom('Não foi possível confirmar a loja dos produtos para este cupom.', true);
+      return;
+    }
+    if (elegivel <= 0) {
+      this.mostrarFeedbackCupom('Este cupom não se aplica aos produtos da sacola.', true);
+      return;
+    }
+    const minimo = Number(item.valor_minimo || 0);
+    if (elegivel < minimo) {
+      this.mostrarFeedbackCupom(`Compra mínima: ${this.formatarPreco(minimo)}. Subtotal elegível: ${this.formatarPreco(elegivel)}.`, true);
+      return;
+    }
+
+    const valor = Number(item.valor || 0);
+    this.descontoCupom = Math.min(
+      elegivel,
+      item.tipo === 'percentual' ? elegivel * valor / 100 : valor
+    );
+    this.cupomSelecionado = item;
+    this.cupom = item.codigo;
+    this.mostrarFeedbackCupom(`Cupom ${item.codigo} aplicado: ${this.formatarPreco(this.descontoCupom)} de desconto.`);
+    this.fecharCupons();
+  }
+
+  removerCupom() {
+    this.cupom = '';
+    this.cupomSelecionado = null;
+    this.descontoCupom = 0;
+    this.mostrarFeedbackCupom('Cupom removido.');
+  }
+
+  private mostrarFeedbackCupom(mensagem: string, erro = false) {
+    this.cupomFeedback = mensagem;
+    this.cupomErro = erro;
+  }
+
+  beneficioCupom(item: Cupom) {
+    return item.tipo === 'percentual'
+      ? `${Number(item.valor)}% de desconto`
+      : `${this.formatarPreco(item.valor)} de desconto`;
+  }
+
+  temCompraMinima(item: Cupom) {
+    return Number(item.valor_minimo) > 0;
+  }
+
+  dataCupom(data: string) {
+    return data ? new Date(data).toLocaleDateString('pt-BR') : 'sem data definida';
   }
 
 
@@ -139,7 +358,7 @@ export class CheckoutPage
               forma_pagamento:
                 this.formaPagamento,
               cupom:
-                this.cupom
+                this.cupomSelecionado?.codigo || this.cupom
                   .trim()
                   .toUpperCase()
             })
@@ -157,9 +376,7 @@ export class CheckoutPage
       }
 
       if (!resposta.ok) {
-        this.erro =
-          dados.erro ||
-          'Não foi possível criar o pedido.';
+        this.erro = String(dados.erro || 'Não foi possível criar o pedido.');
         return;
       }
 
@@ -168,33 +385,10 @@ export class CheckoutPage
           dados?.pedido?.id
         );
 
-      this.pixQrCode =
-        dados?.pagamento
-          ?.qr_code || '';
-
-      this.pixQrBase64 =
-        dados?.pagamento
-          ?.qr_code_base64 || '';
-
-      this.sucesso =
-        `Pedido #${this.pedidoId} criado com sucesso!`;
+      this.sucesso = '';
 
       this.carrinho = [];
       salvarCarrinho([]);
-
-      if (
-        this.formaPagamento !==
-        'pix'
-      ) {
-        setTimeout(
-          () =>
-            this.router
-              .navigateByUrl(
-                '/pedidos'
-              ),
-          700
-        );
-      }
 
     } catch {
       this.erro =
@@ -205,19 +399,25 @@ export class CheckoutPage
     }
   }
 
-
-  copiarPix() {
-    if (!this.pixQrCode) {
+  avancarPagamento() {
+    this.erro = '';
+    if (this.tipoEntrega === 'delivery' && !this.endereco.trim()) {
+      this.erro = 'Informe o endereço de entrega para continuar.';
+      document.querySelector<HTMLTextAreaElement>('.campo-endereco textarea')?.focus();
       return;
     }
+    this.etapa = 2;
+    void this.ionContent?.scrollToTop(250);
+  }
 
-    navigator.clipboard
-      ?.writeText(
-        this.pixQrCode
-      );
-
-    this.sucesso =
-      'Código PIX copiado!';
+  voltarEtapa() {
+    this.erro = '';
+    if (this.etapa === 2 && !this.pedidoId) {
+      this.etapa = 1;
+      void this.ionContent?.scrollToTop(250);
+      return;
+    }
+    this.irPara('/sacola');
   }
 
 

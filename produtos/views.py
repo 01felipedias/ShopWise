@@ -3,6 +3,7 @@ from .csrf import assinatura_sessao
 
 from decimal import Decimal, InvalidOperation
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.db.models import Q, F, Avg, Count
@@ -1139,7 +1140,8 @@ class PedidoList(APIView):
                             {
                                 'erro': (
                                     'Este cupom exige compra mínima de '
-                                    f'R$ {cupom_obj.valor_minimo}.'
+                                    f'R$ {cupom_obj.valor_minimo}. '
+                                    f'Subtotal elegível: R$ {subtotal_elegivel:.2f}.'
                                 )
                             },
                             status=400
@@ -1159,11 +1161,9 @@ class PedidoList(APIView):
                 taxa_entrega = Decimal('0.00')
                 total = subtotal - desconto + taxa_entrega
 
-                status_pedido = (
-                    'aguardando_pagamento'
-                    if forma_pagamento == 'pix'
-                    else 'confirmado'
-                )
+                # O checkout do projeto apenas registra a forma escolhida;
+                # não cria cobranças externas ou QR Codes PIX.
+                status_pedido = 'confirmado'
 
                 pedido = Pedido.objects.create(
                     cliente=cliente,
@@ -1210,60 +1210,6 @@ class PedidoList(APIView):
                     cupom_obj.usos += 1
                     cupom_obj.save(update_fields=['usos'])
 
-                dados_pagamento = None
-
-                if forma_pagamento == 'pix':
-                    primeiro_nome = (
-                        cliente.nome.split()[0]
-                        if cliente.nome
-                        else ''
-                    )
-
-                    pix = criar_order_pix(
-                        total=pedido.total,
-                        referencia=f'SHOPWISE_PEDIDO_{pedido.id}',
-                        email=cliente.email,
-                        primeiro_nome=primeiro_nome,
-                        modo_teste=True
-                    )
-
-                    if not pix.get('qr_code'):
-                        raise MercadoPagoErro(
-                            'O Mercado Pago não retornou o código PIX.'
-                        )
-
-                    pagamento = Pagamento.objects.create(
-                        pedido=pedido,
-                        provedor='mercado_pago',
-                        forma_pagamento='pix',
-                        order_id=pix.get('order_id'),
-                        payment_id=pix.get('payment_id') or '',
-                        status=(
-                            pix.get('payment_status')
-                            or pix.get('status')
-                            or 'pendente'
-                        ),
-                        status_detail=(
-                            pix.get('payment_status_detail')
-                            or pix.get('status_detail')
-                            or ''
-                        ),
-                        qr_code=pix.get('qr_code') or '',
-                        qr_code_base64=pix.get('qr_code_base64') or '',
-                        ticket_url=pix.get('ticket_url') or ''
-                    )
-
-                    dados_pagamento = {
-                        'id': pagamento.id,
-                        'order_id': pagamento.order_id,
-                        'payment_id': pagamento.payment_id,
-                        'status': pagamento.status,
-                        'status_detail': pagamento.status_detail,
-                        'qr_code': pagamento.qr_code,
-                        'qr_code_base64': pagamento.qr_code_base64,
-                        'ticket_url': pagamento.ticket_url,
-                    }
-
                 resposta = {
                     'mensagem': 'Pedido criado com sucesso.',
                     'pedido': {
@@ -1276,24 +1222,11 @@ class PedidoList(APIView):
                     }
                 }
 
-                if dados_pagamento is not None:
-                    resposta['pagamento'] = dados_pagamento
-
                 return Response(resposta, status=201)
 
         except Cliente.DoesNotExist:
             return Response({'erro': 'Cliente não encontrado.'}, status=404)
 
-        except MercadoPagoErro as erro:
-            return Response(
-                {
-                    'erro': (
-                        'Não foi possível gerar o PIX: '
-                        f'{erro}'
-                    )
-                },
-                status=502
-            )
 
 
 class StatusPagamentoPix(APIView):
@@ -1328,6 +1261,23 @@ class StatusPagamentoPix(APIView):
                 {'erro': 'Order do Mercado Pago não encontrada.'},
                 status=400
             )
+
+        if pagamento.order_id.startswith('DEMO_'):
+            return Response({
+                'pedido_id': pedido.id,
+                'pedido_status': resumo_status_pedido(
+                    pedido.status,
+                    list(pedido.subpedidos.all())
+                ),
+                'status_pagamento': pedido.status,
+                'pagamento': {
+                    'status': 'pending',
+                    'status_detail': 'waiting_transfer',
+                    'order_status': 'action_required',
+                    'order_status_detail': 'waiting_transfer',
+                    'simulado': True,
+                }
+            })
 
         try:
             dados_mp = consultar_order_pix(
@@ -2141,6 +2091,12 @@ class PerfilCliente(APIView):
             'cpf': cliente.cpf,
             'email': cliente.email,
             'cep': cliente.cep,
+            'endereco': cliente.endereco,
+            'numero': cliente.numero,
+            'complemento': cliente.complemento,
+            'bairro': cliente.bairro,
+            'cidade': cliente.cidade,
+            'estado': cliente.estado,
             'criado_em': cliente.criado_em,
             'estatisticas': {
                 'pedidos': pedidos.count(),
@@ -2216,15 +2172,42 @@ class PerfilCliente(APIView):
                 status=400
             )
 
+        limites_endereco = {
+            'endereco': 200,
+            'numero': 20,
+            'complemento': 100,
+            'bairro': 100,
+            'cidade': 100,
+            'estado': 50,
+        }
+        endereco = {}
+        for campo, limite in limites_endereco.items():
+            recebido = request.data.get(campo, getattr(cliente, campo))
+            if not isinstance(recebido, str):
+                return Response(
+                    {campo: 'Informe um texto válido.'},
+                    status=400
+                )
+            recebido = recebido.strip()
+            if len(recebido) > limite:
+                return Response(
+                    {campo: f'Use até {limite} caracteres.'},
+                    status=400
+                )
+            endereco[campo] = recebido
+
         cliente.nome = nome
         cliente.email = email
         cliente.cep = cep
+        for campo, valor in endereco.items():
+            setattr(cliente, campo, valor)
 
         cliente.save(
             update_fields=[
                 'nome',
                 'email',
                 'cep',
+                *limites_endereco.keys(),
             ]
         )
 
@@ -2236,6 +2219,7 @@ class PerfilCliente(APIView):
                 'cpf': cliente.cpf,
                 'email': cliente.email,
                 'cep': cliente.cep,
+                **endereco,
             }
         })
 

@@ -81,6 +81,16 @@ SECRET_KEY = os.getenv(
 
 DEBUG = 'RENDER' not in os.environ
 
+MERCADO_PAGO_PIX_SIMULADO = os.getenv(
+    'MERCADO_PAGO_PIX_SIMULADO',
+    'true' if DEBUG else 'false'
+).strip().lower() in {'1', 'true', 'yes', 'on'}
+
+MERCADO_PAGO_MODO_TESTE = os.getenv(
+    'MERCADO_PAGO_MODO_TESTE',
+    'false' if not DEBUG else 'true'
+).strip().lower() in {'1', 'true', 'yes', 'on'}
+
 
 # =========================
 # HOSTS PERMITIDOS

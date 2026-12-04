@@ -1,12 +1,45 @@
 <ion-content [fullscreen]="true">
-<div class="pagina">
-<header class="topo-pagina app-page-header"><button class="voltar" (click)="irPara('/perfil')">←</button><div><h1>Cupons</h1><p>Benefícios disponíveis no ShopWise.</p></div></header>
-<main class="conteudo-pagina">
-<div class="estado-loading" *ngIf="carregando">Carregando cupons...</div>
-<div class="estado-erro" *ngIf="erro">{{ erro }}</div>
-<div class="estado-vazio" *ngIf="!carregando && !erro && cupons.length===0">Nenhum cupom disponível agora.</div>
-<article class="card cupom" *ngFor="let cupom of cupons">
-<div><span class="codigo">{{ cupom.codigo }}</span><h3>{{ descricaoDesconto(cupom) }}</h3><p>{{ cupom.descricao || 'Cupom ShopWise' }}</p><small>{{ cupom.supermercado || 'Todos os mercados' }} • Válido até {{ formatarData(cupom.data_fim) }}</small></div>
-<button class="btn-verde" (click)="copiar(cupom.codigo)">Copiar</button>
-</article>
-</main></div></ion-content>
+  <div class="pagina">
+    <header class="topo-pagina app-page-header">
+      <button class="voltar" type="button" aria-hidden="true" tabindex="-1">←</button>
+      <div><h1>Cupons</h1><p>Descontos disponíveis no ShopWise.</p></div>
+    </header>
+
+    <main class="conteudo-pagina">
+      <section class="intro-cupons">
+        <div class="icone-cupom" aria-hidden="true">%</div>
+        <div><h2>Economize na sua compra</h2><p>Copie o código e informe no checkout.</p></div>
+      </section>
+
+      <div class="estado-loading" *ngIf="carregando">Carregando cupons...</div>
+      <div class="estado-erro" *ngIf="erro">{{ erro }}</div>
+      <div class="estado-vazio" *ngIf="!carregando && !erro && cupons.length===0">
+        <h3>Nenhum cupom disponível</h3>
+        <p>Quando houver novos descontos, eles aparecerão aqui.</p>
+      </div>
+
+      <article class="card cupom" *ngFor="let cupom of cupons">
+        <div class="cupom-detalhes">
+          <span class="codigo">{{ cupom.codigo }}</span>
+          <h3>{{ descricaoDesconto(cupom) }}</h3>
+          <p>{{ cupom.descricao || 'Cupom ShopWise' }}</p>
+          <small class="cupom-mercado">{{ cupom.supermercado || 'Todos os mercados' }}</small>
+          <div class="cupom-regras">
+            <span *ngIf="temCompraMinima(cupom)">Mínimo {{ formatarPreco(cupom.valor_minimo) }}</span>
+            <span *ngIf="cupom.usos_restantes !== null">{{ cupom.usos_restantes }} uso(s) restante(s)</span>
+            <span>Até {{ formatarData(cupom.data_fim) }}</span>
+          </div>
+        </div>
+        <button class="btn-verde" type="button" (click)="copiar(cupom.codigo)">{{ copiado===cupom.codigo ? 'Copiado' : 'Copiar código' }}</button>
+      </article>
+    </main>
+
+    <nav class="menu-inferior menu-cliente">
+      <button class="menu-item" type="button" (click)="irPara('/home')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Início</span></button>
+      <button class="menu-item" type="button" (click)="irPara('/alertas')"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span>Alertas</span></button>
+      <button class="menu-item ativo" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6z"></path><path d="M13 8v2m0 4v2"></path></svg><span>Cupons</span></button>
+      <button class="menu-item" type="button" (click)="irPara('/pedidos')"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line></svg><span>Pedidos</span></button>
+      <button class="menu-item" type="button" (click)="irPara('/perfil')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Perfil</span></button>
+    </nav>
+  </div>
+</ion-content>

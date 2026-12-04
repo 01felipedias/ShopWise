@@ -1,27 +1,101 @@
-<ion-content [fullscreen]="true"><div class="pagina">
-<header class="topo-pagina app-page-header"><button class="voltar" (click)="irPara('/home')">←</button><div><h1>Meu Perfil</h1><p>Conta e atividades no ShopWise.</p></div></header>
-<main class="conteudo-pagina">
-<div class="estado-loading" *ngIf="carregando">Carregando perfil...</div><div class="estado-erro" *ngIf="erro">{{ erro }}</div>
-<ng-container *ngIf="!carregando && perfil">
-<section class="card perfil-hero"><div class="avatar">{{ iniciais }}</div><div><h2>{{ perfil.nome }}</h2><p>{{ perfil.email }}</p><small>Cliente desde {{ formatarData(perfil.criado_em) }}</small></div><button class="btn-verde" (click)="editando=!editando">Editar perfil</button></section>
-<section class="estatisticas"><div class="card"><strong>{{ perfil.estatisticas.pedidos }}</strong><span>Compras realizadas</span></div><div class="card"><strong>{{ perfil.estatisticas.alertas_ativos }}</strong><span>Alertas ativos</span></div><div class="card"><strong>{{ formatarPreco(perfil.estatisticas.economizado) }}</strong><span>Economizados</span></div></section>
-<section class="card formulario" *ngIf="editando"><h2>Editar perfil</h2><label>Nome<input [(ngModel)]="nome" type="text"></label><label>E-mail<input [(ngModel)]="email" type="email"></label><label>CEP<input [(ngModel)]="cep" (input)="formatarCep($event)" maxlength="9" inputmode="numeric" type="text"></label><button class="btn-verde" (click)="salvarPerfil()">Salvar alterações</button></section>
-<div class="mensagem" *ngIf="mensagem">{{ mensagem }}</div>
-<section class="card grupo"><h2>Perfil</h2><p class="muted">Gerencie seus dados pessoais.</p>
-<button class="linha-acao" (click)="mostrarDados=!mostrarDados"><span><strong>Meus dados</strong><small>Nome, CPF, e-mail e CEP</small></span><b>›</b></button>
-<button class="linha-acao"><span><strong>CEP cadastrado</strong><small>{{ perfil.cep }}</small></span></button>
-<button class="linha-acao" (click)="irPara('/alertas')"><span><strong>Notificações</strong><small>Alertas de preço e avisos</small></span><b>›</b></button></section>
-<section class="card dados-conta" *ngIf="mostrarDados"><h2>Dados da conta</h2><div><span>Nome</span><strong>{{ perfil.nome }}</strong></div><div><span>CPF</span><strong>{{ perfil.cpf || 'Não informado' }}</strong></div><div><span>E-mail</span><strong>{{ perfil.email }}</strong></div><div><span>CEP</span><strong>{{ perfil.cep }}</strong></div><div><span>Cadastro</span><strong>{{ formatarData(perfil.criado_em) }}</strong></div></section>
-<section class="card grupo"><h2>Atividades</h2><p class="muted">Acompanhe seu uso no ShopWise.</p>
-<button class="linha-acao" (click)="irPara('/pedidos')"><span><strong>Minhas compras</strong><small>Histórico de pedidos</small></span><b>›</b></button>
-<button class="linha-acao" (click)="irPara('/alertas')"><span><strong>Alertas de preço</strong><small>Produtos monitorados</small></span><b>›</b></button>
-<button class="linha-acao" (click)="irPara('/sacola')"><span><strong>Produtos salvos</strong><small>Itens na sua sacola</small></span><b>›</b></button>
-<button class="linha-acao" (click)="irPara('/cupons')"><span><strong>Cupons e cashback</strong><small>Benefícios disponíveis</small></span><b>›</b></button></section>
-<section class="card grupo"><h2>Conta</h2><p class="muted">Segurança e preferências.</p>
-<button class="linha-acao" (click)="mostrarSeguranca=!mostrarSeguranca"><span><strong>Segurança</strong><small>Alterar senha da conta</small></span><b>›</b></button>
-<button class="linha-acao" (click)="mostrarDados=!mostrarDados"><span><strong>Dados da conta</strong><small>CPF, e-mail, CEP e cadastro</small></span><b>›</b></button>
-<button class="linha-acao sair" (click)="sair()"><span><strong>Sair da conta</strong><small>Encerrar sessão atual</small></span></button></section>
-<section class="card formulario" *ngIf="mostrarSeguranca"><h2>Alterar senha</h2><label>Senha atual<input type="password" [(ngModel)]="senhaAtual"></label><label>Nova senha<input type="password" [(ngModel)]="novaSenha"></label><label>Confirmar nova senha<input type="password" [(ngModel)]="confirmarSenha"></label><button class="btn-verde" (click)="alterarSenha()">Alterar senha</button></section>
-</ng-container></main>
-<nav class="menu-inferior"><button class="menu-item" (click)="irPara('/home')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Início</span></button><button class="menu-item" (click)="irPara('/alertas')"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span>Alertas</span></button><button class="menu-item" (click)="irPara('/pedidos')"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line></svg><span>Pedidos</span></button><button class="menu-item ativo"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Perfil</span></button></nav>
-</div></ion-content>
+<ion-content [fullscreen]="true">
+  <div class="pagina">
+    <header class="topo-pagina app-page-header">
+      <button class="voltar" type="button" aria-hidden="true" tabindex="-1">←</button>
+      <div><h1>Meu perfil</h1><p>Conta e atividades no ShopWise.</p></div>
+    </header>
+
+    <main class="conteudo-pagina">
+      <div class="estado-loading" *ngIf="carregando">Carregando perfil...</div>
+      <div class="estado-erro" *ngIf="erro">{{ erro }}</div>
+
+      <ng-container *ngIf="!carregando && perfil">
+        <ng-container *ngIf="!editando">
+          <section class="card perfil-hero">
+            <div class="avatar">{{ iniciais }}</div>
+            <div class="perfil-identidade">
+              <h2>{{ perfil.nome }}</h2>
+              <p>{{ perfil.email }}</p>
+              <small>Cliente desde {{ formatarData(perfil.criado_em) }}</small>
+            </div>
+            <button class="btn-verde botao-editar-perfil" type="button" (click)="iniciarEdicao()">Editar perfil</button>
+          </section>
+
+          <section class="estatisticas" aria-label="Resumo da conta">
+            <article class="card"><strong>{{ perfil.estatisticas.pedidos }}</strong><span>Compras</span></article>
+            <article class="card"><strong>{{ perfil.estatisticas.alertas_ativos }}</strong><span>Alertas ativos</span></article>
+            <article class="card"><strong>{{ formatarPreco(perfil.estatisticas.economizado) }}</strong><span>Economizados</span></article>
+          </section>
+
+          <section class="card grupo">
+            <h2>Perfil</h2>
+            <button class="linha-acao" type="button" [attr.aria-expanded]="mostrarDados" (click)="mostrarDados=!mostrarDados"><span><strong>Meus dados</strong><small>Nome, CPF e e-mail</small></span><b class="seta-acao">›</b></button>
+            <section class="dados-conta-inline" *ngIf="mostrarDados">
+              <div class="dado-perfil"><span>Nome</span><strong>{{ perfil.nome || 'Não informado' }}</strong></div>
+              <div class="dado-perfil"><span>CPF</span><strong>{{ perfil.cpf || 'Não informado' }}</strong></div>
+              <div class="dado-perfil"><span>E-mail</span><strong>{{ perfil.email || 'Não informado' }}</strong></div>
+            </section>
+            <button class="linha-acao" type="button" [attr.aria-expanded]="mostrarEndereco" (click)="mostrarEndereco=!mostrarEndereco"><span><strong>Endereço</strong><small>{{ enderecoCompleto || ('CEP ' + perfil.cep) }}</small></span><b class="seta-acao">›</b></button>
+            <section class="dados-conta-inline" *ngIf="mostrarEndereco">
+              <div class="dado-perfil"><span>Logradouro</span><strong>{{ perfil.endereco || 'Não informado' }}</strong></div>
+              <div class="dados-endereco-grid">
+                <div class="dado-perfil"><span>Número</span><strong>{{ perfil.numero || 'Não informado' }}</strong></div>
+                <div class="dado-perfil"><span>Complemento</span><strong>{{ perfil.complemento || 'Não informado' }}</strong></div>
+                <div class="dado-perfil"><span>Bairro</span><strong>{{ perfil.bairro || 'Não informado' }}</strong></div>
+                <div class="dado-perfil"><span>Cidade</span><strong>{{ perfil.cidade || 'Não informado' }}</strong></div>
+                <div class="dado-perfil"><span>Estado</span><strong>{{ perfil.estado || 'Não informado' }}</strong></div>
+                <div class="dado-perfil"><span>CEP</span><strong>{{ perfil.cep || 'Não informado' }}</strong></div>
+              </div>
+            </section>
+            <button class="linha-acao" type="button" (click)="irPara('/alertas')"><span><strong>Notificações</strong><small>Alertas de preço e avisos</small></span><b>›</b></button>
+          </section>
+
+          <section class="card grupo">
+            <h2>Atividades</h2>
+            <button class="linha-acao" type="button" (click)="irPara('/pedidos')"><span><strong>Minhas compras</strong><small>Histórico de pedidos</small></span><b>›</b></button>
+            <button class="linha-acao" type="button" (click)="irPara('/alertas')"><span><strong>Alertas de preço</strong><small>Produtos monitorados</small></span><b>›</b></button>
+            <button class="linha-acao" type="button" (click)="irPara('/sacola')"><span><strong>Minha sacola</strong><small>Itens escolhidos para comprar</small></span><b>›</b></button>
+            <button class="linha-acao" type="button" (click)="irPara('/cupons')"><span><strong>Cupons</strong><small>Descontos disponíveis</small></span><b>›</b></button>
+          </section>
+
+          <section class="card grupo">
+            <h2>Conta</h2>
+            <button class="linha-acao" type="button" (click)="mostrarSeguranca=!mostrarSeguranca"><span><strong>Segurança</strong><small>Alterar senha da conta</small></span><b>›</b></button>
+            <button class="linha-acao sair" type="button" (click)="sair()"><span><strong>Sair da conta</strong><small>Encerrar sessão atual</small></span></button>
+          </section>
+
+          <section class="card formulario" *ngIf="mostrarSeguranca">
+            <h2>Alterar senha</h2>
+            <label>Senha atual<input type="password" [(ngModel)]="senhaAtual" autocomplete="current-password"></label>
+            <label>Nova senha<input type="password" [(ngModel)]="novaSenha" autocomplete="new-password"></label>
+            <label>Confirmar nova senha<input type="password" [(ngModel)]="confirmarSenha" autocomplete="new-password"></label>
+            <button class="btn-verde" type="button" (click)="alterarSenha()">Alterar senha</button>
+          </section>
+        </ng-container>
+
+        <form class="card formulario formulario-perfil" *ngIf="editando" (ngSubmit)="salvarPerfil()">
+          <div class="formulario-cabecalho"><div><h2>Editar perfil</h2><p>Atualize seus dados de contato e localização.</p></div></div>
+          <label>Nome completo<input name="nome" [(ngModel)]="nome" type="text" autocomplete="name" required></label>
+          <label>E-mail<input name="email" [(ngModel)]="email" type="email" autocomplete="email" required></label>
+          <label>CPF<input [value]="perfil.cpf || 'Não informado'" type="text" disabled><small>O CPF é usado para identificar sua conta.</small></label>
+          <h3 class="titulo-endereco-form">Endereço</h3>
+          <label>CEP<input name="cep" [(ngModel)]="cep" (input)="formatarCep($event)" maxlength="9" inputmode="numeric" autocomplete="postal-code" required></label>
+          <label>Rua ou avenida<input name="endereco" [(ngModel)]="endereco" type="text" autocomplete="address-line1" maxlength="200"></label>
+          <div class="campos-endereco"><label>Número<input name="numero" [(ngModel)]="numero" type="text" autocomplete="address-line2" maxlength="20"></label><label>Complemento<input name="complemento" [(ngModel)]="complemento" type="text" maxlength="100"></label></div>
+          <label>Bairro<input name="bairro" [(ngModel)]="bairro" type="text" autocomplete="address-level3" maxlength="100"></label>
+          <div class="campos-endereco"><label>Cidade<input name="cidade" [(ngModel)]="cidade" type="text" autocomplete="address-level2" maxlength="100"></label><label>Estado<input name="estado" [(ngModel)]="estado" type="text" autocomplete="address-level1" maxlength="50"></label></div>
+          <p class="mensagem" *ngIf="mensagem" role="status">{{ mensagem }}</p>
+          <div class="acoes-formulario"><button class="btn-verde" type="submit" [disabled]="salvando">{{ salvando ? 'Salvando...' : 'Salvar alterações' }}</button><button class="btn-secundario" type="button" (click)="cancelarEdicao()">Cancelar</button></div>
+        </form>
+      </ng-container>
+    </main>
+
+    <nav class="menu-inferior menu-cliente">
+      <button class="menu-item" type="button" (click)="irPara('/home')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Início</span></button>
+      <button class="menu-item" type="button" (click)="irPara('/alertas')"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span>Alertas</span></button>
+      <button class="menu-item" type="button" (click)="irPara('/cupons')"><svg viewBox="0 0 24 24"><path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6z"></path><path d="M13 8v2m0 4v2"></path></svg><span>Cupons</span></button>
+      <button class="menu-item" type="button" (click)="irPara('/pedidos')"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line></svg><span>Pedidos</span></button>
+      <button class="menu-item ativo" type="button"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Perfil</span></button>
+    </nav>
+  </div>
+</ion-content>
