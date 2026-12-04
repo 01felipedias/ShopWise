@@ -129,19 +129,19 @@ export function adicionarCarrinho(
 
   const carrinho = obterCarrinho();
 
+  const limite = Math.floor(Number(produto.estoque));
+
+  if (!Number.isFinite(limite) || limite <= 0) {
+    return carrinho;
+  }
+
   const existente =
     carrinho.find(
       item => item.id === produto.id
     );
 
   if (existente) {
-    const limite =
-      Number(produto.estoque || 0);
-
-    if (
-      !limite ||
-      existente.quantidade < limite
-    ) {
+    if (existente.quantidade < limite) {
       existente.quantidade += 1;
     }
   } else {

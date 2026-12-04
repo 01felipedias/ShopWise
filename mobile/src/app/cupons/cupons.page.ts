@@ -13,11 +13,16 @@ export class CuponsPage implements OnInit {
   constructor(private router:Router, private cdr:ChangeDetectorRef) {}
   ngOnInit(){ this.carregar(); }
   async carregar(){
+    this.carregando = true;
+    this.erro = '';
+    this.cdr.detectChanges();
     try { const r=await fetch(`${this.apiUrl}/cupons/`); const d=await r.json(); if(!r.ok) throw new Error(); this.cupons=Array.isArray(d)?d:[]; }
     catch { this.erro='Não foi possível carregar os cupons.'; }
     this.carregando=false; this.cdr.detectChanges();
   }
   async copiar(codigo:string){
+    this.erro = '';
+    this.copiado = '';
     try {
       if (!navigator.clipboard?.writeText) throw new Error();
       await navigator.clipboard.writeText(codigo);
@@ -29,6 +34,19 @@ export class CuponsPage implements OnInit {
   temCompraMinima(c:Cupom){ return Number(c.valor_minimo)>0; }
   descricaoDesconto(c:Cupom){ return c.tipo==='percentual' ? `${Number(c.valor)}% de desconto` : `${this.formatarPreco(c.valor)} de desconto`; }
   formatarPreco(v:number|string){ return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
-  formatarData(v:string){ return v?new Date(v).toLocaleDateString('pt-BR'):''; }
+  formatarData(v:string){
+    if (!v) return '';
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+      const [ano, mes, dia] = v.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    const data = new Date(v);
+
+    return Number.isNaN(data.getTime())
+      ? ''
+      : data.toLocaleDateString('pt-BR');
+  }
   irPara(r:string){ this.router.navigateByUrl(r); }
 }
