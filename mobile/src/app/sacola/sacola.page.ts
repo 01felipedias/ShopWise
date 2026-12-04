@@ -60,8 +60,9 @@ export class SacolaPage
   ) {
     this.aviso = '';
     if (
-      item.estoque > 0 &&
-      item.quantidade >= item.estoque
+      !Number.isFinite(Number(item.estoque)) ||
+      Number(item.estoque) <= 0 ||
+      item.quantidade >= Number(item.estoque)
     ) {
       this.aviso = `Estoque máximo para ${item.nome}.`;
       return;

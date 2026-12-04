@@ -73,15 +73,49 @@ export class CuponsSupermercadoPage implements OnInit {
   }
 
   async salvarCupom() {
+    if (this.salvando) return;
+
     this.feedback('');
     if (!this.codigo.trim() || this.valor === null || !this.dataInicio || !this.dataFim) {
       this.feedback('Preencha código, desconto e período do cupom.', true);
       return;
     }
-    if (this.valor <= 0 || (this.tipo === 'percentual' && this.valor > 100)) {
+    if (!Number.isFinite(this.valor) || this.valor <= 0 || (this.tipo === 'percentual' && this.valor > 100)) {
       this.feedback(this.tipo === 'percentual' ? 'O desconto percentual deve ser maior que zero e de até 100%.' : 'O desconto deve ser maior que zero.', true);
       return;
     }
+    const minimo = Number(this.valorMinimo ?? 0);
+
+    if (!Number.isFinite(minimo) || minimo < 0) {
+      this.feedback(
+        'Informe um valor mínimo válido.',
+        true
+      );
+      return;
+    }
+
+    if (
+      this.limiteUso !== null &&
+      (
+        !Number.isInteger(Number(this.limiteUso)) ||
+        Number(this.limiteUso) <= 0
+      )
+    ) {
+      this.feedback(
+        'O limite de uso deve ser um número inteiro positivo.',
+        true
+      );
+      return;
+    }
+
+    if (
+      !Number.isFinite(new Date(this.dataInicio).getTime()) ||
+      !Number.isFinite(new Date(this.dataFim).getTime())
+    ) {
+      this.feedback('Informe datas válidas.', true);
+      return;
+    }
+
     if (new Date(this.dataFim) <= new Date(this.dataInicio)) {
       this.feedback('A data final deve ser posterior à inicial.', true);
       return;
