@@ -114,6 +114,20 @@ class TestesSessoes(TestCase):
             'http://localhost:8100'
         )
 
+    def test_cors_origem_https_capacitor_permitida(self):
+        resposta = self.api.options(
+            '/api/login-cliente/',
+            HTTP_ORIGIN='https://localhost',
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD='POST',
+            HTTP_ACCESS_CONTROL_REQUEST_HEADERS='content-type'
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(
+            resposta.get('Access-Control-Allow-Origin'),
+            'https://localhost'
+        )
+
     def test_cors_origem_nao_permitida(self):
         resposta = self.api.options(
             '/api/produtos/',

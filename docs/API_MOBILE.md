@@ -158,6 +158,7 @@ http://localhost:8100
 http://127.0.0.1:8100
 http://localhost:4200
 http://127.0.0.1:4200
+https://localhost (app Android/Capacitor)
 
 ## Testar em um celular fisico
 

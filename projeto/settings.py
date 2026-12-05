@@ -421,6 +421,8 @@ CORS_ALLOWED_ORIGINS = [
 
     # Aplicativo Android / Capacitor
 
+    'https://localhost',
+
     'http://localhost',
 
     'capacitor://localhost',
