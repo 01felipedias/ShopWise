@@ -522,3 +522,11 @@ class AvaliacaoSupermercado(models.Model):
             f'{self.cliente.nome} - {self.supermercado.nome} - '
             f'{self.nota} estrela(s)'
         )
+
+
+class SacolaCliente(models.Model):
+    cliente = models.OneToOneField(Cliente, on_delete=models.CASCADE, related_name='sacola')
+    # Apenas IDs e quantidades. Precos e dados de produtos vem do catalogo.
+    itens = models.JSONField(default=dict)
+    versao = models.PositiveBigIntegerField(default=0)
+    atualizado_em = models.DateTimeField(auto_now=True)

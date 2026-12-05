@@ -904,6 +904,10 @@ def resumo_status_pedido(status_pagamento, subpedidos):
     return 'em_andamento'
 
 
+from .sacola import SacolaInvalida, validar_itens, obter_sacola, catalogo
+from .models import SacolaCliente
+
+
 class PedidoList(APIView):
     authentication_classes = [TokenAuthentication, SessionAuthentication]
     permission_classes = [ClienteAutenticado]
@@ -989,6 +993,14 @@ class PedidoList(APIView):
         cliente_id = request.cliente_id
 
         itens = request.data.get('itens', [])
+        versao_sacola = request.data.get('versao_sacola')
+        if versao_sacola is not None:
+            try:
+                itens_validados = validar_itens(itens)
+            except SacolaInvalida as erro:
+                return Response({'erro': str(erro)}, status=400)
+        if versao_sacola is not None and (type(versao_sacola) is not int or not 0 <= versao_sacola < 2**53-1):
+            return Response({'erro': 'Versao da sacola invalida.'}, status=400)
         tipo_entrega = request.data.get('tipo_entrega')
         endereco_entrega = request.data.get('endereco_entrega', '').strip()
         observacoes = request.data.get('observacoes', '').strip()
@@ -1018,7 +1030,13 @@ class PedidoList(APIView):
 
         try:
             with transaction.atomic():
-                cliente = Cliente.objects.get(pk=cliente_id)
+                cliente = Cliente.objects.select_for_update().get(pk=cliente_id)
+                sacola = None
+                if versao_sacola is not None:
+                    sacola = obter_sacola(cliente_id)
+                    efetivos = {str(i['id']): i['quantidade'] for i in catalogo(sacola.itens, request)}
+                    if sacola.versao != versao_sacola or efetivos != itens_validados:
+                        return Response({'erro': 'Sacola alterada. Revise os itens antes de comprar.'}, status=409)
                 produtos_pedido = []
                 subtotal = Decimal('0.00')
                 subtotais_por_supermercado = {}
@@ -1165,6 +1183,12 @@ class PedidoList(APIView):
                 # não cria cobranças externas ou QR Codes PIX.
                 status_pedido = 'confirmado'
 
+                if sacola is not None:
+                    alterados = SacolaCliente.objects.filter(pk=sacola.pk, versao=versao_sacola).update(
+                        itens={}, versao=versao_sacola+1, atualizado_em=timezone.now())
+                    if not alterados:
+                        return Response({'erro': 'Sacola alterada. Revise os itens.'}, status=409)
+
                 pedido = Pedido.objects.create(
                     cliente=cliente,
                     tipo_entrega=tipo_entrega,
@@ -1222,6 +1246,8 @@ class PedidoList(APIView):
                     }
                 }
 
+                if sacola is not None:
+                    resposta['versao_sacola'] = versao_sacola + 1
                 return Response(resposta, status=201)
 
         except Cliente.DoesNotExist:

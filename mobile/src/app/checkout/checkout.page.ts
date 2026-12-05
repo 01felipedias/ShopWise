@@ -15,7 +15,9 @@ import { environment } from '../../environments/environment';
 import {
   CarrinhoItem,
   obterCarrinho,
-  salvarCarrinho,
+  sincronizarSacola,
+  assinaturaSacola,
+  confirmarSacolaComprada,
   cabecalhosAuth,
   obterTokenCliente
 } from '../shopwise-mobile';
@@ -140,37 +142,14 @@ export class CheckoutPage
   }
 
   private async sincronizarCarrinhoComCatalogo() {
-    try {
-      const resposta = await fetch(`${this.apiUrl}/feed/produtos/`);
-      if (!resposta.ok) return;
-      const produtos = await resposta.json();
-      if (!Array.isArray(produtos)) return;
-
-      const porId = new Map<number, any>(
-        produtos.map((produto: any) => [Number(produto.id), produto])
-      );
-      this.carrinho = this.carrinho.map(item => {
-        const produto = porId.get(Number(item.id));
-        if (!produto) return item;
-
-        return {
-          ...item,
-          nome: produto.nome || item.nome,
-          preco: String(produto.preco ?? item.preco),
-          imagem: produto.imagem ?? item.imagem,
-          estoque: Number(produto.estoque ?? item.estoque),
-          tamanho_embalagem: produto.tamanho_embalagem || item.tamanho_embalagem,
-          supermercado: produto.supermercado?.id
-            ? {
-                id: Number(produto.supermercado.id),
-                nome: produto.supermercado.nome || item.supermercado.nome,
-              }
-            : item.supermercado,
-        };
-      });
-      salvarCarrinho(this.carrinho);
-    } catch {
-      // Mantém os preços guardados no carrinho se o catálogo estiver indisponível.
+    const token = obterTokenCliente();
+    const resultado = await sincronizarSacola();
+    if (token !== obterTokenCliente()) return;
+    this.carrinho = obterCarrinho();
+    if (resultado.status !== 'ok') {
+      this.erro = 'Nao foi possivel sincronizar a sacola. Volte a sacola e tente novamente.';
+    } else if (!this.carrinho.length) {
+      void this.router.navigateByUrl('/sacola');
     }
   }
 
@@ -310,6 +289,7 @@ export class CheckoutPage
 
 
   async finalizar() {
+    if (this.enviando || this.carregandoCatalogo) return;
 
     this.erro = '';
     this.sucesso = '';
@@ -328,6 +308,22 @@ export class CheckoutPage
     this.cdr.detectChanges();
 
     try {
+      const token = obterTokenCliente();
+      const assinatura = assinaturaSacola(this.carrinho);
+      const resultado = await sincronizarSacola();
+      if (!token || token !== obterTokenCliente()) return;
+      if (resultado.status !== 'ok' || resultado.versao === undefined) {
+        this.erro = 'Sincronize a sacola antes de finalizar. Volte a sacola e tente novamente.';
+        return;
+      }
+      const atual = obterCarrinho();
+      if (!atual.length || assinaturaSacola(atual) !== assinatura) {
+        this.carrinho = atual;
+        this.removerCupom();
+        this.erro = 'A sacola mudou. Revise os itens, precos e desconto antes de confirmar.';
+        return;
+      }
+      const versao = resultado.versao;
 
       const resposta =
         await fetch(
@@ -337,6 +333,7 @@ export class CheckoutPage
             headers:
               cabecalhosAuth(true),
             body: JSON.stringify({
+              versao_sacola: versao,
               itens:
                 this.carrinho.map(
                   item => ({
@@ -387,8 +384,8 @@ export class CheckoutPage
 
       this.sucesso = '';
 
+      confirmarSacolaComprada(token, versao, this.carrinho);
       this.carrinho = [];
-      salvarCarrinho([]);
 
     } catch {
       this.erro =

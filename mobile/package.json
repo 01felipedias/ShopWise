@@ -14,7 +14,7 @@
     "prettier": "prettier \"**/*.{ts,html}\"",
     "typecheck:e2e": "tsc -p tsconfig.e2e.json",
     "test": "npm run test:unit && npm run test:e2e",
-    "test:unit": "ng test --no-watch",
+    "test:unit": "ng test --no-watch --isolate",
     "test:unit:watch": "ng test --watch",
     "test:e2e": "playwright test"
   },

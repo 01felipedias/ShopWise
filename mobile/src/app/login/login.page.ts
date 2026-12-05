@@ -1,4 +1,5 @@
 import { persistirLogin, tokensSessao } from '../tokens-sessao';
+import { sincronizarSacola } from '../shopwise-mobile';
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -109,6 +110,7 @@ export class LoginPage {
 
 
       await persistirLogin('shopwise_token');
+      await sincronizarSacola();
 
       await this.router.navigateByUrl(
         '/home',

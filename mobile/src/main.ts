@@ -18,11 +18,12 @@ import {
 } from '@ionic/angular';
 
 import { restaurarTokensSessao } from './app/tokens-sessao';
+import { sincronizarSacola } from './app/shopwise-mobile';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 
 
-void restaurarTokensSessao().then(() => bootstrapApplication(AppComponent, {
+void restaurarTokensSessao().then(() => sincronizarSacola()).then(() => bootstrapApplication(AppComponent, {
 
   providers: [
 

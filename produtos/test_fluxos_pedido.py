@@ -91,22 +91,34 @@ class TestesFluxosFinaisPedido(TestCase):
         self.produto.refresh_from_db()
         self.assertEqual(self.produto.estoque, 8)
 
-    @patch('produtos.views.consultar_order_pix')
     @patch('produtos.views.criar_order_pix')
-    def test_pagamento_pix_recusado_cancela_pedido_e_subpedido(
-        self, criar_pix, consultar_pix
-    ):
-        criar_pix.return_value = {
-            'order_id': 'ORDER-PIX-TESTE-1',
-            'payment_id': 'PAYMENT-PIX-TESTE-1',
-            'status': 'created',
-            'status_detail': 'created',
-            'payment_status': 'pending',
-            'payment_status_detail': 'pending_waiting_transfer',
-            'qr_code': '000201-pix-de-teste',
-            'qr_code_base64': '',
-            'ticket_url': '',
-        }
+    def test_checkout_pix_registra_forma_sem_cobranca_externa(self, criar_pix):
+        checkout = self.checkout(forma_pagamento='pix')
+        self.assertEqual(checkout.status_code, 201, checkout.data)
+        pedido = Pedido.objects.get(pk=checkout.data['pedido']['id'])
+        self.assertEqual(pedido.forma_pagamento, 'pix')
+        self.assertEqual(pedido.status, 'confirmado')
+        self.assertEqual(PedidoPorSupermercado.objects.get(pedido=pedido).status, 'confirmado')
+        self.assertFalse(Pagamento.objects.filter(pedido=pedido).exists())
+        criar_pix.assert_not_called()
+
+    @patch('produtos.views.consultar_order_pix')
+    def test_pagamento_pix_recusado_cancela_pedido_e_subpedido(self, consultar_pix):
+        # Simula um pedido antigo que ja possui uma cobranca externa pendente.
+        checkout = self.checkout(forma_pagamento='pix')
+        self.assertEqual(checkout.status_code, 201, checkout.data)
+        pedido_id = checkout.data['pedido']['id']
+        Pedido.objects.filter(pk=pedido_id).update(status='aguardando_pagamento')
+        PedidoPorSupermercado.objects.filter(pedido_id=pedido_id).update(
+            status='aguardando_pagamento'
+        )
+        Pagamento.objects.create(
+            pedido_id=pedido_id,
+            forma_pagamento='pix',
+            order_id='ORDER-PIX-TESTE-1',
+            payment_id='PAYMENT-PIX-TESTE-1',
+            status='pending',
+        )
         consultar_pix.return_value = {
             'status': 'failed',
             'status_detail': 'rejected',
@@ -117,17 +129,10 @@ class TestesFluxosFinaisPedido(TestCase):
                 }]
             },
         }
-
-        checkout = self.checkout(forma_pagamento='pix')
-        self.assertEqual(checkout.status_code, 201)
-        pedido_id = checkout.data['pedido']['id']
-        self.assertEqual(checkout.data['pedido']['status'], 'aguardando_pagamento')
-
         resposta = self.cliente_api.get(
             f'/api/pedidos/{pedido_id}/status-pix/'
         )
-
-        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.status_code, 200, resposta.data)
         self.assertEqual(resposta.data['pagamento']['status'], 'rejected')
         self.assertEqual(resposta.data['pedido_status'], 'cancelado')
         self.assertEqual(resposta.data['status_pagamento'], 'cancelado')
@@ -136,7 +141,6 @@ class TestesFluxosFinaisPedido(TestCase):
             'cancelado',
         )
         self.assertEqual(Pagamento.objects.get(pedido_id=pedido_id).status, 'rejected')
-        criar_pix.assert_called_once()
         consultar_pix.assert_called_once_with('ORDER-PIX-TESTE-1')
 
     def test_supermercado_cancela_pedido_recebido(self):
@@ -189,4 +193,3 @@ class TestesFluxosFinaisPedido(TestCase):
         self.assertEqual(pedido_cliente['status'], 'concluido')
         self.assertEqual(pedido_cliente['supermercados'][0]['status'], 'concluido')
         self.assertEqual(pedido_cliente['itens'][0]['nome'], 'Arroz 1 kg')
-
