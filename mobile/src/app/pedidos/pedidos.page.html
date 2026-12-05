@@ -13,6 +13,9 @@
 
 
     <main class="conteudo-pagina">
+      <button type="button" class="sw-btn-avaliacoes"
+        (click)="irPara('/avaliacoes')">★ Minhas avaliações</button>
+
 
       <div
         class="estado-loading"
@@ -25,7 +28,14 @@
         class="estado-erro"
         *ngIf="erro"
       >
-        {{ erro }}
+        <p>{{ erro }}</p>
+        <button
+          type="button"
+          class="btn-secundario"
+          (click)="carregar()"
+        >
+          Tentar novamente
+        </button>
       </div>
 
       <div
@@ -120,6 +130,7 @@
 
         <button
           class="btn-secundario detalhes-btn"
+          [attr.aria-expanded]="pedidoAberto === pedido.id"
           (click)="alternarDetalhes(pedido)"
         >
           {{
@@ -136,6 +147,26 @@
             pedidoAberto === pedido.id
           "
         >
+
+          <h4>Resumo financeiro</h4>
+
+          <div class="resumo-pedido">
+            <span>
+              Subtotal: {{ formatarPreco(pedido.subtotal) }}
+            </span>
+
+            <span *ngIf="+pedido.desconto > 0">
+              Desconto: {{ formatarPreco(pedido.desconto) }}
+            </span>
+
+            <span *ngIf="+pedido.taxa_entrega > 0">
+              Entrega: {{ formatarPreco(pedido.taxa_entrega) }}
+            </span>
+
+            <strong>
+              Total: {{ formatarPreco(pedido.total) }}
+            </strong>
+          </div>
 
           <h4>Supermercados</h4>
 

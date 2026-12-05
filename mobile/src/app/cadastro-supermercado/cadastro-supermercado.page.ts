@@ -1,3 +1,4 @@
+import { tokensSessao } from '../tokens-sessao';
 import {
   Component,
   ChangeDetectorRef
@@ -403,7 +404,7 @@ export class CadastroSupermercadoPage {
         'shopwise_supermercado'
       );
 
-      localStorage.removeItem(
+      tokensSessao.removeItem(
         'shopwise_supermercado_token'
       );
 

@@ -1,3 +1,4 @@
+import { tokensSessao } from '../tokens-sessao';
 import {
   Component,
   OnInit,
@@ -72,7 +73,7 @@ export class PainelSupermercadoPage implements OnInit {
       );
 
     const token =
-      localStorage.getItem(
+      tokensSessao.getItem(
         'shopwise_supermercado_token'
       );
 
@@ -120,7 +121,7 @@ export class PainelSupermercadoPage implements OnInit {
   criarHeaders(): HttpHeaders {
 
     const token =
-      localStorage.getItem(
+      tokensSessao.getItem(
         'shopwise_supermercado_token'
       );
 
@@ -300,7 +301,7 @@ export class PainelSupermercadoPage implements OnInit {
 
   sair() {
 
-    localStorage.removeItem(
+    tokensSessao.removeItem(
       'shopwise_supermercado_token'
     );
 

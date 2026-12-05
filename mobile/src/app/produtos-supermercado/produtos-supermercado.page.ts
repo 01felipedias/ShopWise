@@ -1,3 +1,4 @@
+import { tokensSessao } from '../tokens-sessao';
 import {
   Component,
   OnInit,
@@ -71,7 +72,7 @@ export class ProdutosSupermercadoPage implements OnInit {
   ngOnInit() {
 
     const token =
-      localStorage.getItem(
+      tokensSessao.getItem(
         'shopwise_supermercado_token'
       );
 
@@ -97,7 +98,7 @@ export class ProdutosSupermercadoPage implements OnInit {
     this.erro = '';
 
     const token =
-      localStorage.getItem(
+      tokensSessao.getItem(
         'shopwise_supermercado_token'
       );
 
@@ -313,7 +314,7 @@ export class ProdutosSupermercadoPage implements OnInit {
     }
 
     const token =
-      localStorage.getItem(
+      tokensSessao.getItem(
         'shopwise_supermercado_token'
       );
 
@@ -471,7 +472,7 @@ export class ProdutosSupermercadoPage implements OnInit {
     }
 
     const token =
-      localStorage.getItem(
+      tokensSessao.getItem(
         'shopwise_supermercado_token'
       );
 
@@ -592,7 +593,7 @@ export class ProdutosSupermercadoPage implements OnInit {
 
   voltarLogin() {
 
-    localStorage.removeItem(
+    tokensSessao.removeItem(
       'shopwise_supermercado_token'
     );
 

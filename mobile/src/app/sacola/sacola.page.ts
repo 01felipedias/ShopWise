@@ -1,5 +1,6 @@
 import {
   Component,
+  ChangeDetectorRef,
   OnInit
 } from '@angular/core';
 
@@ -13,7 +14,8 @@ import {
   cabecalhosAuth,
   obterTokenCliente,
   obterCarrinho,
-  salvarCarrinho
+  salvarCarrinho,
+  sincronizarSacola
 } from '../shopwise-mobile';
 
 
@@ -31,37 +33,68 @@ export class SacolaPage
 
   carrinho: CarrinhoItem[] = [];
   aviso = '';
+  private sincronizando = false;
   private apiUrl = environment.apiUrl;
 
   constructor(
     private router: Router,
-    private alertController: AlertController
+    private alertController: AlertController,
+    private cdr: ChangeDetectorRef
   ) {}
 
 
   ngOnInit() {
-    this.carregar();
+    this.carrinho = obterCarrinho();
   }
-
 
   ionViewWillEnter() {
-    this.carregar();
+    void this.carregar();
   }
 
-
-  carregar() {
-    this.carrinho =
-      obterCarrinho();
+  async carregar() {
+    if (this.sincronizando) return;
+    this.sincronizando = true;
+    this.carrinho = obterCarrinho();
+    const token = obterTokenCliente();
+    try {
+      let resultado = await sincronizarSacola();
+      if (token !== obterTokenCliente()) return;
+      if (resultado.status === 'conflito') {
+        const alerta = await this.alertController.create({
+          header: 'Sacola alterada em outro dispositivo',
+          message: 'Escolha qual versao manter. A outra versao sera substituida.',
+          buttons: [
+            { text: 'Cancelar', role: 'cancel' },
+            { text: 'Servidor', role: 'servidor' },
+            { text: 'Este aparelho', role: 'local' },
+          ],
+        });
+        await alerta.present();
+        const { role } = await alerta.onDidDismiss();
+        if (token !== obterTokenCliente()) return;
+        if (role === 'servidor' || role === 'local') resultado = await sincronizarSacola(role, resultado.versao);
+      }
+      if (token !== obterTokenCliente()) return;
+      this.carrinho = obterCarrinho();
+      this.aviso = resultado.status === 'conflito' ? 'Conflito na sacola. Reabra a tela para resolver.' :
+        resultado.status === 'offline' ? 'Sacola local. Sincronizacao pendente.' :
+        resultado.ajustada ? 'Sacola atualizada conforme o estoque disponivel.' : '';
+    } finally {
+      this.sincronizando = false;
+      this.cdr.detectChanges();
+    }
   }
 
 
   aumentar(
     item: CarrinhoItem
   ) {
+    if (this.sincronizando) return;
     this.aviso = '';
     if (
-      item.estoque > 0 &&
-      item.quantidade >= item.estoque
+      !Number.isFinite(Number(item.estoque)) ||
+      Number(item.estoque) <= 0 ||
+      item.quantidade >= Number(item.estoque)
     ) {
       this.aviso = `Estoque máximo para ${item.nome}.`;
       return;
@@ -75,6 +108,7 @@ export class SacolaPage
   diminuir(
     item: CarrinhoItem
   ) {
+    if (this.sincronizando) return;
     this.aviso = '';
     if (item.quantidade <= 1) {
       this.remover(item);
@@ -89,6 +123,7 @@ export class SacolaPage
   remover(
     item: CarrinhoItem
   ) {
+    if (this.sincronizando) return;
     this.aviso = '';
     this.carrinho =
       this.carrinho.filter(
@@ -100,9 +135,8 @@ export class SacolaPage
 
 
   salvar() {
-    salvarCarrinho(
-      this.carrinho
-    );
+    salvarCarrinho(this.carrinho, false);
+    void this.carregar();
   }
 
 
@@ -190,7 +224,7 @@ export class SacolaPage
 
 
   finalizar() {
-    if (!this.carrinho.length) {
+    if (this.sincronizando || !this.carrinho.length) {
       return;
     }
 

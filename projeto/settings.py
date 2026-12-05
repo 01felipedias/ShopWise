@@ -484,3 +484,38 @@ SECURE_PROXY_SSL_HEADER = (
 DEFAULT_AUTO_FIELD = (
     'django.db.models.BigAutoField'
 )
+
+
+# SHOPWISE_RECUPERACAO_V1
+import os as _reset_os
+SHOPWISE_RESET_ENABLED = _reset_os.getenv('SHOPWISE_RESET_ENABLED', '0') == '1'
+SHOPWISE_RESET_BASE_URL = _reset_os.getenv('SHOPWISE_RESET_BASE_URL', '')
+SHOPWISE_SENDGRID_API_KEY = _reset_os.getenv('SHOPWISE_SENDGRID_API_KEY', '')
+SHOPWISE_RESET_FROM_EMAIL = _reset_os.getenv('SHOPWISE_RESET_FROM_EMAIL', '')
+SHOPWISE_RESET_EMAIL_BACKEND = _reset_os.getenv('SHOPWISE_RESET_EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
+if SHOPWISE_RESET_ENABLED:
+    if SHOPWISE_RESET_EMAIL_BACKEND != 'sendgrid':
+        _reset_mailer = {
+            'BACKEND': SHOPWISE_RESET_EMAIL_BACKEND
+        }
+
+        if SHOPWISE_RESET_EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend':
+            _reset_mailer['OPTIONS'] = {
+                'host': _reset_os.getenv('SHOPWISE_SMTP_HOST', 'localhost'),
+                'port': int(_reset_os.getenv('SHOPWISE_SMTP_PORT', '587')),
+                'username': _reset_os.getenv('SHOPWISE_SMTP_USER', ''),
+                'password': _reset_os.getenv('SHOPWISE_SMTP_PASSWORD', ''),
+                'use_tls': _reset_os.getenv('SHOPWISE_SMTP_TLS', '1') == '1',
+                'use_ssl': _reset_os.getenv('SHOPWISE_SMTP_SSL', '0') == '1',
+                'timeout': 15,
+            }
+
+        MAILERS = {
+            **MAILERS,
+            'shopwise_recuperacao': _reset_mailer
+        }
+
+    DEFAULT_FROM_EMAIL = _reset_os.getenv(
+        'SHOPWISE_RESET_FROM_EMAIL',
+        'ShopWise <no-reply@example.com>'
+    )

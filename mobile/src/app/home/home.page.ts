@@ -1,3 +1,4 @@
+import { tokensSessao } from '../tokens-sessao';
 import {
   Component,
   OnInit,
@@ -528,7 +529,7 @@ export class HomePage implements OnInit {
   }
 
   async pedirAlerta(grupo: GrupoProduto) {
-    if (!localStorage.getItem('shopwise_token')) {
+    if (!tokensSessao.getItem('shopwise_token')) {
       await this.router.navigateByUrl('/login');
       return;
     }

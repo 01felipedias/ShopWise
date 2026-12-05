@@ -1,3 +1,5 @@
+import { persistirLogin, tokensSessao } from '../tokens-sessao';
+import { sincronizarSacola } from '../shopwise-mobile';
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -92,7 +94,8 @@ export class LoginPage {
       }
 
 
-      localStorage.setItem(
+      tokensSessao.removeItem('shopwise_cliente_token');
+      tokensSessao.setItem(
         'shopwise_token',
         dados.token
       );
@@ -105,6 +108,9 @@ export class LoginPage {
         )
       );
 
+
+      await persistirLogin('shopwise_token');
+      await sincronizarSacola();
 
       await this.router.navigateByUrl(
         '/home',
@@ -144,5 +150,8 @@ export class LoginPage {
   }
   abrirCadastroCliente() {
   this.router.navigateByUrl('/cadastro-cliente');
+  }
+  abrirRecuperacao() {
+    void this.router.navigate(['/recuperar-senha'], { queryParams: { tipo: 'cliente' } });
   }
 }

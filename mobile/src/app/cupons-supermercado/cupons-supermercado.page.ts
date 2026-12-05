@@ -1,3 +1,4 @@
+import { tokensSessao } from '../tokens-sessao';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -49,7 +50,7 @@ export class CuponsSupermercadoPage implements OnInit {
   constructor(private router: Router, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
-    if (!localStorage.getItem('shopwise_supermercado_token')) {
+    if (!tokensSessao.getItem('shopwise_supermercado_token')) {
       this.sair();
       return;
     }
@@ -73,15 +74,49 @@ export class CuponsSupermercadoPage implements OnInit {
   }
 
   async salvarCupom() {
+    if (this.salvando) return;
+
     this.feedback('');
     if (!this.codigo.trim() || this.valor === null || !this.dataInicio || !this.dataFim) {
       this.feedback('Preencha código, desconto e período do cupom.', true);
       return;
     }
-    if (this.valor <= 0 || (this.tipo === 'percentual' && this.valor > 100)) {
+    if (!Number.isFinite(this.valor) || this.valor <= 0 || (this.tipo === 'percentual' && this.valor > 100)) {
       this.feedback(this.tipo === 'percentual' ? 'O desconto percentual deve ser maior que zero e de até 100%.' : 'O desconto deve ser maior que zero.', true);
       return;
     }
+    const minimo = Number(this.valorMinimo ?? 0);
+
+    if (!Number.isFinite(minimo) || minimo < 0) {
+      this.feedback(
+        'Informe um valor mínimo válido.',
+        true
+      );
+      return;
+    }
+
+    if (
+      this.limiteUso !== null &&
+      (
+        !Number.isInteger(Number(this.limiteUso)) ||
+        Number(this.limiteUso) <= 0
+      )
+    ) {
+      this.feedback(
+        'O limite de uso deve ser um número inteiro positivo.',
+        true
+      );
+      return;
+    }
+
+    if (
+      !Number.isFinite(new Date(this.dataInicio).getTime()) ||
+      !Number.isFinite(new Date(this.dataFim).getTime())
+    ) {
+      this.feedback('Informe datas válidas.', true);
+      return;
+    }
+
     if (new Date(this.dataFim) <= new Date(this.dataInicio)) {
       this.feedback('A data final deve ser posterior à inicial.', true);
       return;
@@ -197,11 +232,11 @@ export class CuponsSupermercadoPage implements OnInit {
   }
 
   private headers(): Record<string, string> {
-    return { Authorization: `Token ${localStorage.getItem('shopwise_supermercado_token') || ''}` };
+    return { Authorization: `Token ${tokensSessao.getItem('shopwise_supermercado_token') || ''}` };
   }
 
   sair() {
-    localStorage.removeItem('shopwise_supermercado_token');
+    tokensSessao.removeItem('shopwise_supermercado_token');
     localStorage.removeItem('shopwise_supermercado');
     void this.router.navigateByUrl('/login-supermercado', { replaceUrl: true });
   }

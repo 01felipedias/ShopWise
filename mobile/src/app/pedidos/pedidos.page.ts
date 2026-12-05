@@ -122,10 +122,10 @@ export class PedidosPage
     } catch {
       this.erro =
         'Não foi possível carregar seus pedidos.';
+    } finally {
+      this.carregando = false;
+      this.cdr.detectChanges();
     }
-
-    this.carregando = false;
-    this.cdr.detectChanges();
   }
 
 

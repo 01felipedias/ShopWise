@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>ShopWise · Nova senha</title>
+<style>body{margin:0;background:#f4f7f6;color:#24352b;font:16px system-ui,sans-serif}header{background:#2ecc71;padding:24px;text-align:center;font-weight:700}main{max-width:440px;margin:28px auto;padding:22px;background:white;border:1px solid #dae5df;border-radius:18px;box-sizing:border-box}label{display:block;font-weight:600;margin:16px 0 6px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:13px;border-radius:10px;border:1px solid #cad8d0}button{margin-top:20px;background:#2ecc71;color:#173b26;font-weight:700;border:0}p{line-height:1.5}@media(max-width:480px){main{margin:20px 14px}}</style></head>
+<body><header>ShopWise · Recuperação de senha</header><main><h1>Nova senha</h1>
+{% if erro %}<p role="alert">{{ erro }}</p>{% endif %}
+{% if sucesso %}<p role="status">Senha redefinida. Volte ao aplicativo e faça login novamente.</p>
+{% else %}<p>Utilize o código enviado ao seu e-mail.</p><form method="post" autocomplete="off">{% csrf_token %}
+<label for="codigo">Código de recuperação</label><input id="codigo" name="codigo" required maxlength="2048" autocapitalize="none" spellcheck="false">
+<label for="nova">Nova senha</label><input id="nova" name="nova_senha" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+<label for="confirmacao">Confirme a senha</label><input id="confirmacao" name="confirmacao_senha" type="password" autocomplete="new-password" required minlength="8" maxlength="128"><button type="submit">Redefinir senha</button></form>
+<script>const codigo=new URLSearchParams(location.hash.slice(1)).get('codigo');if(codigo){document.getElementById('codigo').value=codigo;history.replaceState(null,'',location.pathname);}</script>{% endif %}</main></body></html>

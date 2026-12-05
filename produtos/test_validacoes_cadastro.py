@@ -11,7 +11,7 @@ class ValidacoesCadastroTests(TestCase):
     def dados_cliente(self, **alteracoes):
         dados = {
             'nome': 'Cliente de Teste',
-            'cpf': 'CPF livre',
+            'cpf': '123.456.789-00',
             'email': 'cliente.validacao@example.com',
             'cep': '64800000',
             'senha': 'SenhaSegura123',
@@ -23,7 +23,7 @@ class ValidacoesCadastroTests(TestCase):
     def dados_supermercado(self, **alteracoes):
         dados = {
             'nome': 'Mercado de Teste',
-            'cnpj': 'CNPJ informativo',
+            'cnpj': '12.345.678/0001-00',
             'email_comercial': 'mercado.validacao@example.com',
             'senha': 'SenhaSegura123',
             'telefone': '(89) 99999-8888',
@@ -37,7 +37,7 @@ class ValidacoesCadastroTests(TestCase):
         dados.update(alteracoes)
         return dados
 
-    def test_cadastro_cliente_aceita_cpf_sem_validacao_da_receita(self):
+    def test_cadastro_cliente_aceita_cpf_formatado_sem_validacao_da_receita(self):
         resposta = self.api.post(
             '/api/clientes/',
             self.dados_cliente(),
@@ -46,7 +46,7 @@ class ValidacoesCadastroTests(TestCase):
 
         self.assertEqual(resposta.status_code, 201)
         self.assertTrue(
-            Cliente.objects.filter(cpf='CPF livre').exists()
+            Cliente.objects.filter(cpf='123.456.789-00').exists()
         )
 
     def test_cadastro_cliente_nao_exige_cpf(self):
@@ -94,7 +94,7 @@ class ValidacoesCadastroTests(TestCase):
         duplicado = self.api.post(
             '/api/clientes/',
             self.dados_cliente(
-                cpf='outro CPF',
+                cpf='987.654.321-00',
                 email='CLIENTE.VALIDACAO@example.com',
             ),
             format='json',
@@ -104,7 +104,7 @@ class ValidacoesCadastroTests(TestCase):
         self.assertEqual(duplicado.status_code, 400)
         self.assertIn('email', duplicado.data)
 
-    def test_cadastro_supermercado_aceita_cnpj_informativo(self):
+    def test_cadastro_supermercado_aceita_cnpj_formatado(self):
         resposta = self.api.post(
             '/api/supermercados/',
             self.dados_supermercado(),
@@ -113,7 +113,7 @@ class ValidacoesCadastroTests(TestCase):
 
         self.assertEqual(resposta.status_code, 201)
         self.assertTrue(
-            Supermercado.objects.filter(cnpj='CNPJ informativo').exists()
+            Supermercado.objects.filter(cnpj='12.345.678/0001-00').exists()
         )
 
     def test_cadastro_supermercado_aceita_telefone_livre_e_rejeita_senha_curta(self):
@@ -124,7 +124,10 @@ class ValidacoesCadastroTests(TestCase):
         )
         resposta_senha = self.api.post(
             '/api/supermercados/',
-            self.dados_supermercado(senha='123'),
+            self.dados_supermercado(
+                senha='123', email_comercial='outro.mercado@example.com',
+                cnpj='98.765.432/0001-00',
+            ),
             format='json',
         )
 
@@ -136,3 +139,21 @@ class ValidacoesCadastroTests(TestCase):
         )
         self.assertEqual(resposta_senha.status_code, 400)
         self.assertIn('senha', resposta_senha.data)
+
+    def test_cadastro_cliente_rejeita_cpf_fora_do_formato(self):
+        resposta = self.api.post(
+            '/api/clientes/', self.dados_cliente(cpf='CPF livre'), format='json'
+        )
+        self.assertEqual(resposta.status_code, 400, resposta.data)
+        self.assertIn('cpf', resposta.data)
+        self.assertFalse(Cliente.objects.exists())
+
+    def test_cadastro_supermercado_rejeita_cnpj_fora_do_formato(self):
+        resposta = self.api.post(
+            '/api/supermercados/',
+            self.dados_supermercado(cnpj='CNPJ informativo'),
+            format='json',
+        )
+        self.assertEqual(resposta.status_code, 400, resposta.data)
+        self.assertIn('cnpj', resposta.data)
+        self.assertFalse(Supermercado.objects.exists())
