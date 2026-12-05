@@ -1,0 +1,10 @@
+:host { display:block; } ion-content { --background:#f4f7f6; --color:#24352b; }
+.recuperacao { min-height:100%; background:#f4f7f6; color:#24352b; padding-bottom:24px; }
+header { display:flex; align-items:center; gap:12px; padding:18px 16px; background:#2ecc71; border-radius:0 0 24px 24px; }
+header h1 { flex:1; margin:0; text-align:center; font-size:20px; font-weight:700; padding-right:44px; }
+header button { width:44px; height:44px; border-radius:50%; background:#86e2ac; color:#173b26; font-size:30px; }
+.cartao { max-width:440px; margin:24px auto; width:calc(100% - 32px); box-sizing:border-box; background:white; border:1px solid #dae5df; border-radius:18px; padding:22px; }
+img { max-width:140px; display:block; margin:0 auto 20px; } h2 { font-size:22px; margin:0 0 12px; } p { line-height:1.5; }
+label { display:block; font-weight:600; margin:16px 0 6px; } input, textarea { width:100%; box-sizing:border-box; padding:13px; background:#fff; color:#24352b; border:1px solid #cad8d0; border-radius:10px; font-size:16px; }
+.principal,.secundario { width:100%; min-height:46px; padding:12px; border-radius:12px; margin-top:14px; font-weight:700; } .principal { background:#2ecc71; color:#173b26; } .secundario { background:#eaf5ee; color:#17613a; } button:disabled { opacity:.6; }
+.mensagem,.erro { padding:12px; border-radius:10px; } .mensagem { background:#e6f7ec; color:#17613a; } .erro { background:#fce9e8; color:#972b24; }

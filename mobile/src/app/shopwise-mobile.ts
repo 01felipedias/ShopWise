@@ -1,3 +1,4 @@
+import { tokensSessao } from './tokens-sessao';
 export interface CarrinhoItem {
   id: number;
   nome: string;
@@ -14,8 +15,8 @@ export interface CarrinhoItem {
 
 export function obterTokenCliente(): string {
   return (
-    localStorage.getItem('shopwise_token') ||
-    localStorage.getItem('shopwise_cliente_token') ||
+    tokensSessao.getItem('shopwise_token') ||
+    tokensSessao.getItem('shopwise_cliente_token') ||
     ''
   );
 }
@@ -40,15 +41,31 @@ export function cabecalhosAuth(
   return headers;
 }
 
+// A sacola pertence ao cliente autenticado neste dispositivo.
+// Nunca atribuir uma sacola legada sem dono a uma conta.
+function chaveCarrinhoCliente(): string | null {
+  if (!obterTokenCliente()) return null;
+  try {
+    const cliente = JSON.parse(localStorage.getItem('shopwise_cliente') || 'null');
+    const id = Number(cliente?.id);
+    return Number.isSafeInteger(id) && id > 0
+      ? `shopwise_carrinho_cliente_${id}` : null;
+  } catch {
+    return null;
+  }
+}
+
+function removerCarrinhoLegado(): void {
+  localStorage.removeItem('shopwise_carrinho');
+  localStorage.removeItem('carrinho');
+}
+
 export function obterCarrinho(): CarrinhoItem[] {
   try {
-    const salvo =
-      localStorage.getItem(
-        'shopwise_carrinho'
-      ) ||
-      localStorage.getItem(
-        'carrinho'
-      );
+    removerCarrinhoLegado();
+    const chave = chaveCarrinhoCliente();
+    if (!chave) return [];
+    const salvo = localStorage.getItem(chave);
 
     const dados =
       salvo ? JSON.parse(salvo) : [];
@@ -90,26 +107,11 @@ export function obterCarrinho(): CarrinhoItem[] {
   }
 }
 
-export function salvarCarrinho(
-  carrinho: CarrinhoItem[]
-) {
-  localStorage.setItem(
-    'shopwise_carrinho',
-    JSON.stringify(carrinho)
-  );
-
-  // Mantém compatibilidade com a versão web.
-  localStorage.setItem(
-    'carrinho',
-    JSON.stringify(
-      carrinho.map(item => ({
-        ...item,
-        img: item.imagem,
-        mercado:
-          item.supermercado.nome
-      }))
-    )
-  );
+export function salvarCarrinho(carrinho: CarrinhoItem[]) {
+  removerCarrinhoLegado();
+  const chave = chaveCarrinhoCliente();
+  if (!chave) return;
+  localStorage.setItem(chave, JSON.stringify(carrinho));
 }
 
 export function adicionarCarrinho(
@@ -127,6 +129,7 @@ export function adicionarCarrinho(
   }
 ): CarrinhoItem[] {
 
+  if (!chaveCarrinhoCliente()) return [];
   const carrinho = obterCarrinho();
 
   const limite = Math.floor(Number(produto.estoque));
@@ -177,11 +180,11 @@ export function quantidadeCarrinho(): number {
 }
 
 export function limparSessaoCliente() {
-  localStorage.removeItem(
+  tokensSessao.removeItem(
     'shopwise_token'
   );
 
-  localStorage.removeItem(
+  tokensSessao.removeItem(
     'shopwise_cliente_token'
   );
 

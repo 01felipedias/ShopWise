@@ -1,3 +1,4 @@
+from produtos.recuperacao import SolicitarRecuperacao, RedefinirSenha, pagina_redefinir
 from produtos.csrf import csrf_cookie
 from produtos.seguranca import (
     AlterarSenhaCliente,
@@ -104,6 +105,9 @@ def perfil(request):
 
 
 urlpatterns = [
+    path('api/recuperar-senha/', SolicitarRecuperacao.as_view()),
+    path('api/redefinir-senha/', RedefinirSenha.as_view()),
+    path('redefinir-senha/', pagina_redefinir, name='redefinir_senha'),
     path('api/csrf/', csrf_cookie),
 
     path(

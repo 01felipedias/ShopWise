@@ -1,3 +1,4 @@
+import { tokensSessao } from '../tokens-sessao';
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -80,7 +81,7 @@ export class LoginSupermercadoPage {
       }
 
 
-      localStorage.setItem(
+      tokensSessao.setItem(
         'shopwise_supermercado_token',
         dados.token
       );
@@ -129,5 +130,8 @@ export class LoginSupermercadoPage {
 
   abrirCadastro() {
   this.router.navigateByUrl('/cadastro-supermercado');
+  }
+  abrirRecuperacao() {
+    void this.router.navigate(['/recuperar-senha'], { queryParams: { tipo: 'supermercado' } });
   }
 }

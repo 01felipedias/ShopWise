@@ -1,3 +1,4 @@
+import { tokensSessao } from '../tokens-sessao';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -52,7 +53,7 @@ export class PerfilSupermercadoPage implements OnInit {
   constructor(private router: Router, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
-    if (!localStorage.getItem('shopwise_supermercado_token')) { this.sair(); return; }
+    if (!tokensSessao.getItem('shopwise_supermercado_token')) { this.sair(); return; }
     void this.carregarPerfil();
   }
 
@@ -184,10 +185,10 @@ export class PerfilSupermercadoPage implements OnInit {
   }
 
   private feedback(texto: string, erro = false) { this.mensagem = texto; this.erro = erro; this.cdr.detectChanges(); }
-  private headers(): Record<string, string> { return { Authorization: `Token ${localStorage.getItem('shopwise_supermercado_token') || ''}` }; }
+  private headers(): Record<string, string> { return { Authorization: `Token ${tokensSessao.getItem('shopwise_supermercado_token') || ''}` }; }
 
   sair() {
-    localStorage.removeItem('shopwise_supermercado_token');
+    tokensSessao.removeItem('shopwise_supermercado_token');
     localStorage.removeItem('shopwise_supermercado');
     void this.router.navigateByUrl('/login-supermercado', { replaceUrl: true });
   }

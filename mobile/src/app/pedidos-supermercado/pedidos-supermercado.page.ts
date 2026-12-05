@@ -1,3 +1,4 @@
+import { tokensSessao } from '../tokens-sessao';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -46,7 +47,7 @@ export class PedidosSupermercadoPage implements OnInit {
   constructor(private router: Router, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
-    if (!localStorage.getItem('shopwise_supermercado_token')) {
+    if (!tokensSessao.getItem('shopwise_supermercado_token')) {
       this.sair();
       return;
     }
@@ -173,11 +174,11 @@ export class PedidosSupermercadoPage implements OnInit {
   }
 
   private headers(): Record<string, string> {
-    return { Authorization: `Token ${localStorage.getItem('shopwise_supermercado_token') || ''}` };
+    return { Authorization: `Token ${tokensSessao.getItem('shopwise_supermercado_token') || ''}` };
   }
 
   sair() {
-    localStorage.removeItem('shopwise_supermercado_token');
+    tokensSessao.removeItem('shopwise_supermercado_token');
     localStorage.removeItem('shopwise_supermercado');
     void this.router.navigateByUrl('/login-supermercado', { replaceUrl: true });
   }
