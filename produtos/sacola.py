@@ -1,6 +1,6 @@
 from django.db import transaction
 from django.utils import timezone
-from rest_framework.authentication import TokenAuthentication
+from .authentication import TokenComValidade as TokenAuthentication
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .models import Cliente, Produto, SacolaCliente

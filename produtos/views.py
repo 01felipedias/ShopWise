@@ -17,10 +17,12 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.generics import get_object_or_404
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.authtoken.models import Token
-from rest_framework.authentication import (
-    TokenAuthentication,
-    SessionAuthentication,
+from rest_framework.authentication import SessionAuthentication
+from .authentication import (
+    TokenComValidade as TokenAuthentication,
+    emitir_token, LimiteLoginIP, LimiteLoginConta,
 )
+from collections.abc import Mapping
 
 from .permissions import (
     SupermercadoAutenticado,
@@ -365,13 +367,18 @@ class ProdutoDetalhe(APIView):
 
 
 class LoginSupermercado(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [LimiteLoginIP, LimiteLoginConta]
 
     def post(self, request):
+        if not isinstance(request.data, Mapping):
+            return Response({'erro': 'Formato invalido.'}, status=400)
         email = request.data.get('email')
         senha = request.data.get('senha')
 
-        if not email or not senha:
+        if (not isinstance(email, str) or not email.strip() or len(email) > 254
+                or not isinstance(senha, str) or not senha or len(senha) > 128):
             return Response(
                 {
                     'erro': 'E-mail e senha são obrigatórios.'
@@ -379,6 +386,7 @@ class LoginSupermercado(APIView):
                 status=400
             )
 
+        email = email.strip().lower()
         supermercado = Supermercado.objects.filter(
             email_comercial__iexact=email
         ).first()
@@ -402,23 +410,11 @@ class LoginSupermercado(APIView):
                 'supermercado', supermercado)
             rotate_token(request._request)
 
-        # Cria um usuário do Django para representar
-        # este supermercado no sistema de AuthToken
-        usuario_token, criado = User.objects.get_or_create(
-            username=f'supermercado_{supermercado.id}',
-            defaults={
-                'email': supermercado.email_comercial
-            }
-        )
-
-        if criado:
-            usuario_token.set_unusable_password()
-            usuario_token.save()
-
-        # Cria o token caso ainda não exista
-        token, _ = Token.objects.get_or_create(
-            user=usuario_token
-        )
+        token = emitir_token('supermercado', supermercado)
+        if token is None:
+            if getattr(request, 'shopwise_browser_login', False):
+                request.session.flush()
+            return Response({'erro': 'E-mail ou senha inválidos.'}, status=401)
 
         return Response({
             'mensagem': 'Login realizado com sucesso.',
@@ -510,13 +506,18 @@ class ClienteList(APIView):
 
 
 class LoginCliente(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [LimiteLoginIP, LimiteLoginConta]
 
     def post(self, request):
+        if not isinstance(request.data, Mapping):
+            return Response({'erro': 'Formato invalido.'}, status=400)
         email = request.data.get('email')
         senha = request.data.get('senha')
 
-        if not email or not senha:
+        if (not isinstance(email, str) or not email.strip() or len(email) > 254
+                or not isinstance(senha, str) or not senha or len(senha) > 128):
             return Response(
                 {
                     'erro': 'E-mail e senha são obrigatórios.'
@@ -524,6 +525,7 @@ class LoginCliente(APIView):
                 status=400
             )
 
+        email = email.strip().lower()
         cliente = Cliente.objects.filter(
             email__iexact=email
         ).first()
@@ -547,22 +549,11 @@ class LoginCliente(APIView):
                 'cliente', cliente)
             rotate_token(request._request)
 
-        # Cria um usuário Django para representar o cliente
-        usuario_token, criado = User.objects.get_or_create(
-            username=f'cliente_{cliente.id}',
-            defaults={
-                'email': cliente.email
-            }
-        )
-
-        if criado:
-            usuario_token.set_unusable_password()
-            usuario_token.save()
-
-        # Cria ou recupera o AuthToken
-        token, _ = Token.objects.get_or_create(
-            user=usuario_token
-        )
+        token = emitir_token('cliente', cliente)
+        if token is None:
+            if getattr(request, 'shopwise_browser_login', False):
+                request.session.flush()
+            return Response({'erro': 'E-mail ou senha inválidos.'}, status=401)
 
         return Response({
             'mensagem': 'Login realizado com sucesso.',

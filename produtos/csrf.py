@@ -5,7 +5,7 @@ from django.utils.crypto import salted_hmac, constant_time_compare
 from django.views.decorators.http import require_GET
 from django.views.decorators.cache import never_cache
 
-from rest_framework.authentication import TokenAuthentication
+from .authentication import TokenComValidade as TokenAuthentication
 
 from .models import Cliente, Supermercado
 

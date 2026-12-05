@@ -1,4 +1,6 @@
 import { bootstrapApplication } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+import { validarSessoesRestauradas, monitorarSessaoApi } from './app/validar-sessao';
 
 import {
   RouteReuseStrategy,
@@ -23,7 +25,7 @@ import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 
 
-void restaurarTokensSessao().then(() => sincronizarSacola()).then(() => bootstrapApplication(AppComponent, {
+void restaurarTokensSessao().then(() => validarSessoesRestauradas()).then(() => sincronizarSacola()).then(() => bootstrapApplication(AppComponent, {
 
   providers: [
 
@@ -44,4 +46,6 @@ void restaurarTokensSessao().then(() => sincronizarSacola()).then(() => bootstra
 
   ],
 
-})).catch(() => console.error('ShopWise: falha ao iniciar o aplicativo.'));
+})).then(app => {
+  monitorarSessaoApi(rota => { void app.injector.get(Router).navigateByUrl(rota, { replaceUrl: true }); });
+}).catch(() => console.error('ShopWise: falha ao iniciar o aplicativo.'));
