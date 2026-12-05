@@ -12,6 +12,7 @@ import { IonContent } from '@ionic/angular';
 import { environment } from '../../environments/environment';
 import { MenuSupermercadoComponent } from '../menu-supermercado/menu-supermercado.component';
 import { UiDialogService } from '../ui-dialog/ui-dialog.service';
+import { imagemProduto } from '../produto-imagem';
 
 
 interface Produto {
@@ -40,6 +41,7 @@ interface Produto {
 export class ProdutosSupermercadoPage implements OnInit {
 
   produtos: Produto[] = [];
+  nomeSupermercado = '';
 
   nome = '';
   categoria = '';
@@ -91,7 +93,21 @@ export class ProdutosSupermercadoPage implements OnInit {
       return;
     }
 
+    this.nomeSupermercado = this.obterNomeSupermercado();
     this.carregarProdutos();
+  }
+
+  private obterNomeSupermercado(): string {
+    try {
+      const supermercado = JSON.parse(localStorage.getItem('shopwise_supermercado') || 'null');
+      return typeof supermercado?.nome === 'string' ? supermercado.nome : '';
+    } catch {
+      return '';
+    }
+  }
+
+  imagemDoProduto(produto: Produto): string {
+    return imagemProduto(produto.nome, produto.imagem, this.nomeSupermercado);
   }
 
 

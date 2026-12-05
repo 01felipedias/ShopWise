@@ -306,12 +306,12 @@
             <div class="produto-foto">
 
               <img
-                *ngIf="produto.imagem"
-                [src]="produto.imagem"
+                *ngIf="imagemDoProduto(produto)"
+                [src]="imagemDoProduto(produto)"
                 [alt]="produto.nome"
               >
 
-              <span *ngIf="!produto.imagem">
+              <span *ngIf="!imagemDoProduto(produto)">
                 Sem imagem
               </span>
 
