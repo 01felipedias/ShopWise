@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { UiDialogService } from '../ui-dialog/ui-dialog.service';
 import { environment } from '../../environments/environment';
+import { imagemProduto } from '../produto-imagem';
 
 import {
   CarrinhoItem,
@@ -36,6 +37,10 @@ export class SacolaPage
   aviso = '';
   private sincronizando = false;
   private apiUrl = environment.apiUrl;
+
+  imagemDoProduto(item: CarrinhoItem): string {
+    return imagemProduto(item.nome, item.imagem, item.supermercado?.nome);
+  }
 
   constructor(
     private router: Router,

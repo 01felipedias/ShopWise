@@ -14,6 +14,7 @@ import { IonContent } from '@ionic/angular';
 
 import { environment } from '../../environments/environment';
 import { UiDialogService } from '../ui-dialog/ui-dialog.service';
+import { imagemProduto } from '../produto-imagem';
 
 import {
   adicionarCarrinho,
@@ -257,6 +258,10 @@ export class ComparacaoProdutoPage
     });
   }
 
+  imagemDoProduto(produto: Produto | null): string {
+    return imagemProduto(produto?.nome, produto?.imagem, produto?.supermercado?.nome);
+  }
+
 
   adicionar(
     oferta: Produto
@@ -268,7 +273,10 @@ export class ComparacaoProdutoPage
       return;
     }
 
-    adicionarCarrinho(oferta);
+    adicionarCarrinho({
+      ...oferta,
+      imagem: imagemProduto(oferta.nome, oferta.imagem, oferta.supermercado.nome),
+    });
 
     this.itensSacola =
       quantidadeCarrinho();

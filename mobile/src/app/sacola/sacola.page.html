@@ -18,8 +18,8 @@
 
       <article class="card item-sacola" *ngFor="let item of carrinho">
         <div class="imagem-sacola">
-          <img *ngIf="item.imagem" [src]="item.imagem" [alt]="item.nome">
-          <span *ngIf="!item.imagem">Sem foto</span>
+          <img *ngIf="imagemDoProduto(item)" [src]="imagemDoProduto(item)" [alt]="item.nome">
+          <span *ngIf="!imagemDoProduto(item)">Sem foto</span>
         </div>
 
         <div class="info-item">

@@ -99,8 +99,8 @@
           <div class="pedido-financeiro"><span>Subtotal</span><strong>{{ formatarPreco(pedido.subtotal) }}</strong><span *ngIf="+pedido.desconto > 0">Desconto</span><strong *ngIf="+pedido.desconto > 0">− {{ formatarPreco(pedido.desconto) }}</strong><span *ngIf="+pedido.taxa_entrega > 0">Entrega</span><strong *ngIf="+pedido.taxa_entrega > 0">{{ formatarPreco(pedido.taxa_entrega) }}</strong><span>Total</span><strong>{{ formatarPreco(pedido.total) }}</strong></div>
           <h3>Produtos</h3>
           <div class="pedido-produto" *ngFor="let item of pedido.itens">
-            <img *ngIf="item.imagem" [src]="item.imagem" [alt]="item.nome">
-            <span class="produto-sem-imagem" *ngIf="!item.imagem" aria-hidden="true">□</span>
+            <img *ngIf="imagemDoProduto(item)" [src]="imagemDoProduto(item)" [alt]="item.nome">
+            <span class="produto-sem-imagem" *ngIf="!imagemDoProduto(item)" aria-hidden="true">□</span>
             <div><strong>{{ item.nome }}</strong><small>{{ item.supermercado }} · {{ item.quantidade }} × {{ formatarPreco(item.preco_unitario) }}</small></div>
             <b>{{ formatarPreco(item.subtotal) }}</b>
           </div>

@@ -11,6 +11,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { UiDialogService } from '../ui-dialog/ui-dialog.service';
+import { imagemProduto } from '../produto-imagem';
 
 import { environment } from '../../environments/environment';
 
@@ -572,12 +573,18 @@ export class HomePage implements OnInit {
   }
 
   imagemDoProduto(grupo: GrupoProduto): string {
-    return grupo.imagem || '';
+    if (grupo.imagem) return grupo.imagem;
+    return grupo.ofertas
+      .map(oferta => imagemProduto(grupo.nome, null, oferta.supermercado.nome))
+      .find(Boolean) || '';
   }
 
   async adicionarOferta(oferta: Produto) {
     const quantidadeAntes = this.itensSacola;
-    adicionarCarrinho(oferta);
+    adicionarCarrinho({
+      ...oferta,
+      imagem: imagemProduto(oferta.nome, oferta.imagem, oferta.supermercado.nome),
+    });
     this.itensSacola = quantidadeCarrinho();
     this.erroAcao = this.itensSacola === quantidadeAntes;
     this.mensagemAcao = this.erroAcao

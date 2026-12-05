@@ -12,6 +12,7 @@ import { IonContent, IonFooter } from '@ionic/angular';
 import { UiDialogService } from '../ui-dialog/ui-dialog.service';
 
 import { environment } from '../../environments/environment';
+import { imagemProduto } from '../produto-imagem';
 
 import {
   CarrinhoItem,
@@ -50,6 +51,10 @@ interface Cupom {
 })
 export class CheckoutPage
   implements OnInit {
+
+  imagemDoProduto(item: CarrinhoItem): string {
+    return imagemProduto(item.nome, item.imagem, item.supermercado?.nome);
+  }
 
   @ViewChild(IonContent) private ionContent?: IonContent;
 

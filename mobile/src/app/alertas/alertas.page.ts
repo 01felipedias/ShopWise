@@ -8,6 +8,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { UiDialogService } from '../ui-dialog/ui-dialog.service';
+import { imagemProduto } from '../produto-imagem';
 
 import { environment } from '../../environments/environment';
 
@@ -288,11 +289,15 @@ export class AlertasPage
   imagemNotificacao(notificacao: Notificacao): string {
     const imagem = notificacao.produto_imagem?.trim()
       || this.alertas.find(item => item.id === notificacao.alerta_id)?.produto.imagem?.trim();
-    if (!imagem) return '';
-    if (/^https?:\/\//i.test(imagem)) return imagem;
-    const origem = this.apiUrl.replace(/\/api\/?$/, '');
-    const caminho = imagem.startsWith('/') ? imagem : imagem.startsWith('media/') ? `/${imagem}` : `/media/${imagem}`;
-    return `${origem}${caminho}`;
+    if (imagem) {
+      if (/^https?:\/\//i.test(imagem)) return imagem;
+      const origem = this.apiUrl.replace(/\/api\/?$/, '');
+      const caminho = imagem.startsWith('/') ? imagem : imagem.startsWith('media/') ? `/${imagem}` : `/media/${imagem}`;
+      return `${origem}${caminho}`;
+    }
+    const alerta = this.alertas.find(item => item.id === notificacao.alerta_id);
+    const nome = notificacao.produto || alerta?.produto.nome;
+    return imagemProduto(nome, null, alerta?.produto.supermercado);
   }
 
 

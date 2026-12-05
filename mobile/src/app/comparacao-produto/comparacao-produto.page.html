@@ -91,10 +91,10 @@
 
             <img
               *ngIf="
-                produtoReferencia.imagem
+                imagemDoProduto(produtoReferencia)
               "
               [src]="
-                produtoReferencia.imagem
+                imagemDoProduto(produtoReferencia)
               "
               [alt]="
                 produtoReferencia.nome
@@ -103,7 +103,7 @@
 
             <span
               *ngIf="
-                !produtoReferencia.imagem
+                !imagemDoProduto(produtoReferencia)
               "
             >
               Sem imagem

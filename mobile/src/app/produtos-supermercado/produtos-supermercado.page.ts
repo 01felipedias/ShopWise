@@ -64,6 +64,7 @@ export class ProdutosSupermercadoPage implements OnInit {
   private apiUrl = environment.apiUrl;
 
 
+
   constructor(
     private router: Router,
     private cdr: ChangeDetectorRef,

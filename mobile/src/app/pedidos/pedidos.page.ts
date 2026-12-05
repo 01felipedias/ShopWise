@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 
 import { environment } from '../../environments/environment';
+import { imagemProduto } from '../produto-imagem';
 
 import {
   cabecalhosAuth,
@@ -69,6 +70,10 @@ export class PedidosPage
   erro = '';
   pedidoAberto:
     number | null = null;
+
+  imagemDoProduto(item: Pedido['itens'][number]): string {
+    return imagemProduto(item.nome, item.imagem, item.supermercado);
+  }
   get pedidosRealizados(): Pedido[] {
     return this.pedidos.filter(p => !this.pedidoEncerrado(p));
   }

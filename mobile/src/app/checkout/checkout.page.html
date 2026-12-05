@@ -61,8 +61,8 @@
               <div><h2>Itens do pedido</h2><small>{{ carrinho.length }} {{ carrinho.length === 1 ? 'produto' : 'produtos' }}</small></div>
             </div>
             <article class="produto-checkout" *ngFor="let item of carrinho">
-              <img *ngIf="item.imagem" [src]="item.imagem" [alt]="item.nome">
-              <span class="sem-imagem-checkout" *ngIf="!item.imagem">—</span>
+              <img *ngIf="imagemDoProduto(item)" [src]="imagemDoProduto(item)" [alt]="item.nome">
+              <span class="sem-imagem-checkout" *ngIf="!imagemDoProduto(item)">—</span>
               <div class="dados-produto-checkout">
                 <strong>{{ item.nome }}</strong>
                 <small>{{ item.quantidade }} × {{ formatarPreco(item.preco) }} · {{ item.supermercado.nome }}</small>
