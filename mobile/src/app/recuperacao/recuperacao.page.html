@@ -1,19 +1,18 @@
 <ion-content [fullscreen]="true"><main class="recuperacao">
   <header><button type="button" aria-label="Voltar ao login" (click)="voltar()" [disabled]="carregando">‹</button><h1>Recuperar senha</h1></header>
   <section class="cartao"><img src="assets/logoshopwise.png" alt="ShopWise">
-    <h2>{{ etapa === 1 ? 'Recupere seu acesso' : etapa === 2 ? 'Crie uma nova senha' : 'Senha redefinida' }}</h2>
+    <h2>{{ etapa === 1 ? 'Recupere seu acesso' : etapa === 2 ? 'Crie uma nova senha' : 'Senha alterada' }}</h2>
     <p *ngIf="etapa === 1">Informe o e-mail da sua conta de {{ tipo === 'cliente' ? 'cliente' : 'supermercado' }}.</p>
+    <p *ngIf="etapa === 2">Informe e confirme sua nova senha para a conta {{ email }}.</p>
     <p *ngIf="mensagem" class="mensagem" role="status">{{ mensagem }}</p>
     <p *ngIf="erro" class="erro" role="alert">{{ erro }}</p>
     <form *ngIf="etapa !== 3" (ngSubmit)="enviar()">
       <ng-container *ngIf="etapa === 1"><label for="email-rec">E-mail cadastrado</label><input id="email-rec" type="email" name="email" [(ngModel)]="email" required maxlength="254" autocomplete="email" [disabled]="carregando"></ng-container>
-      <ng-container *ngIf="etapa === 2"><p>Abra o link recebido ou cole o código do e-mail abaixo.</p>
-        <label for="codigo-rec">Código de recuperação</label><textarea id="codigo-rec" name="codigo" [(ngModel)]="codigo" required maxlength="2048" rows="2" autocapitalize="none" spellcheck="false" [disabled]="carregando"></textarea>
+      <ng-container *ngIf="etapa === 2">
         <label for="nova-rec">Nova senha</label><input id="nova-rec" name="nova" type="password" [(ngModel)]="nova" required minlength="8" maxlength="128" autocomplete="new-password" [disabled]="carregando">
         <label for="conf-rec">Confirme sua senha</label><input id="conf-rec" name="confirmacao" type="password" [(ngModel)]="confirmacao" required minlength="8" maxlength="128" autocomplete="new-password" [disabled]="carregando"></ng-container>
-      <button class="principal" type="submit" [disabled]="carregando">{{ carregando ? 'Aguarde...' : etapa === 1 ? 'Enviar instruções' : 'Redefinir senha' }}</button>
+      <button class="principal" type="submit" [disabled]="carregando">{{ carregando ? 'Aguarde...' : etapa === 1 ? 'Continuar' : 'Salvar nova senha' }}</button>
     </form>
-    <button *ngIf="etapa === 2" class="secundario" type="button" (click)="solicitarNovamente()" [disabled]="carregando">Solicitar outro código</button>
-    <button class="secundario" type="button" (click)="voltar()" [disabled]="carregando">Voltar ao login</button>
+    <button *ngIf="etapa !== 3" class="secundario" type="button" (click)="voltar()" [disabled]="carregando">Voltar ao login</button>
   </section>
 </main></ion-content>

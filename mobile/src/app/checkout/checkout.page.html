@@ -1,7 +1,7 @@
 <ion-content [fullscreen]="true">
   <div class="pagina checkout-pagina">
     <header class="checkout-header">
-      <button type="button" class="checkout-voltar" [attr.aria-label]="etapa === 1 ? 'Voltar à sacola' : 'Voltar aos dados do pedido'" (click)="voltarEtapa()">
+      <button type="button" class="checkout-voltar" [attr.aria-label]="etapa === 1 ? 'Voltar ao carrinho' : 'Voltar aos dados do pedido'" (click)="voltarEtapa()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
       </button>
       <div class="checkout-titulo"><h1>{{ etapa === 1 ? 'Realizar pedido' : 'Pagamento' }}</h1></div>
@@ -51,7 +51,8 @@
             <label class="campo-endereco" *ngIf="tipoEntrega==='delivery'">
               Endereço de entrega
               <textarea [(ngModel)]="endereco" name="endereco" placeholder="Rua, número, bairro e complemento" autocomplete="street-address" rows="2"></textarea>
-              <small *ngIf="enderecoSalvo">Endereço carregado do seu perfil. Você pode alterá-lo para este pedido.</small>
+              <small *ngIf="enderecoSalvo" class="endereco-perfil"><span aria-hidden="true">✓</span> Endereço do seu perfil. Revise ou edite para este pedido.</small>
+              <small *ngIf="!enderecoSalvo" class="endereco-perfil">Não encontramos um endereço salvo. Preencha os dados para receber em casa.</small>
             </label>
           </section>
 

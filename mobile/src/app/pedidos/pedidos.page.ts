@@ -30,7 +30,10 @@ interface Pedido {
   criado_em: string;
   supermercados: Array<{
     id: number;
+    avaliado?: boolean;
+    nota?: number | null;
     nome: string;
+    imagem?: string | null;
     status: string;
     subtotal: string;
   }>;
@@ -61,10 +64,70 @@ export class PedidosPage
   private apiUrl = environment.apiUrl;
 
   pedidos: Pedido[] = [];
+  estrelas = [1, 2, 3, 4, 5];
   carregando = true;
   erro = '';
   pedidoAberto:
     number | null = null;
+  get pedidosRealizados(): Pedido[] {
+    return this.pedidos.filter(p => !this.pedidoEncerrado(p));
+  }
+
+  get pedidosEntregues(): Pedido[] {
+    return this.pedidos.filter(p => this.pedidoEncerrado(p) && p.status !== 'cancelado' && this.pedidoPendenteAvaliacao(p));
+  }
+
+  get pedidosFinalizados(): Pedido[] {
+    return this.pedidos.filter(p => p.status === 'cancelado' || (this.pedidoEncerrado(p) && !this.pedidoPendenteAvaliacao(p)));
+  }
+
+  pedidoEncerrado(pedido: Pedido): boolean {
+    return ['concluido', 'cancelado', 'parcialmente_finalizado'].includes(pedido.status);
+  }
+
+  quantidadeItens(pedido: Pedido): number {
+    return (pedido.itens || []).reduce((total, item) => total + Number(item.quantidade || 0), 0);
+  }
+
+  nomeSupermercados(pedido: Pedido): string {
+    const lojas = pedido.supermercados || [];
+    if (!lojas.length) return 'Supermercado';
+    return lojas.length > 1 ? `${lojas[0].nome} +${lojas.length - 1}` : lojas[0].nome;
+  }
+
+  pedidoPendenteAvaliacao(pedido: Pedido): boolean {
+    return this.lojasAvaliaveis(pedido).length > 0;
+  }
+
+  lojasAvaliaveis(pedido: Pedido): Pedido['supermercados'] {
+    return (pedido.supermercados || []).filter(loja => loja.status === 'concluido' && !loja.avaliado);
+  }
+
+  avaliarPedido(pedido: Pedido, supermercadoId: number): void {
+    void this.router.navigate(['/avaliacoes'], { queryParams: { pedidoId: pedido.id, supermercadoId } });
+  }
+
+  notaPedido(pedido: Pedido): number | null {
+    const notas = (pedido.supermercados || []).map(s => Number(s.nota)).filter(n => Number.isFinite(n) && n > 0);
+    return notas.length ? notas.reduce((total, nota) => total + nota, 0) / notas.length : null;
+  }
+
+  imagemSupermercado(pedido: Pedido): string {
+    const mercado = pedido.supermercados?.[0];
+    const imagem = mercado?.imagem?.trim();
+    if (imagem) {
+      if (/^https?:\/\//i.test(imagem)) return imagem;
+      const origem = this.apiUrl.replace(/\/api\/?$/, '');
+      const caminho = imagem.startsWith('/') ? imagem : imagem.startsWith('media/') ? `/${imagem}` : `/media/${imagem}`;
+      return `${origem}${caminho}`;
+    }
+    const nome = (mercado?.nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    return nome.includes('sao jorge') ? 'assets/sao-jorge-super.png' : '';
+  }
+
+  falhaImagemSupermercado(pedido: Pedido): void {
+    if (pedido.supermercados?.[0]) pedido.supermercados[0].imagem = null;
+  }
 
   constructor(
     private router: Router,
@@ -138,18 +201,40 @@ export class PedidosPage
         : pedido.id;
   }
 
+  etapasPedido(pedido: Pedido): Array<{titulo: string; concluida: boolean; atual: boolean}> {
+    const etapas = pedido.tipo_entrega === 'pickup'
+      ? ['Pedido enviado', 'Em preparação', 'Pronto para retirada', 'Concluído']
+      : ['Pedido enviado', 'Em preparação', 'Saiu para entrega', 'Concluído'];
+    const posicao = ({
+      pendente: 0,
+      aguardando_pagamento: 0,
+      confirmado: 0,
+      preparando: 1,
+      enviado: 2,
+      concluido: 3,
+      parcialmente_finalizado: 3,
+    } as Record<string, number>)[pedido.status] ?? -1;
+    return etapas.map((titulo, indice) => ({
+      titulo,
+      concluida: pedido.status === 'concluido' || (posicao >= 0 && indice < posicao),
+      atual: pedido.status !== 'concluido' && pedido.status !== 'cancelado' && indice === posicao,
+    }));
+  }
+
 
   statusTexto(
-    status: string
+    status: string,
+    tipoEntrega = 'delivery'
   ) {
     const mapa: Record<string, string> = {
       pendente: 'Pendente',
       aguardando_pagamento:
         'Aguardando pagamento',
-      confirmado: 'Confirmado',
-      preparando: 'Preparando',
-      enviado: 'Saiu para entrega',
+      confirmado: 'Pedido enviado',
+      preparando: 'Em preparação',
+      enviado: tipoEntrega === 'pickup' ? 'Pronto para retirada' : 'Saiu para entrega',
       concluido: 'Concluído',
+      parcialmente_finalizado: 'Finalizado',
       cancelado: 'Cancelado'
     };
 
@@ -192,10 +277,7 @@ export class PedidosPage
       return '';
     }
 
-    return new Date(valor)
-      .toLocaleString(
-        'pt-BR'
-      );
+    return new Date(valor).toLocaleDateString('pt-BR');
   }
 
 

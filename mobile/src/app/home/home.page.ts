@@ -9,7 +9,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { AlertController, IonContent } from '@ionic/angular';
+import { IonContent } from '@ionic/angular';
+import { UiDialogService } from '../ui-dialog/ui-dialog.service';
 
 import { environment } from '../../environments/environment';
 
@@ -27,6 +28,8 @@ interface Supermercado {
   cidade: string;
   estado: string;
   bairro: string;
+  media_avaliacoes: number | null;
+  total_avaliacoes: number;
 }
 
 
@@ -45,6 +48,8 @@ interface Produto {
     imagem: string | null;
     cidade: string;
     bairro: string;
+    media_avaliacoes: number | null;
+    total_avaliacoes: number;
   };
 }
 
@@ -81,6 +86,7 @@ export class HomePage implements OnInit {
   logosComErro = new Set<number>();
   produtos: Produto[] = [];
   gruposProdutos: GrupoProduto[] = [];
+  grupoComparacao: GrupoProduto | null = null;
 
   busca = '';
   categoriaSelecionada = 'todos';
@@ -103,7 +109,7 @@ export class HomePage implements OnInit {
     private http: HttpClient,
     private cdr: ChangeDetectorRef,
     private router: Router,
-    private alertController: AlertController
+    private dialogs: UiDialogService
   ) {}
 
 
@@ -161,6 +167,7 @@ export class HomePage implements OnInit {
           Array.isArray(dados)
             ? dados
             : [];
+        this.completarAvaliacoesSupermercados();
 
         this.carregandoSupermercados =
           false;
@@ -195,6 +202,7 @@ export class HomePage implements OnInit {
           Array.isArray(dados)
             ? dados
             : [];
+        this.completarAvaliacoesSupermercados();
 
         this.gruposProdutos =
           this.agruparProdutos(
@@ -225,6 +233,24 @@ export class HomePage implements OnInit {
     });
   }
 
+
+  private completarAvaliacoesSupermercados(): void {
+    if (!this.supermercados.length || !this.produtos.length) return;
+    const avaliacoes = new Map<number, { media: number | null; total: number }>();
+    for (const produto of this.produtos) {
+      const mercado = produto.supermercado;
+      if (!mercado?.id || avaliacoes.has(mercado.id)) continue;
+      avaliacoes.set(mercado.id, {
+        media: mercado.media_avaliacoes,
+        total: Number(mercado.total_avaliacoes || 0),
+      });
+    }
+    this.supermercados = this.supermercados.map(mercado => {
+      const dados = avaliacoes.get(mercado.id);
+      if (!dados || Number(mercado.total_avaliacoes || 0) > 0) return mercado;
+      return { ...mercado, media_avaliacoes: dados.media, total_avaliacoes: dados.total };
+    });
+  }
 
   async atualizarBadges() {
 
@@ -472,6 +498,26 @@ export class HomePage implements OnInit {
     ];
   }
 
+  get supermercadosDoFeed(): Supermercado[] {
+    const lojas = new Map<number, Supermercado>();
+    for (const produto of this.produtos) {
+      const loja = produto.supermercado;
+      if (!loja?.id || lojas.has(loja.id)) continue;
+      const cadastro = this.supermercados.find(item => item.id === loja.id);
+      lojas.set(loja.id, {
+        id: loja.id,
+        nome: loja.nome || cadastro?.nome || 'Supermercado',
+        imagem: loja.imagem || cadastro?.imagem || null,
+        cidade: loja.cidade || cadastro?.cidade || '',
+        estado: cadastro?.estado || '',
+        bairro: loja.bairro || cadastro?.bairro || '',
+        media_avaliacoes: loja.media_avaliacoes ?? cadastro?.media_avaliacoes ?? null,
+        total_avaliacoes: Number(loja.total_avaliacoes ?? cadastro?.total_avaliacoes ?? 0),
+      });
+    }
+    return Array.from(lojas.values()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
+
   get filtrosAtivos(): boolean {
     return Boolean(this.busca.trim()) || this.categoriaSelecionada !== 'todos' || this.supermercadoSelecionado !== null;
   }
@@ -492,10 +538,17 @@ export class HomePage implements OnInit {
   abrirComparacao(
     grupo: GrupoProduto
   ) {
-    this.router.navigate([
-      '/comparar',
-      grupo.produtoIdReferencia
-    ]);
+    this.grupoComparacao = this.gruposProdutos.find(item => item.chave === grupo.chave) || grupo;
+  }
+
+  fecharComparacao(): void {
+    this.grupoComparacao = null;
+  }
+
+  escolherOfertaComparacao(oferta: Produto): void {
+    if (oferta.estoque <= 0) return;
+    this.grupoComparacao = null;
+    void this.adicionarOferta(oferta);
   }
 
   selecionarCategoria(chave: string) {
@@ -518,6 +571,10 @@ export class HomePage implements OnInit {
     return this.imagemSupermercado(oferta.supermercado);
   }
 
+  imagemDoProduto(grupo: GrupoProduto): string {
+    return grupo.imagem || '';
+  }
+
   async adicionarOferta(oferta: Produto) {
     const quantidadeAntes = this.itensSacola;
     adicionarCarrinho(oferta);
@@ -525,7 +582,7 @@ export class HomePage implements OnInit {
     this.erroAcao = this.itensSacola === quantidadeAntes;
     this.mensagemAcao = this.erroAcao
       ? 'Limite de estoque atingido para este produto.'
-      : `${oferta.nome} adicionado à sacola.`;
+      : `${oferta.nome} adicionado ao carrinho.`;
   }
 
   async pedirAlerta(grupo: GrupoProduto) {
@@ -534,33 +591,11 @@ export class HomePage implements OnInit {
       return;
     }
 
-    const dialogo = await this.alertController.create({
-      header: 'Criar alerta de preço',
-      message: `Qual preço deseja acompanhar para ${grupo.nome}?`,
-      inputs: [{
-        name: 'preco_alvo',
-        type: 'number',
-        value: grupo.melhorPreco.toFixed(2),
-        min: '0.01',
-        attributes: { step: '0.01', inputmode: 'decimal' },
-      }],
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Criar alerta',
-          handler: (valores) => {
-            const precoAlvo = Number(String(valores.preco_alvo || '').replace(',', '.'));
-            if (!Number.isFinite(precoAlvo) || precoAlvo <= 0) {
-              this.mostrarAcao('Informe um preço maior que zero.', true);
-              return false;
-            }
-            void this.salvarAlerta(grupo.melhorOferta.id, precoAlvo);
-            return true;
-          },
-        },
-      ],
-    });
-    await dialogo.present();
+    const valor = await this.dialogs.prompt('Criar alerta de preço', `Qual preço deseja acompanhar para ${grupo.nome}?`, 'Preço desejado', grupo.melhorPreco.toFixed(2), 'number', 'Criar alerta');
+    if (valor === null) return;
+    const precoAlvo = Number(String(valor).replace(',', '.'));
+    if (!Number.isFinite(precoAlvo) || precoAlvo <= 0) { this.mostrarAcao('Informe um preço maior que zero.', true); return; }
+    await this.salvarAlerta(grupo.melhorOferta.id, precoAlvo);
   }
 
   private async salvarAlerta(produtoId: number, precoAlvo: number) {

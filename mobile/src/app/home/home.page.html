@@ -36,13 +36,12 @@
           <button
             class="icone-topo"
             type="button"
-            aria-label="Sacola"
+            aria-label="Carrinho"
             (click)="irPara('/sacola')"
           >
             <svg viewBox="0 0 24 24">
-              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <path d="M16 10a4 4 0 0 1-8 0"></path>
+              <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 8H6"></path>
+              <circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle>
             </svg>
 
             <span
@@ -98,46 +97,14 @@
     </header>
 
 
-    <section class="hero-shopwise">
-
-      <div class="hero-conteudo">
-
-        <span class="hero-tag">
-          ShopWise
-        </span>
-
-        <h2>
-          Compare preços e economize
-          nas compras de Floriano
-        </h2>
-
-        <p>
-          Veja o mesmo produto em vários
-          supermercados e escolha o mais barato.
-        </p>
-
-        <button
-          type="button"
-          class="hero-btn"
-          (click)="irParaProdutos()"
-        >
-          Ver ofertas
+    <section class="hero-shopwise" aria-label="Compare preços e encontre ofertas">
+      <div class="hero-copy">
+        <h2>Compare preços e economize</h2>
+        <p>Encontre o menor preço nos supermercados da cidade.</p>
+        <button type="button" class="hero-btn" (click)="irParaProdutos()">
+          Ver ofertas <span aria-hidden="true">→</span>
         </button>
-
       </div>
-
-
-      <div class="hero-selo">
-
-        <strong>R$</strong>
-
-        <span>
-          Compare antes<br>
-          de comprar
-        </span>
-
-      </div>
-
     </section>
 
 
@@ -156,23 +123,17 @@
 
         <div
           class="estado-info"
-          *ngIf="carregandoSupermercados"
+          *ngIf="carregandoProdutos"
         >
           Carregando supermercados...
         </div>
 
-        <div
-          class="mercados"
-          *ngIf="
-            !carregandoSupermercados &&
-            supermercados.length > 0
-          "
-        >
+        <div class="mercados" *ngIf="!carregandoProdutos && supermercadosDoFeed.length > 0">
 
           <button
             type="button"
             class="mercado-card"
-            *ngFor="let mercado of supermercados"
+            *ngFor="let mercado of supermercadosDoFeed"
             [class.selecionado]="supermercadoSelecionado === mercado.id"
             (click)="selecionarSupermercado(mercado.id)"
           >
@@ -190,6 +151,17 @@
             <strong>
               {{ mercado.nome }}
             </strong>
+
+            <span
+              class="mercado-avaliacao"
+              *ngIf="mercado.total_avaliacoes > 0; else semAvaliacao"
+              [attr.aria-label]="'Nota ' + (mercado.media_avaliacoes | number:'1.1-1') + ' de 5, ' + mercado.total_avaliacoes + ' avaliações'"
+            >
+              <b aria-hidden="true">★</b>
+              {{ mercado.media_avaliacoes | number:'1.1-1' }}
+              <small>· {{ mercado.total_avaliacoes }} {{ mercado.total_avaliacoes === 1 ? 'avaliação' : 'avaliações' }}</small>
+            </span>
+            <ng-template #semAvaliacao><span class="mercado-sem-avaliacao">Sem avaliações</span></ng-template>
 
             <span *ngIf="mercado.bairro">
               {{ mercado.bairro }}
@@ -209,6 +181,8 @@
 
         </div>
 
+        <p class="lista-vazia" *ngIf="!carregandoProdutos && supermercadosDoFeed.length === 0">Nenhum supermercado com produtos disponíveis.</p>
+
       </section>
 
 
@@ -218,7 +192,7 @@
           <div>
             <h2>Ofertas recentes</h2>
             <p>
-              Compare preços, adicione à sacola ou acompanhe uma oferta.
+              Compare preços, adicione ao carrinho ou acompanhe uma oferta.
             </p>
           </div>
         </div>
@@ -248,7 +222,7 @@
               <option value="nome">Nome A–Z</option>
             </select>
           </label>
-          <button class="limpar-filtros" type="button" *ngIf="filtrosAtivos" (click)="limparFiltros()">Limpar</button>
+          <button class="limpar-filtros" type="button" *ngIf="filtrosAtivos && supermercadoSelecionado === null" (click)="limparFiltros()">Limpar</button>
         </div>
 
         <p class="mensagem-acao" [class.erro]="erroAcao" *ngIf="mensagemAcao" role="status">{{ mensagemAcao }}</p>
@@ -280,12 +254,12 @@
             <div class="produto-imagem">
 
               <img
-                *ngIf="grupo.imagem"
-                [src]="grupo.imagem"
+                *ngIf="imagemDoProduto(grupo)"
+                [src]="imagemDoProduto(grupo)"
                 [alt]="grupo.nome"
               >
 
-              <span *ngIf="!grupo.imagem">
+              <span *ngIf="!imagemDoProduto(grupo)">
                 Sem imagem
               </span>
 
@@ -369,6 +343,42 @@
 
     </main>
 
+
+    <div
+      class="price-compare-overlay"
+      *ngIf="grupoComparacao as grupo"
+      (click)="fecharComparacao()"
+      role="presentation"
+    >
+      <section
+        class="price-compare-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="price-compare-title"
+        (click)="$event.stopPropagation()"
+      >
+        <button type="button" class="price-compare-close" aria-label="Fechar comparação" (click)="fecharComparacao()">×</button>
+        <h2 id="price-compare-title">Comparar <span>· {{ grupo.nome }}<ng-container *ngIf="grupo.tamanho_embalagem"> {{ grupo.tamanho_embalagem }}</ng-container></span></h2>
+        <p class="price-compare-empty" *ngIf="grupo.ofertas.length < 2">Ainda não há ofertas deste produto em outros supermercados.</p>
+
+        <article class="price-compare-offer" *ngFor="let oferta of grupo.ofertas; let i = index" [class.price-compare-best]="i === 0">
+          <div class="price-compare-store">
+            <span class="price-compare-logo">
+              <img *ngIf="logoDaOferta(oferta)" [src]="logoDaOferta(oferta)" [alt]="'Logo ' + oferta.supermercado.nome" (error)="logoMercadoFalhou(oferta.supermercado.id)">
+              <b *ngIf="!logoDaOferta(oferta)">{{ inicialMercado(oferta.supermercado.nome) }}</b>
+            </span>
+            <div class="price-compare-store-copy">
+              <strong>{{ oferta.supermercado.nome }}</strong>
+              <small>{{ oferta.estoque > 0 ? oferta.estoque + ' unidades disponíveis' : 'Sem estoque' }}</small>
+            </div>
+          </div>
+          <strong class="price-compare-value">{{ formatarPreco(oferta.preco) }}</strong>
+          <button class="price-compare-add" type="button" [class.price-compare-add-best]="i === 0" [disabled]="oferta.estoque <= 0" (click)="escolherOfertaComparacao(oferta)">
+            {{ oferta.estoque > 0 ? (grupo.ofertas.length < 2 ? 'Adicionar' : 'Escolher') : 'Indisponível' }}
+          </button>
+        </article>
+      </section>
+    </div>
 
     <nav class="menu-inferior menu-cliente">
 

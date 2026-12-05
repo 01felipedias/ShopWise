@@ -7,12 +7,15 @@ import {
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
+import { UiDialogService } from '../ui-dialog/ui-dialog.service';
 
 import { environment } from '../../environments/environment';
 
 import {
   cabecalhosAuth,
-  obterTokenCliente
+  obterTokenCliente,
+  adicionarCarrinho,
+  quantidadeCarrinho
 } from '../shopwise-mobile';
 
 
@@ -23,6 +26,8 @@ interface Notificacao {
   lida: boolean;
   criada_em: string;
   produto: string | null;
+  produto_imagem: string | null;
+  alerta_id: number | null;
 }
 
 
@@ -39,6 +44,7 @@ interface Alerta {
     imagem: string | null;
     estoque: number;
     supermercado: string;
+    supermercado_id: number;
   };
 }
 
@@ -63,10 +69,16 @@ export class AlertasPage
   naoLidas = 0;
   carregando = true;
   erro = '';
+  mensagemAcao = '';
+
+  get alertasMonitorando(): Alerta[] {
+    return this.alertas.filter(alerta => alerta.ativo && !alerta.atingido);
+  }
 
   constructor(
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dialogs: UiDialogService
   ) {}
 
 
@@ -199,48 +211,26 @@ export class AlertasPage
   async editarAlerta(
     alerta: Alerta
   ) {
+    const valor = await this.dialogs.prompt('Editar preço desejado', `${alerta.produto.nome} · informe um valor maior que zero.`, 'Preço desejado', alerta.preco_alvo.replace(',', '.'), 'number');
+    if (valor === null) return;
+    const preco = Number(String(valor).replace(',', '.'));
+    if (!Number.isFinite(preco) || preco <= 0) { this.mensagemAcao = 'Informe um preço maior que zero.'; return; }
+    await this.salvarPrecoAlvo(alerta, preco);
+  }
 
-    const valor =
-      window.prompt(
-        'Novo preço desejado:',
-        alerta.preco_alvo
-          .replace('.', ',')
-      );
-
-    if (valor === null) {
-      return;
-    }
-
-    const preco =
-      Number(
-        valor.replace(',', '.')
-      );
-
-    if (
-      !Number.isFinite(preco) ||
-      preco <= 0
-    ) {
-      window.alert(
-        'Informe um preço válido.'
-      );
-      return;
-    }
-
-    const resposta =
-      await fetch(
-        `${this.apiUrl}/alertas-preco/${alerta.id}/`,
-        {
-          method: 'PATCH',
-          headers:
-            cabecalhosAuth(true),
-          body: JSON.stringify({
-            preco_alvo: preco
-          })
-        }
-      );
-
-    if (resposta.ok) {
+  private async salvarPrecoAlvo(alerta: Alerta, preco: number) {
+    try {
+      const resposta = await fetch(`${this.apiUrl}/alertas-preco/${alerta.id}/`, {
+        method: 'PATCH',
+        headers: cabecalhosAuth(true),
+        body: JSON.stringify({ preco_alvo: preco }),
+      });
+      if (!resposta.ok) throw new Error();
       await this.carregarAlertas();
+      this.mensagemAcao = 'Preço desejado atualizado.';
+    } catch {
+      this.mensagemAcao = 'Não foi possível atualizar o alerta. Tente novamente.';
+    } finally {
       this.cdr.detectChanges();
     }
   }
@@ -250,13 +240,8 @@ export class AlertasPage
     alerta: Alerta
   ) {
 
-    if (
-      !window.confirm(
-        'Desativar este alerta?'
-      )
-    ) {
-      return;
-    }
+    const confirmado = await this.dialogs.confirm('Desativar alerta?', `Você deixará de acompanhar ${alerta.produto.nome}.`, 'Desativar', 'Manter alerta', true);
+    if (!confirmado) return;
 
     const resposta =
       await fetch(
@@ -269,9 +254,45 @@ export class AlertasPage
       );
 
     if (resposta.ok) {
-      await this.carregarAlertas();
+      this.alertas = this.alertas.filter(item => item.id !== alerta.id);
+      this.mensagemAcao = 'Alerta desativado.';
       this.cdr.detectChanges();
     }
+  }
+
+  adicionarAlertaAoCarrinho(alerta: Alerta) {
+    const antes = quantidadeCarrinho();
+    adicionarCarrinho({
+      id: alerta.produto.id,
+      nome: alerta.produto.nome,
+      preco: alerta.produto.preco_atual,
+      imagem: alerta.produto.imagem,
+      estoque: alerta.produto.estoque,
+      supermercado: { id: alerta.produto.supermercado_id, nome: alerta.produto.supermercado },
+    });
+    this.mensagemAcao = quantidadeCarrinho() > antes
+      ? `${alerta.produto.nome} adicionado ao carrinho.`
+      : 'Limite de estoque atingido para este produto.';
+    this.cdr.detectChanges();
+  }
+
+  adicionarNotificacaoAoCarrinho(notificacao: Notificacao) {
+    const alerta = this.alertas.find(item => item.id === notificacao.alerta_id && item.atingido);
+    if (alerta) this.adicionarAlertaAoCarrinho(alerta);
+  }
+
+  alertaDaNotificacaoDisponivel(notificacao: Notificacao): boolean {
+    return this.alertas.some(item => item.id === notificacao.alerta_id && item.atingido);
+  }
+
+  imagemNotificacao(notificacao: Notificacao): string {
+    const imagem = notificacao.produto_imagem?.trim()
+      || this.alertas.find(item => item.id === notificacao.alerta_id)?.produto.imagem?.trim();
+    if (!imagem) return '';
+    if (/^https?:\/\//i.test(imagem)) return imagem;
+    const origem = this.apiUrl.replace(/\/api\/?$/, '');
+    const caminho = imagem.startsWith('/') ? imagem : imagem.startsWith('media/') ? `/${imagem}` : `/media/${imagem}`;
+    return `${origem}${caminho}`;
   }
 
 

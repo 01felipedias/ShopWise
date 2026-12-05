@@ -1,294 +1,119 @@
 <ion-content [fullscreen]="true">
-
-  <div class="pagina">
-
-    <header class="topo-pagina app-page-header sem-voltar">
-      <div>
-        <h1>Meus pedidos</h1>
-        <p>
-          Acompanhe suas compras no ShopWise.
-        </p>
-      </div>
+  <div class="pagina pagina-pedidos">
+    <header class="pedidos-topo">
+      <button type="button" aria-label="Voltar ao início" (click)="irPara('/home')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      </button>
+      <h1>Acompanhar pedido</h1>
+      <span aria-hidden="true"></span>
     </header>
 
-
-    <main class="conteudo-pagina">
-      <button type="button" class="sw-btn-avaliacoes"
-        (click)="irPara('/avaliacoes')">★ Minhas avaliações</button>
-
-
-      <div
-        class="estado-loading"
-        *ngIf="carregando"
-      >
-        Carregando pedidos...
-      </div>
-
-      <div
-        class="estado-erro"
-        *ngIf="erro"
-      >
+    <main class="pedidos-conteudo">
+      <div class="estado-loading" *ngIf="carregando">Carregando pedidos...</div>
+      <div class="estado-erro" *ngIf="erro" role="alert">
         <p>{{ erro }}</p>
-        <button
-          type="button"
-          class="btn-secundario"
-          (click)="carregar()"
-        >
-          Tentar novamente
-        </button>
+        <button type="button" class="btn-secundario" (click)="carregar()">Tentar novamente</button>
       </div>
 
-      <div
-        class="estado-vazio"
-        *ngIf="
-          !carregando &&
-          !erro &&
-          pedidos.length === 0
-        "
-      >
-        <h3>
-          Você ainda não fez pedidos.
-        </h3>
-
-        <button
-          class="btn-verde"
-          (click)="irPara('/home')"
-        >
-          Comparar preços
-        </button>
+      <div class="estado-vazio" *ngIf="!carregando && !erro && pedidos.length === 0">
+        <h3>Você ainda não fez pedidos.</h3>
+        <button type="button" class="btn-verde" (click)="irPara('/home')">Comparar preços</button>
       </div>
 
+      <section class="grupo-pedidos" *ngIf="pedidosRealizados.length">
+        <h2>Pedidos realizados</h2>
+        <ng-container *ngFor="let pedido of pedidosRealizados">
+          <ng-container *ngTemplateOutlet="pedidoCartao; context: { pedido: pedido }"></ng-container>
+        </ng-container>
+      </section>
 
-      <article
-        class="card pedido"
-        *ngFor="let pedido of pedidos"
-      >
+      <section class="grupo-pedidos" *ngIf="pedidosEntregues.length">
+        <h2>Pedidos entregues</h2>
+        <ng-container *ngFor="let pedido of pedidosEntregues">
+          <ng-container *ngTemplateOutlet="pedidoCartao; context: { pedido: pedido }"></ng-container>
+        </ng-container>
+      </section>
 
-        <div class="pedido-topo">
+      <section class="grupo-pedidos" *ngIf="pedidosFinalizados.length">
+        <h2>Pedidos finalizados</h2>
+        <ng-container *ngFor="let pedido of pedidosFinalizados">
+          <ng-container *ngTemplateOutlet="pedidoCartao; context: { pedido: pedido }"></ng-container>
+        </ng-container>
+      </section>
 
-          <div>
-            <span>
-              Pedido #{{ pedido.id }}
-            </span>
-
-            <strong>
-              {{
-                statusTexto(
-                  pedido.status
-                )
-              }}
-            </strong>
-
-            <small>
-              {{
-                formatarData(
-                  pedido.criado_em
-                )
-              }}
-            </small>
-          </div>
-
-          <strong class="total">
-            {{
-              formatarPreco(
-                pedido.total
-              )
-            }}
-          </strong>
-
-        </div>
-
-
-        <div class="resumo-pedido">
-
-          <span>
-            {{
-              pedido.tipo_entrega ===
-              'pickup'
-                ? 'Retirada'
-                : 'Entrega'
-            }}
-          </span>
-
-          <span>
-            {{
-              formaPagamento(
-                pedido.forma_pagamento
-              )
-            }}
-          </span>
-
-          <span>
-            {{
-              pedido.itens.length
-            }}
-            item(ns)
-          </span>
-
-        </div>
-
-
-        <button
-          class="btn-secundario detalhes-btn"
-          [attr.aria-expanded]="pedidoAberto === pedido.id"
-          (click)="alternarDetalhes(pedido)"
-        >
-          {{
-            pedidoAberto === pedido.id
-              ? 'Ocultar detalhes'
-              : 'Ver detalhes'
-          }}
-        </button>
-
-
-        <div
-          class="detalhes"
-          *ngIf="
-            pedidoAberto === pedido.id
-          "
-        >
-
-          <h4>Resumo financeiro</h4>
-
-          <div class="resumo-pedido">
-            <span>
-              Subtotal: {{ formatarPreco(pedido.subtotal) }}
-            </span>
-
-            <span *ngIf="+pedido.desconto > 0">
-              Desconto: {{ formatarPreco(pedido.desconto) }}
-            </span>
-
-            <span *ngIf="+pedido.taxa_entrega > 0">
-              Entrega: {{ formatarPreco(pedido.taxa_entrega) }}
-            </span>
-
-            <strong>
-              Total: {{ formatarPreco(pedido.total) }}
-            </strong>
-          </div>
-
-          <h4>Supermercados</h4>
-
-          <div
-            class="mercado-pedido"
-            *ngFor="
-              let mercado of pedido.supermercados
-            "
-          >
-            <strong>
-              {{ mercado.nome }}
-            </strong>
-
-            <span>
-              {{
-                statusTexto(
-                  mercado.status
-                )
-              }}
-            </span>
-          </div>
-
-
-          <h4>Produtos</h4>
-
-          <div
-            class="item-pedido"
-            *ngFor="
-              let item of pedido.itens
-            "
-          >
-
-            <img
-              *ngIf="item.imagem"
-              [src]="item.imagem"
-              [alt]="item.nome"
-            >
-
-            <div>
-              <strong>
-                {{ item.nome }}
-              </strong>
-
-              <span>
-                {{ item.supermercado }}
-              </span>
-
-              <small>
-                {{ item.quantidade }} ×
-                {{
-                  formatarPreco(
-                    item.preco_unitario
-                  )
-                }}
-              </small>
-            </div>
-
-            <strong>
-              {{
-                formatarPreco(
-                  item.subtotal
-                )
-              }}
-            </strong>
-
-          </div>
-
-        </div>
-
-      </article>
-
+      <div class="atalho-avaliacoes" *ngIf="pedidos.length" (click)="irPara('/avaliacoes')" role="button" tabindex="0" (keydown.enter)="irPara('/avaliacoes')">
+        <span aria-hidden="true">★</span> Minhas avaliações <b>›</b>
+      </div>
     </main>
 
+    <ng-template #pedidoCartao let-pedido="pedido">
+      <article class="pedido-cartao">
+        <div class="pedido-metadados">
+          <span>
+            <svg *ngIf="pedido.tipo_entrega === 'pickup'" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2.2 11h10.5l2.2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg>
+            <svg *ngIf="pedido.tipo_entrega !== 'pickup'" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg>
+            {{ pedido.tipo_entrega === 'pickup' ? 'Retirada' : 'Entrega' }}
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>
+            {{ formaPagamento(pedido.forma_pagamento) }}
+          </span>
+        </div>
+
+        <div class="pedido-resumo">
+          <span class="pedido-marca" aria-hidden="true">
+            <img *ngIf="imagemSupermercado(pedido) as logo" [src]="logo" [alt]="nomeSupermercados(pedido)" (error)="falhaImagemSupermercado(pedido)">
+            <span *ngIf="!imagemSupermercado(pedido)">{{ nomeSupermercados(pedido).charAt(0).toUpperCase() }}</span>
+          </span>
+          <div class="pedido-loja">
+            <strong>{{ nomeSupermercados(pedido) }}</strong>
+            <small>{{ quantidadeItens(pedido) }} {{ quantidadeItens(pedido) === 1 ? 'item' : 'itens' }}</small>
+            <small class="pedido-status" [class.cancelado]="pedido.status === 'cancelado'">{{ statusTexto(pedido.status, pedido.tipo_entrega) }}</small>
+          </div>
+          <div class="pedido-valor-data">
+            <time>{{ formatarData(pedido.criado_em) }}</time>
+            <strong>{{ formatarPreco(pedido.total) }}</strong>
+            <button type="button" *ngIf="!pedidoEncerrado(pedido)" (click)="alternarDetalhes(pedido)">{{ pedidoAberto === pedido.id ? 'Fechar' : 'Acompanhar pedido' }} <b>›</b></button>
+            <button type="button" class="pedido-avaliado" *ngIf="pedidoEncerrado(pedido) && pedido.status !== 'cancelado' && !pedidoPendenteAvaliacao(pedido)" (click)="irPara('/avaliacoes')">★ Avaliado</button>
+            <button type="button" *ngIf="pedido.status === 'cancelado'" (click)="alternarDetalhes(pedido)">{{ pedidoAberto === pedido.id ? 'Fechar' : 'Ver pedido' }} <b>›</b></button>
+            <div class="pedido-estrelas" *ngIf="notaPedido(pedido) !== null" [attr.aria-label]="'Avaliação: ' + notaPedido(pedido) + ' de 5'">
+              <span *ngFor="let estrela of estrelas" [class.ativa]="estrela <= (notaPedido(pedido) || 0)">★</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pedido-avaliacoes-pendentes" *ngFor="let loja of lojasAvaliaveis(pedido)">
+          <button type="button" (click)="avaliarPedido(pedido, loja.id)">Avaliar {{ loja.nome }} <b>›</b></button>
+        </div>
+
+        <div class="pedido-detalhes" *ngIf="pedidoAberto === pedido.id">
+          <section class="linha-acompanhamento" *ngIf="pedido.status !== 'cancelado'" aria-label="Acompanhamento do pedido">
+            <h3>Acompanhamento</h3>
+            <ol>
+              <li *ngFor="let etapa of etapasPedido(pedido)" [class.concluida]="etapa.concluida" [class.atual]="etapa.atual">
+                <span class="etapa-marcador" aria-hidden="true">{{ etapa.concluida ? '✓' : '' }}</span><span>{{ etapa.titulo }}</span>
+              </li>
+            </ol>
+          </section>
+          <h3>Resumo do pedido</h3>
+          <div class="pedido-financeiro"><span>Subtotal</span><strong>{{ formatarPreco(pedido.subtotal) }}</strong><span *ngIf="+pedido.desconto > 0">Desconto</span><strong *ngIf="+pedido.desconto > 0">− {{ formatarPreco(pedido.desconto) }}</strong><span *ngIf="+pedido.taxa_entrega > 0">Entrega</span><strong *ngIf="+pedido.taxa_entrega > 0">{{ formatarPreco(pedido.taxa_entrega) }}</strong><span>Total</span><strong>{{ formatarPreco(pedido.total) }}</strong></div>
+          <h3>Produtos</h3>
+          <div class="pedido-produto" *ngFor="let item of pedido.itens">
+            <img *ngIf="item.imagem" [src]="item.imagem" [alt]="item.nome">
+            <span class="produto-sem-imagem" *ngIf="!item.imagem" aria-hidden="true">□</span>
+            <div><strong>{{ item.nome }}</strong><small>{{ item.supermercado }} · {{ item.quantidade }} × {{ formatarPreco(item.preco_unitario) }}</small></div>
+            <b>{{ formatarPreco(item.subtotal) }}</b>
+          </div>
+        </div>
+      </article>
+    </ng-template>
 
     <nav class="menu-inferior menu-cliente">
-      <button
-        class="menu-item"
-        (click)="irPara('/home')"
-      >
-        <svg viewBox="0 0 24 24">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-          <polyline points="9 22 9 12 15 12 15 22"></polyline>
-        </svg>
-        <span>Início</span>
-      </button>
-
-      <button
-        class="menu-item"
-        (click)="irPara('/alertas')"
-      >
-        <svg viewBox="0 0 24 24">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-        </svg>
-        <span>Alertas</span>
-      </button>
-
-      <button class="menu-item" (click)="irPara('/cupons')">
-        <svg viewBox="0 0 24 24"><path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6z"></path><path d="M13 8v2m0 4v2"></path></svg>
-        <span>Cupons</span>
-      </button>
-
-      <button class="menu-item ativo">
-        <svg viewBox="0 0 24 24">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-        </svg>
-        <span>Pedidos</span>
-      </button>
-
-      <button
-        class="menu-item"
-        (click)="irPara('/perfil')"
-      >
-        <svg viewBox="0 0 24 24">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-          <circle cx="12" cy="7" r="4"></circle>
-        </svg>
-        <span>Perfil</span>
-      </button>
+      <button class="menu-item" type="button" (click)="irPara('/home')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Início</span></button>
+      <button class="menu-item" type="button" (click)="irPara('/alertas')"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span>Alertas</span></button>
+      <button class="menu-item" type="button" (click)="irPara('/cupons')"><svg viewBox="0 0 24 24"><path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6z"></path><path d="M13 8v2m0 4v2"></path></svg><span>Cupons</span></button>
+      <button class="menu-item ativo" type="button" aria-current="page"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line></svg><span>Pedidos</span></button>
+      <button class="menu-item" type="button" (click)="irPara('/perfil')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Perfil</span></button>
     </nav>
-
   </div>
-
 </ion-content>

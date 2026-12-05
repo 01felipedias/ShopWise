@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
+import { UiDialogService } from '../ui-dialog/ui-dialog.service';
 import { environment } from '../../environments/environment';
 import { cabecalhosAuth, limparSessaoCliente, obterTokenCliente } from '../shopwise-mobile';
 
@@ -13,7 +14,7 @@ export class PerfilPage implements OnInit {
   private apiUrl=environment.apiUrl;
   perfil:Perfil|null=null; carregando=true; salvando=false; erro=''; editando=false; mostrarDados=false; mostrarEndereco=false; mostrarSeguranca=false;
   nome=''; email=''; cep=''; endereco=''; numero=''; complemento=''; bairro=''; cidade=''; estado=''; senhaAtual=''; novaSenha=''; confirmarSenha=''; mensagem='';
-  constructor(private router:Router, private cdr:ChangeDetectorRef) {}
+  constructor(private router:Router, private cdr:ChangeDetectorRef, private dialogs:UiDialogService) {}
   ngOnInit(){ if(!obterTokenCliente()){ this.router.navigateByUrl('/login'); return; } this.carregarPerfil(); }
   async carregarPerfil(){
     this.carregando=true; this.erro='';
@@ -43,10 +44,14 @@ export class PerfilPage implements OnInit {
     try {
       const r=await fetch(`${this.apiUrl}/alterar-senha-cliente/`,{method:'POST',headers:cabecalhosAuth(true),body:JSON.stringify({senha_atual:this.senhaAtual,nova_senha:this.novaSenha,confirmacao_senha:this.confirmarSenha})}); const d=await r.json();
       if(!r.ok){ this.mensagem=d.erro || (Array.isArray(d.erros)?d.erros.join(' '):'Não foi possível alterar a senha.'); return; }
-      window.alert('Senha alterada. Faça login novamente.'); limparSessaoCliente(); this.router.navigateByUrl('/login',{replaceUrl:true});
+      await this.dialogs.success('Senha alterada', 'Entre novamente com sua nova senha para continuar.', 'Ir para o login');
+      limparSessaoCliente(); this.router.navigateByUrl('/login',{replaceUrl:true});
     } catch { this.mensagem='Não foi possível alterar a senha. Tente novamente.'; }
   }
-  async sair(){ if(!window.confirm('Deseja sair da sua conta?')) return; try{await fetch(`${this.apiUrl}/logout-cliente/`,{method:'POST',headers:cabecalhosAuth(true),body:'{}'});}catch{} limparSessaoCliente(); this.router.navigateByUrl('/login',{replaceUrl:true}); }
+  async sair(){
+    const confirmar=await this.dialogs.confirm('Sair da conta?', 'Você precisará entrar novamente para fazer pedidos.', 'Sair', 'Continuar conectado', true); if(!confirmar) return;
+    try{await fetch(`${this.apiUrl}/logout-cliente/`,{method:'POST',headers:cabecalhosAuth(true),body:'{}'});}catch{} limparSessaoCliente(); this.router.navigateByUrl('/login',{replaceUrl:true});
+  }
   formatarPreco(v:number|string){ return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
   formatarData(v:string){ return v?new Date(v).toLocaleDateString('pt-BR'):''; }
   irPara(r:string){ this.router.navigateByUrl(r); }

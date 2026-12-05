@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
+import { UiDialogService } from '../ui-dialog/ui-dialog.service';
 import { environment } from '../../environments/environment';
 import { MenuSupermercadoComponent } from '../menu-supermercado/menu-supermercado.component';
 
@@ -44,7 +45,7 @@ export class PedidosSupermercadoPage implements OnInit {
 
   private apiUrl = environment.apiUrl;
 
-  constructor(private router: Router, private cdr: ChangeDetectorRef) {}
+  constructor(private router: Router, private cdr: ChangeDetectorRef, private dialogs: UiDialogService) {}
 
   ngOnInit() {
     if (!tokensSessao.getItem('shopwise_supermercado_token')) {
@@ -120,7 +121,11 @@ export class PedidosSupermercadoPage implements OnInit {
   }
 
   get textoProximoStatus(): string {
-    return ({ preparando: 'Avançar para preparação', enviado: 'Marcar como saiu para entrega', concluido: 'Concluir pedido' } as Record<string, string>)[this.proximoStatus || ''] || '';
+    const retirada = this.pedidoAtual?.tipo_entrega === 'pickup';
+    if (this.proximoStatus === 'preparando') return 'Iniciar preparação';
+    if (this.proximoStatus === 'enviado') return retirada ? 'Marcar pronto para retirada' : 'Marcar como saiu para entrega';
+    if (this.proximoStatus === 'concluido') return retirada ? 'Confirmar retirada' : 'Concluir entrega';
+    return '';
   }
 
   podeAtualizar(pedido: PedidoLoja): boolean {
@@ -132,8 +137,9 @@ export class PedidosSupermercadoPage implements OnInit {
       !['concluido', 'cancelado'].includes(pedido.status);
   }
 
-  rotuloStatus(status: string): string {
-    return ({ aguardando_pagamento: 'Aguardando pagamento', confirmado: 'Recebido', preparando: 'Em preparação', enviado: 'Saiu para entrega', concluido: 'Concluído', cancelado: 'Cancelado' } as Record<string, string>)[status] || status;
+  rotuloStatus(status: string, tipoEntrega = this.pedidoAtual?.tipo_entrega): string {
+    const retirada = tipoEntrega === 'pickup';
+    return ({ aguardando_pagamento: 'Aguardando pagamento', confirmado: 'Pedido recebido', preparando: 'Em preparação', enviado: retirada ? 'Pronto para retirada' : 'Saiu para entrega', concluido: 'Concluído', cancelado: 'Cancelado' } as Record<string, string>)[status] || status;
   }
 
   valorEmReais(valor: string | number): string {
@@ -149,7 +155,10 @@ export class PedidosSupermercadoPage implements OnInit {
       this.atualizandoId !== null ||
       !this.podeAtualizar(pedido)
     ) return;
-    if (status === 'cancelado' && !window.confirm(`Cancelar o pedido ${pedido.id}? Essa ação não pode ser desfeita.`)) return;
+    if (status === 'cancelado') {
+      const confirmado = await this.dialogs.confirm('Cancelar pedido?', `O pedido ${pedido.id} será cancelado. Essa ação não pode ser desfeita.`, 'Cancelar pedido', 'Manter pedido', true);
+      if (!confirmado) return;
+    }
     this.atualizandoId = pedido.id;
     this.erro = '';
     try {

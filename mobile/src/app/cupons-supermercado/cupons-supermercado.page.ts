@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { environment } from '../../environments/environment';
 import { MenuSupermercadoComponent } from '../menu-supermercado/menu-supermercado.component';
+import { UiDialogService } from '../ui-dialog/ui-dialog.service';
 
 interface CupomLoja {
   id: number;
@@ -47,7 +48,7 @@ export class CuponsSupermercadoPage implements OnInit {
 
   private apiUrl = environment.apiUrl;
 
-  constructor(private router: Router, private cdr: ChangeDetectorRef) {}
+  constructor(private router: Router, private cdr: ChangeDetectorRef, private dialogs: UiDialogService) {}
 
   ngOnInit() {
     if (!tokensSessao.getItem('shopwise_supermercado_token')) {
@@ -173,7 +174,7 @@ export class CuponsSupermercadoPage implements OnInit {
   }
 
   async desativar(cupom: CupomLoja) {
-    if (!window.confirm(`Desativar o cupom ${cupom.codigo}? Ele deixará de aparecer no checkout.`)) return;
+    if (!await this.dialogs.confirm('Desativar cupom?', `O cupom ${cupom.codigo} deixará de aparecer no checkout.`, 'Desativar', 'Manter cupom', true)) return;
     try {
       const resposta = await fetch(`${this.apiUrl}/cupons/gerenciar/${cupom.id}/`, {
         method: 'DELETE', headers: this.headers(),

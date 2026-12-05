@@ -268,3 +268,16 @@ textarea {
   font-size: 15px; font-weight: 700; cursor: pointer;
 }
 .sw-btn-avaliacoes:focus-visible { outline: 3px solid #197542; outline-offset: 2px; }
+
+.linha-acompanhamento { margin: 2px 0 18px; padding: 14px; border: 1px solid #dfeae3; border-radius: 14px; background: #f8fcf9; }
+.linha-acompanhamento h4 { margin: 0 0 13px; color: #28382e; font-size: 14px; }
+.linha-acompanhamento ol { position: relative; margin: 0; padding: 0; display: grid; gap: 0; list-style: none; }
+.linha-acompanhamento li { position: relative; min-height: 38px; display: flex; align-items: flex-start; gap: 10px; color: #758078; font-size: 13px; line-height: 24px; }
+.linha-acompanhamento li:not(:last-child)::before { content: ''; position: absolute; top: 22px; left: 10px; width: 2px; height: 17px; background: #dce5df; }
+.etapa-marcador { z-index: 1; width: 22px; height: 22px; flex: 0 0 22px; display: grid; place-items: center; border: 2px solid #cbd7cf; border-radius: 50%; background: #fff; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; }
+.linha-acompanhamento li.concluida { color: #466052; }
+.linha-acompanhamento li.concluida .etapa-marcador { border-color: #21b962; background: #21b962; }
+.linha-acompanhamento li.atual { color: #183d2a; font-weight: 800; }
+.linha-acompanhamento li.atual .etapa-marcador { border-color: #21b962; box-shadow: 0 0 0 4px #21b96220; }
+.pedido-topo span,.pedido-topo small,.resumo-pedido span,.mercado-pedido,.item-pedido div strong,.item-pedido span,.item-pedido small { font-size: 12px; }
+.detalhes-btn { min-height: 46px; font-size: 14px; }

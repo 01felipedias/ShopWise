@@ -2,7 +2,7 @@
   <div class="sw-avaliacoes">
     <header class="sw-topo">
       <button class="sw-voltar" type="button" (click)="voltar()" [disabled]="enviando" aria-label="Voltar aos pedidos">‹</button>
-      <div><h1>Minhas avaliações</h1><p>Compartilhe sua experiência de compra.</p></div>
+      <div><h1>{{ pedidoDiretoId ? 'Avaliar pedido' : 'Minhas avaliações' }}</h1><p>{{ pedidoDiretoId ? 'Conte como foi sua experiência com este pedido.' : 'Compartilhe sua experiência de compra.' }}</p></div>
     </header>
     <main class="sw-conteudo">
       <p *ngIf="carregando" role="status">Carregando avaliações...</p>
@@ -10,8 +10,7 @@
         <button type="button" class="sw-secundario" *ngIf="!selecionada" (click)="carregar()">Tentar novamente</button>
       </div>
       <p *ngIf="sucesso" class="sw-sucesso" role="status">{{ sucesso }}</p>
-      <ng-container *ngIf="!selecionada && !carregando">
-        <h2>Aguardando avaliação</h2>
+      <ng-container *ngIf="!selecionada && !carregando && !pedidoDiretoId">
         <div class="avaliacao-card sw-vazio" *ngIf="!lojas.length && !erro">
           <span class="sw-icone" aria-hidden="true">☆</span>
           <strong>Nenhuma avaliação pendente</strong>
@@ -35,6 +34,11 @@
           <p *ngIf="item.comentario">{{ item.comentario }}</p>
         </article>
       </ng-container>
+      <section class="avaliacao-card sw-vazio" *ngIf="pedidoDiretoId && !selecionada && !carregando && !erro">
+        <span class="sw-icone" aria-hidden="true">✓</span>
+        <strong>{{ sucesso || 'Este pedido não possui avaliações pendentes.' }}</strong>
+        <button type="button" class="sw-secundario" (click)="voltar()">Voltar aos pedidos</button>
+      </section>
       <section class="avaliacao-card" *ngIf="selecionada as loja">
         <h2>{{ loja.supermercado }}</h2><small>Pedido #{{ loja.pedido_id }}</small>
         <div *ngFor="let rotulo of rotulos; let i = index">

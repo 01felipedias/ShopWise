@@ -26,16 +26,16 @@ button,input,select,textarea { font:inherit; }
 .intro-cupons { margin:0 0 16px; padding:16px; display:flex; align-items:center; gap:12px; border:1px solid #dceee3; border-radius:16px; background:#effaf3; }
 .icone-cupom { width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; border-radius:13px; background:#2ecc71; color:#fff; font-size:24px; font-weight:900; }
 .intro-cupons h2 { margin:0 0 4px; color:#26382d; font-size:15px; }
-.intro-cupons p { margin:0; color:#728077; font-size:11px; }
+.intro-cupons p { margin:0; color:#728077; font-size:13px; line-height:1.4; }
 .cupom { display:flex; justify-content:space-between; gap:12px; align-items:center; border-left:5px solid #2ecc71; }
 .cupom-detalhes { min-width:0; }
-.codigo { display:inline-block; padding:5px 8px; border-radius:7px; background:#eafaf1; color:#18864b; font-size:11px; font-weight:900; }
+.codigo { display:inline-block; padding:6px 9px; border-radius:7px; background:#eafaf1; color:#18864b; font-size:13px; font-weight:900; letter-spacing:.04em; }
 .cupom h3 { margin:8px 0 4px; }
-.cupom p,.cupom small { margin:0; color:#76807b; font-size:11px; }
+.cupom p,.cupom small { margin:0; color:#66736b; font-size:13px; line-height:1.45; }
 .cupom-mercado { display:block; margin-top:7px !important; font-weight:700; }
 .cupom-regras { margin-top:8px; display:flex; flex-wrap:wrap; gap:5px; }
-.cupom-regras span { padding:4px 7px; border-radius:8px; background:#f4f7f5; color:#68766e; font-size:9px; }
-.cupom .btn-verde { flex:0 0 auto; min-height:38px; padding:8px 10px; font-size:11px; }
+.cupom-regras span { padding:5px 8px; border-radius:8px; background:#f4f7f5; color:#68766e; font-size:11px; }
+.cupom .btn-verde { flex:0 0 auto; min-height:44px; padding:10px 13px; font-size:13px; }
 .estado-vazio h3 { margin:0 0 6px; color:#344039; }
-.estado-vazio p { margin:0; font-size:12px; }
+.estado-vazio p { margin:0; font-size:14px; line-height:1.45; }
 @media(max-width:390px) { .cupom { align-items:flex-start; flex-direction:column; } .cupom .btn-verde { width:100%; } }

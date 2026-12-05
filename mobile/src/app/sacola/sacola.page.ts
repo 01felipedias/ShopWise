@@ -6,7 +6,8 @@ import {
 
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { AlertController, IonContent } from '@ionic/angular';
+import { IonContent } from '@ionic/angular';
+import { UiDialogService } from '../ui-dialog/ui-dialog.service';
 import { environment } from '../../environments/environment';
 
 import {
@@ -38,7 +39,7 @@ export class SacolaPage
 
   constructor(
     private router: Router,
-    private alertController: AlertController,
+    private dialogs: UiDialogService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -60,25 +61,18 @@ export class SacolaPage
       let resultado = await sincronizarSacola();
       if (token !== obterTokenCliente()) return;
       if (resultado.status === 'conflito') {
-        const alerta = await this.alertController.create({
-          header: 'Sacola alterada em outro dispositivo',
-          message: 'Escolha qual versao manter. A outra versao sera substituida.',
-          buttons: [
-            { text: 'Cancelar', role: 'cancel' },
-            { text: 'Servidor', role: 'servidor' },
-            { text: 'Este aparelho', role: 'local' },
-          ],
-        });
-        await alerta.present();
-        const { role } = await alerta.onDidDismiss();
+        const role = await this.dialogs.choose('Carrinho atualizado em outro dispositivo', 'Escolha qual versão manter. A outra versão será substituída.', [
+          { text: 'Servidor', value: 'servidor', style: 'primary' },
+          { text: 'Este aparelho', value: 'local', style: 'neutral' },
+        ]);
         if (token !== obterTokenCliente()) return;
         if (role === 'servidor' || role === 'local') resultado = await sincronizarSacola(role, resultado.versao);
       }
       if (token !== obterTokenCliente()) return;
       this.carrinho = obterCarrinho();
-      this.aviso = resultado.status === 'conflito' ? 'Conflito na sacola. Reabra a tela para resolver.' :
-        resultado.status === 'offline' ? 'Sacola local. Sincronizacao pendente.' :
-        resultado.ajustada ? 'Sacola atualizada conforme o estoque disponivel.' : '';
+      this.aviso = resultado.status === 'conflito' ? 'Conflito no carrinho. Reabra a tela para resolver.' :
+        resultado.status === 'offline' ? 'Carrinho salvo neste aparelho. Sincronização pendente.' :
+        resultado.ajustada ? 'Carrinho atualizado conforme o estoque disponível.' : '';
     } finally {
       this.sincronizando = false;
       this.cdr.detectChanges();
@@ -111,7 +105,7 @@ export class SacolaPage
     if (this.sincronizando) return;
     this.aviso = '';
     if (item.quantidade <= 1) {
-      this.remover(item);
+      void this.confirmarRemocao(item);
       return;
     }
 
@@ -131,6 +125,11 @@ export class SacolaPage
       );
 
     this.salvar();
+  }
+
+  async confirmarRemocao(item: CarrinhoItem) {
+    const confirmado = await this.dialogs.confirm('Remover produto', `Quer remover ${item.nome} do carrinho?`, 'Remover', 'Cancelar', true);
+    if (confirmado) this.remover(item);
   }
 
 
@@ -160,33 +159,11 @@ export class SacolaPage
       return;
     }
 
-    const dialogo = await this.alertController.create({
-      header: 'Criar alerta de preço',
-      message: `Qual preço deseja acompanhar para ${item.nome}?`,
-      inputs: [{
-        name: 'preco_alvo',
-        type: 'number',
-        value: Number(item.preco).toFixed(2),
-        min: '0.01',
-        attributes: { step: '0.01', inputmode: 'decimal' },
-      }],
-      buttons: [
-        { text: 'Cancelar', role: 'cancel' },
-        {
-          text: 'Criar alerta',
-          handler: valores => {
-            const precoAlvo = Number(String(valores.preco_alvo || '').replace(',', '.'));
-            if (!Number.isFinite(precoAlvo) || precoAlvo <= 0) {
-              this.aviso = 'Informe um preço maior que zero.';
-              return false;
-            }
-            void this.salvarAlerta(item.id, precoAlvo);
-            return true;
-          },
-        },
-      ],
-    });
-    await dialogo.present();
+    const valor = await this.dialogs.prompt('Criar alerta de preço', `Qual preço deseja acompanhar para ${item.nome}?`, 'Preço desejado', Number(item.preco).toFixed(2), 'number', 'Criar alerta');
+    if (valor === null) return;
+    const precoAlvo = Number(String(valor).replace(',', '.'));
+    if (!Number.isFinite(precoAlvo) || precoAlvo <= 0) { this.aviso = 'Informe um preço maior que zero.'; return; }
+    await this.salvarAlerta(item.id, precoAlvo);
   }
 
   private async salvarAlerta(produtoId: number, precoAlvo: number) {

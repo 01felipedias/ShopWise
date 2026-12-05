@@ -13,6 +13,7 @@ import { HttpClient } from '@angular/common/http';
 import { IonContent } from '@ionic/angular';
 
 import { environment } from '../../environments/environment';
+import { UiDialogService } from '../ui-dialog/ui-dialog.service';
 
 import {
   adicionarCarrinho,
@@ -75,7 +76,8 @@ export class ComparacaoProdutoPage
     private route: ActivatedRoute,
     private router: Router,
     private http: HttpClient,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dialogs: UiDialogService
   ) {}
 
 
@@ -272,7 +274,7 @@ export class ComparacaoProdutoPage
       quantidadeCarrinho();
 
     this.mensagem =
-      `${oferta.nome} de ${oferta.supermercado.nome} foi adicionado à sacola.`;
+      `${oferta.nome} de ${oferta.supermercado.nome} foi adicionado ao carrinho.`;
 
     this.cdr.detectChanges();
   }
@@ -295,12 +297,7 @@ export class ComparacaoProdutoPage
     oferta: Produto
   ) {
 
-    const valor =
-      window.prompt(
-        'Qual preço você deseja pagar?',
-        String(oferta.preco)
-          .replace('.', ',')
-      );
+    const valor = await this.dialogs.prompt('Criar alerta de preço', `Qual preço você deseja pagar por ${oferta.nome}?`, 'Preço desejado', String(oferta.preco).replace(',', '.'), 'number', 'Criar alerta');
 
     if (valor === null) {
       return;

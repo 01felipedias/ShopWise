@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { environment } from '../../environments/environment';
 import { MenuSupermercadoComponent } from '../menu-supermercado/menu-supermercado.component';
+import { UiDialogService } from '../ui-dialog/ui-dialog.service';
 
 
 interface Produto {
@@ -65,7 +66,8 @@ export class ProdutosSupermercadoPage implements OnInit {
 
   constructor(
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dialogs: UiDialogService
   ) {}
 
 
@@ -462,11 +464,7 @@ export class ProdutosSupermercadoPage implements OnInit {
 
   async excluirProduto(produto: Produto) {
 
-    const confirmar =
-      window.confirm(
-        `Deseja realmente excluir "${produto.nome}"?`
-      );
-
+    const confirmar = await this.dialogs.confirm('Excluir produto', `Deseja realmente excluir “${produto.nome}”?`, 'Excluir', 'Cancelar', true);
     if (!confirmar) {
       return;
     }

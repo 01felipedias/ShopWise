@@ -62,7 +62,10 @@ class SupermercadoList(APIView):
     parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     def get(self, request):
-        supermercados = Supermercado.objects.all().order_by('nome')
+        supermercados = Supermercado.objects.annotate(
+            media_avaliacoes=Avg('avaliacoes__nota'),
+            total_avaliacoes=Count('avaliacoes'),
+        ).order_by('nome')
         return Response([
             {
                 'id': supermercado.id,
@@ -75,6 +78,12 @@ class SupermercadoList(APIView):
                 'cidade': supermercado.cidade,
                 'estado': supermercado.estado,
                 'bairro': supermercado.bairro,
+                'media_avaliacoes': (
+                    round(supermercado.media_avaliacoes, 2)
+                    if supermercado.media_avaliacoes is not None
+                    else None
+                ),
+                'total_avaliacoes': supermercado.total_avaliacoes,
             }
             for supermercado in supermercados
         ])
@@ -918,11 +927,14 @@ class PedidoList(APIView):
         )
 
         pedidos_lista = list(pedidos)
-        avaliacoes_enviadas = set(
-            AvaliacaoSupermercado.objects
-            .filter(cliente_id=cliente_id)
-            .values_list('pedido_id', 'supermercado_id')
-        )
+        avaliacoes_enviadas = {
+            (pedido_id, supermercado_id): nota
+            for pedido_id, supermercado_id, nota in (
+                AvaliacaoSupermercado.objects
+                .filter(cliente_id=cliente_id)
+                .values_list('pedido_id', 'supermercado_id', 'nota')
+            )
+        }
 
         dados = []
         for pedido in pedidos_lista:
@@ -944,11 +956,13 @@ class PedidoList(APIView):
                     {
                         'id': subpedido.supermercado_id,
                         'nome': subpedido.supermercado.nome,
+                        'imagem': (
+                            subpedido.supermercado.imagem.url
+                            if subpedido.supermercado.imagem else None
+                        ),
                         'status': subpedido.status,
-                        'avaliado': (
-                            pedido.id,
-                            subpedido.supermercado_id
-                        ) in avaliacoes_enviadas,
+                        'avaliado': (pedido.id, subpedido.supermercado_id) in avaliacoes_enviadas,
+                        'nota': avaliacoes_enviadas.get((pedido.id, subpedido.supermercado_id)),
                         'subtotal': str(sum(
                             (
                                 item.subtotal
@@ -1412,7 +1426,7 @@ class AlertaPrecoList(APIView):
 
         alertas = (
             AlertaPreco.objects
-            .filter(cliente_id=cliente_id)
+            .filter(Q(cliente_id=cliente_id) & (Q(ativo=True) | Q(atingido=True)))
             .select_related(
                 'produto',
                 'produto__supermercado'
@@ -1438,6 +1452,7 @@ class AlertaPrecoList(APIView):
                     'preco_atual': str(produto.preco),
                     'imagem': produto.imagem.url if produto.imagem else None,
                     'estoque': produto.estoque,
+                    'supermercado_id': produto.supermercado_id,
                     'supermercado': (
                         produto.supermercado.nome
                         if produto.supermercado
@@ -1549,7 +1564,8 @@ class AlertaPrecoList(APIView):
             cliente_id=request.cliente_id
         )
         alerta.ativo = False
-        alerta.save(update_fields=['ativo', 'atualizado_em'])
+        alerta.atingido = False
+        alerta.save(update_fields=['ativo', 'atingido', 'atualizado_em'])
         return Response({
             'mensagem': 'Alerta desativado com sucesso.',
             'id': alerta.id,
@@ -1615,7 +1631,7 @@ class NotificacaoList(APIView):
             .filter(cliente_id=cliente_id)
             .select_related(
                 'produto',
-                'alerta'
+                'alerta__produto'
             )
             .order_by('-criada_em')
         )
@@ -1637,6 +1653,13 @@ class NotificacaoList(APIView):
                 'produto': (
                     notificacao.produto.nome
                     if notificacao.produto
+                    else None
+                ),
+                'produto_imagem': (
+                    notificacao.produto.imagem.url
+                    if notificacao.produto and notificacao.produto.imagem
+                    else notificacao.alerta.produto.imagem.url
+                    if notificacao.alerta and notificacao.alerta.produto.imagem
                     else None
                 ),
                 'alerta_id': (

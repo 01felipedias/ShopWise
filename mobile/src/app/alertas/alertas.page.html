@@ -21,6 +21,8 @@
 
     <main class="conteudo-pagina">
 
+      <p class="feedback-alerta" *ngIf="mensagemAcao" role="status">{{ mensagemAcao }}</p>
+
       <div
         class="estado-loading"
         *ngIf="carregando"
@@ -68,8 +70,9 @@
               !notificacao.lida
             "
           >
-            <div class="notificacao-icone">
-              🔔
+            <div class="notificacao-icone" [class.preco-atingido]="notificacao.alerta_id">
+              <img *ngIf="notificacao.alerta_id && imagemNotificacao(notificacao) as imagem" [src]="imagem" [alt]="notificacao.produto || 'Produto com preço atualizado'">
+              <span *ngIf="!notificacao.alerta_id || !imagemNotificacao(notificacao)">{{ notificacao.alerta_id ? '↓' : '🔔' }}</span>
             </div>
 
             <div class="notificacao-texto">
@@ -99,6 +102,7 @@
             >
               Marcar como lida
             </button>
+            <button *ngIf="notificacao.alerta_id && alertaDaNotificacaoDisponivel(notificacao)" class="btn-verde acao-notificacao" type="button" (click)="adicionarNotificacaoAoCarrinho(notificacao)">Adicionar ao carrinho</button>
           </article>
 
         </section>
@@ -109,7 +113,7 @@
           <div class="titulo">
             <h2>Alertas de preço</h2>
             <span>
-              {{ alertas.length }}
+              {{ alertasMonitorando.length }}
               alerta(s)
             </span>
           </div>
@@ -117,17 +121,16 @@
           <div
             class="estado-vazio"
             *ngIf="
-              alertas.length === 0
+              alertasMonitorando.length === 0
             "
           >
-            Crie um alerta pela tela de comparação
-            de preços.
+            Seus alertas ativos de preço aparecem aqui.
           </div>
 
           <article
             class="card alerta-card"
             *ngFor="
-              let alerta of alertas
+              let alerta of alertasMonitorando
             "
           >
 

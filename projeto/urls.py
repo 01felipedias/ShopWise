@@ -1,4 +1,4 @@
-from produtos.recuperacao import SolicitarRecuperacao, RedefinirSenha, pagina_redefinir
+from produtos.recuperacao import SolicitarRecuperacao, RedefinirSenha, RedefinirSenhaDemonstracao, pagina_redefinir
 from produtos.csrf import csrf_cookie
 from produtos.seguranca import (
     AlterarSenhaCliente,
@@ -373,6 +373,9 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
+    urlpatterns += [
+        path('api/demo/redefinir-senha/', RedefinirSenhaDemonstracao.as_view()),
+    ]
     urlpatterns += static(
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT

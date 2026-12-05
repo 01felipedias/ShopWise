@@ -192,6 +192,50 @@ class RedefinirSenha(APIView):
         return Response({'erro': erro}, status=400) if erro else Response({'mensagem': 'Senha redefinida. Faça login novamente.'})
 
 
+class RedefinirSenhaDemonstracao(APIView):
+    """Troca simplificada para demonstrações locais; nunca habilitar fora de DEBUG."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        if not settings.DEBUG:
+            return Response(status=404)
+        if not isinstance(request.data, Mapping):
+            return Response({'erro': 'Formato inválido.'}, status=400)
+
+        tipo = request.data.get('tipo')
+        email = request.data.get('email')
+        nova = request.data.get('nova_senha')
+        confirmacao = request.data.get('confirmacao_senha')
+        if not isinstance(tipo, str) or tipo not in CONTAS or not isinstance(email, str) or not email.strip():
+            return Response({'erro': 'Informe um e-mail válido.'}, status=400)
+        if not isinstance(nova, str) or len(nova) < 8 or len(nova) > 128:
+            return Response({'erro': 'A senha deve ter entre 8 e 128 caracteres.'}, status=400)
+        if nova != confirmacao:
+            return Response({'erro': 'As senhas não coincidem.'}, status=400)
+
+        modelo, campo = CONTAS[tipo]
+        with transaction.atomic():
+            conta = modelo.objects.select_for_update().filter(
+                **{campo + '__iexact': email.strip()}
+            ).first()
+            if not conta:
+                return Response({'erro': 'Não encontramos uma conta com esse e-mail.'}, status=404)
+            try:
+                validate_password(nova, user=User(first_name=conta.nome, email=getattr(conta, campo)))
+            except ValidationError as erro:
+                return Response({'erro': ' '.join(erro.messages)}, status=400)
+
+            conta.set_senha(nova)
+            conta.save(update_fields=['senha'])
+            Token.objects.filter(user__username=f'{tipo}_{conta.pk}').delete()
+
+        if request.session.get(tipo + '_id') == conta.pk:
+            request.session.flush()
+
+        return Response({'mensagem': 'Senha alterada. Faça login novamente.'})
+
+
 @never_cache
 @csrf_protect
 @require_http_methods(['GET', 'POST'])

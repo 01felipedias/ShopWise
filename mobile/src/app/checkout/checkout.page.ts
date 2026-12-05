@@ -9,6 +9,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonContent, IonFooter } from '@ionic/angular';
+import { UiDialogService } from '../ui-dialog/ui-dialog.service';
 
 import { environment } from '../../environments/environment';
 
@@ -82,7 +83,8 @@ export class CheckoutPage
 
   constructor(
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dialogs: UiDialogService
   ) {}
 
 
@@ -147,7 +149,7 @@ export class CheckoutPage
     if (token !== obterTokenCliente()) return;
     this.carrinho = obterCarrinho();
     if (resultado.status !== 'ok') {
-      this.erro = 'Nao foi possivel sincronizar a sacola. Volte a sacola e tente novamente.';
+      this.erro = 'Não foi possível sincronizar o carrinho. Volte ao carrinho e tente novamente.';
     } else if (!this.carrinho.length) {
       void this.router.navigateByUrl('/sacola');
     }
@@ -241,7 +243,7 @@ export class CheckoutPage
       return;
     }
     if (elegivel <= 0) {
-      this.mostrarFeedbackCupom('Este cupom não se aplica aos produtos da sacola.', true);
+      this.mostrarFeedbackCupom('Este cupom não se aplica aos produtos do carrinho.', true);
       return;
     }
     const minimo = Number(item.valor_minimo || 0);
@@ -313,14 +315,14 @@ export class CheckoutPage
       const resultado = await sincronizarSacola();
       if (!token || token !== obterTokenCliente()) return;
       if (resultado.status !== 'ok' || resultado.versao === undefined) {
-        this.erro = 'Sincronize a sacola antes de finalizar. Volte a sacola e tente novamente.';
+        this.erro = 'Sincronize o carrinho antes de finalizar. Volte ao carrinho e tente novamente.';
         return;
       }
       const atual = obterCarrinho();
       if (!atual.length || assinaturaSacola(atual) !== assinatura) {
         this.carrinho = atual;
         this.removerCupom();
-        this.erro = 'A sacola mudou. Revise os itens, precos e desconto antes de confirmar.';
+        this.erro = 'O carrinho mudou. Revise os itens, preços e desconto antes de confirmar.';
         return;
       }
       const versao = resultado.versao;
@@ -386,6 +388,8 @@ export class CheckoutPage
 
       confirmarSacolaComprada(token, versao, this.carrinho);
       this.carrinho = [];
+      await this.dialogs.success('Pedido realizado com sucesso!', `Seu pedido #${this.pedidoId} foi registrado.`, 'Visualizar pedido');
+      await this.router.navigateByUrl('/pedidos');
 
     } catch {
       this.erro =

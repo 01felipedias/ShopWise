@@ -201,6 +201,11 @@ textarea {
   background: #f5fff9;
 }
 
+.notificacao { grid-template-columns: 42px minmax(0, 1fr); }
+.notificacao-texto { min-width: 0; }
+.notificacao > button { grid-column: 2; width: 100%; min-height: 44px; font-size: 13px; }
+.notificacao-icone.preco-atingido { background: #eafaf1; color: #18864b; font-size: 26px; font-weight: 900; }
+
 .notificacao-icone {
   width: 42px;
   height: 42px;
@@ -208,6 +213,13 @@ textarea {
   place-items: center;
   border-radius: 50%;
   background: #eafaf1;
+  overflow: hidden;
+}
+
+.notificacao-icone img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .notificacao-texto h3 {
@@ -297,14 +309,15 @@ textarea {
   margin-top: 13px;
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-@media(max-width:560px) {
-  .notificacao {
-    grid-template-columns: 42px 1fr;
-  }
+.acoes button { flex: 1 1 135px; min-height: 46px; font-size: 13px; }
+.feedback-alerta { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: #eafaf1; color: #17683c; font-size: 13px; line-height: 1.45; }
+.produto-alerta small { color: #66746c; font-size: 12px; }
+.meta-alerta span { font-size: 12px; }
+.menu-item span { font-size: 11px; }
 
-  .notificacao .btn-secundario {
-    grid-column: 2;
-  }
+@media(max-width:560px) {
+  .notificacao { grid-template-columns: 42px minmax(0, 1fr); }
 }

@@ -28,8 +28,13 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               {
-                "glob": "**/*",
+                "glob": "*.*",
                 "input": "src/assets",
+                "output": "assets"
+              },
+              {
+                "glob": "favicon.png",
+                "input": "src/assets/icon",
                 "output": "assets"
               }
             ],

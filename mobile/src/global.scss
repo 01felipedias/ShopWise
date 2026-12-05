@@ -331,16 +331,6 @@ header.app-seller-header p {
 
 /* Ajustes responsivos da grade de produtos na página inicial. */
 @media(max-width:520px) {
-  .hero-shopwise {
-    width: calc(100% - 28px);
-    grid-template-columns: 1fr;
-    padding: 18px;
-  }
-
-  .hero-selo {
-    display: none;
-  }
-
   .app-home .produto-grid .produto-card {
     display: flex;
     flex-direction: column;
@@ -606,4 +596,127 @@ header.app-seller-header p {
   .checkout-pagina .texto-opcao-entrega small { font-size:8px; }
   .checkout-pagina .check-entrega { width:16px; height:16px; flex-basis:16px; }
 }
+
+ion-alert.sw-alerta-modal {
+  --backdrop-opacity: .42;
+  --background: #fff;
+  --max-width: 360px;
+  --min-width: min(300px, calc(100vw - 32px));
+  --border-radius: 20px;
+  --box-shadow: 0 18px 52px rgba(18, 48, 31, .2);
+  --header-color: #20352a;
+  --message-color: #627168;
+  --button-color: #168348;
+}
+
+.app-home .busca { height: 56px; border: 2px solid rgba(23,59,38,.08); border-radius: 16px; }
+.app-home .busca:focus-within { border-color: #168348; box-shadow: 0 0 0 4px rgba(22,131,72,.13); }
+.app-home .busca input { font-size: 16px; }
+.app-home .icone-topo { width: 46px; height: 46px; }
+.app-home .menu-item span { font-size: 11px; }
+.app-home .produto-info p,.app-home .mercados-count { font-size: 13px; }
+.app-home .mercado-avaliacao { margin-top: 5px; color: #4d5c52; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.app-home .mercado-avaliacao b { color: #f1b800; }
+.app-home .mercado-avaliacao small,.app-home .mercado-sem-avaliacao { color: #87918b; font-size: 9px; font-weight: 500; }
+.app-home .hero-shopwise { width: calc(100% - 32px); max-width: 700px; min-height: 142px; margin: 16px auto 18px; padding: 16px 18px; display: flex; align-items: center; border-radius: 16px; background: linear-gradient(120deg,#218b4e,#2ecc71); color: #fff; }
+.app-home .hero-copy { width: 100%; max-width: 500px; }
+.app-home .hero-copy h2 { margin: 0; color: #fff; font-size: 20px; line-height: 1.15; font-weight: 800; }
+.app-home .hero-copy p { margin: 7px 0 11px; color: rgba(255,255,255,.9); font-size: 12px; line-height: 1.35; }
+.app-home .hero-btn { min-height: 35px; padding: 0 12px; display: inline-flex; align-items: center; gap: 9px; border: 0; border-radius: 8px; background: #fff; color: #176039; font-size: 12px; font-weight: 800; }
+.app-home .hero-btn span { font-size: 16px; line-height: 1; }
+@media(max-width:360px) { .app-home .hero-shopwise { width: calc(100% - 28px); min-height: 138px; padding: 15px; } .app-home .hero-copy h2 { font-size: 19px; } }
+.app-home .price-compare-overlay { position: fixed; inset: 0; z-index: 3000; padding: 16px; display: flex; align-items: center; justify-content: center; background: rgba(16,32,24,.48); }
+.app-home .price-compare-dialog { position: relative; box-sizing: border-box; width: min(560px,100%); max-height: calc(100dvh - 32px); overflow-y: auto; margin: 0; padding: 20px; border: 0; border-radius: 18px; background: #fff; color: #24312a; box-shadow: 0 24px 70px rgba(15,45,29,.25); }
+.app-home .price-compare-dialog h2 { margin: 0 38px 14px 0; padding-bottom: 12px; border-bottom: 1px solid #e5eee8; color: #24312a; font-size: 19px; line-height: 1.35; }
+.app-home .price-compare-dialog h2 span { font-size: 16px; font-weight: 600; }
+.app-home .price-compare-close { position: absolute; top: 10px; right: 12px; width: 34px; height: 34px; border: 0; background: transparent; color: #526158; font-size: 29px; line-height: 1; }
+.app-home .price-compare-offer { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #e5eee8; }
+.app-home .price-compare-store { min-width: 0; display: flex; align-items: center; gap: 10px; }
+.app-home .price-compare-logo { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; overflow: hidden; border: 1px solid #e5eee8; border-radius: 12px; background: #fff; }
+.app-home .price-compare-logo img { width: 100%; height: 100%; object-fit: contain; }
+.app-home .price-compare-logo b { color: #159451; font-size: 18px; }
+.app-home .price-compare-store-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.app-home .price-compare-store-copy strong { overflow: hidden; color: #26352c; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.app-home .price-compare-store-copy small { color: #718078; font-size: 11px; }
+.app-home .price-compare-value { color: #24312a; font-size: 15px; white-space: nowrap; }
+.app-home .price-compare-best .price-compare-value { color: #159451; }
+.app-home .price-compare-add { min-width: 78px; min-height: 40px; padding: 8px 12px; border: 1px solid #dce7df; border-radius: 9px; background: #f0f4f1; color: #425148; font-size: 13px; font-weight: 800; }
+.app-home .price-compare-add.price-compare-add-best { border-color: #24c66b; background: #24c66b; color: #143722; }
+.app-home .price-compare-add:disabled { border-color: #e6eae7; background: #e6eae7; color: #818a84; }
+.app-home .price-compare-empty { margin: 0 0 8px; color: #718078; font-size: 13px; line-height: 1.5; }
+@media(max-width:400px) { .app-home .price-compare-dialog { padding: 17px; } .app-home .price-compare-offer { grid-template-columns: minmax(0,1fr) auto; gap: 7px; } .app-home .price-compare-offer .price-compare-add { grid-column: 1 / -1; width: 100%; } .app-home .price-compare-value { font-size: 14px; } }
+.app-home .a-partir,.app-home .estoque-oferta { font-size: 11px; }
+.app-home .adicionar-oferta,.app-home .comparar-oferta { min-height: 44px; font-size: 13px; }
+.checkout-pagina .campo-endereco { font-size: 13px; line-height: 1.35; }
+.checkout-pagina .campo-endereco textarea { min-height: 78px; font-size: 15px; }
+.checkout-pagina .campo-endereco .endereco-perfil { display: flex; align-items: flex-start; gap: 6px; color: #52675a; font-size: 12px; line-height: 1.45; }
+.checkout-pagina .endereco-perfil span { color: #178848; font-weight: 900; }
+
+
+.pagina-pedidos {
+  min-height: 100%; padding: 0 0 calc(76px + env(safe-area-inset-bottom)); background: #fff; font-family: Arial, sans-serif;
+  .pedidos-topo { position: sticky; top: 0; z-index: 10; height: 46px; padding: 0 8px; display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; background: #27c96f; color: #fff; }
+  .pedidos-topo h1 { margin: 0; color: #fff; text-align: center; font-size: 14px; font-weight: 800; }
+  .pedidos-topo button { width: 34px; height: 34px; padding: 6px; display: grid; place-items: center; border: 0; background: transparent; color: #fff; }
+  .pedidos-topo svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pedidos-conteudo { width: 100%; max-width: 620px; margin: 0 auto; padding: 8px 8px 18px; }
+  .grupo-pedidos { margin: 2px 0 14px; }
+  .grupo-pedidos h2 { margin: 0 0 5px; color: #111; font-size: 12px; font-weight: 700; }
+  .pedido-cartao { margin: 0 0 8px; overflow: hidden; border-radius: 8px; background: #dedede; color: #111; }
+  .pedido-metadados { min-height: 23px; padding: 3px 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #c2c2c2; background: #e2e2e2; }
+  .pedido-metadados span { min-width: 0; display: inline-flex; align-items: center; gap: 4px; color: #222; font-size: 11px; line-height: 1.2; }
+  .pedido-metadados svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .pedido-resumo { min-height: 64px; padding: 5px 7px; display: grid; grid-template-columns: 52px minmax(0,1fr) minmax(82px,auto); align-items: center; gap: 8px; }
+  .pedido-marca { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #202a83; font-size: 17px; font-weight: 900; }
+  .pedido-marca img { width: 100%; height: 100%; border-radius: 50%; object-fit: contain; }
+  .pedido-loja { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .pedido-loja strong { overflow: hidden; color: #090909; font-size: 11px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+  .pedido-loja small { overflow: hidden; color: #111; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+  .pedido-loja .pedido-status { color: #666; font-size: 9px; }
+  .pedido-loja .pedido-status.cancelado { color: #a52222; font-weight: 700; }
+  .pedido-valor-data { min-width: 82px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
+  .pedido-valor-data time { color: #111; font-size: 10px; white-space: nowrap; }
+  .pedido-valor-data > strong { color: #111; font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .pedido-valor-data button { max-width: 100%; padding: 1px 0; border: 0; background: transparent; color: #111; font-size: 10px; line-height: 1.2; white-space: nowrap; }
+  .pedido-valor-data button b { font-size: 14px; }
+  .pedido-valor-data .pedido-avaliado { color: #4b6900; font-weight: 800; }
+  .pedido-avaliacoes-pendentes { padding: 0 9px 7px; display: flex; justify-content: flex-end; }
+  .pedido-avaliacoes-pendentes button { padding: 4px 0; border: 0; background: transparent; color: #111; font-size: 10px; font-weight: 700; }
+  .pedido-avaliacoes-pendentes button b { font-size: 14px; }
+  .pedido-estrelas { display: flex; gap: 1px; color: #b8b8b8; font-size: 16px; line-height: 1; }
+  .pedido-estrelas .ativa { color: #f2c400; }
+  .pedido-detalhes { padding: 10px; border-top: 1px solid #c5c5c5; background: #f8f8f8; }
+  .pedido-detalhes h3 { margin: 10px 0 6px; color: #242424; font-size: 12px; }
+  .pedido-financeiro { display: grid; grid-template-columns: 1fr auto; gap: 5px; color: #566158; font-size: 11px; }
+  .pedido-financeiro strong { color: #26332a; text-align: right; }
+  .linha-acompanhamento { margin: 0; padding: 0; border: 0; background: transparent; }
+  .linha-acompanhamento h3 { margin-top: 0; }
+  .linha-acompanhamento ol { margin: 0; padding: 0; list-style: none; }
+  .linha-acompanhamento li { position: relative; min-height: 28px; display: flex; align-items: center; gap: 8px; color: #777; font-size: 11px; }
+  .linha-acompanhamento li:not(:last-child)::before { position: absolute; top: 19px; left: 8px; width: 2px; height: 12px; background: #c9c9c9; content: ''; }
+  .etapa-marcador { z-index: 1; width: 18px; height: 18px; flex: 0 0 18px; display: grid; place-items: center; border: 1px solid #aaa; border-radius: 50%; background: #fff; color: #fff; font-size: 10px; }
+  .linha-acompanhamento li.concluida .etapa-marcador { border-color: #27c96f; background: #27c96f; }
+  .linha-acompanhamento li.atual { color: #222; font-weight: 700; }
+  .linha-acompanhamento li.atual .etapa-marcador { border-color: #27c96f; }
+  .pedido-produto { min-height: 46px; padding: 6px 0; display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 8px; border-top: 1px solid #e7e7e7; }
+  .pedido-produto img,.produto-sem-imagem { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 5px; background: #eee; object-fit: contain; }
+  .pedido-produto div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .pedido-produto strong { overflow: hidden; color: #222; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+  .pedido-produto small { overflow: hidden; color: #737373; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+  .pedido-produto > b { color: #222; font-size: 10px; }
+  .atalho-avaliacoes { min-height: 36px; margin: 10px 0 2px; padding: 0 9px; display: flex; align-items: center; gap: 6px; border-radius: 7px; background: #f0f0f0; color: #333; font-size: 11px; }
+  .atalho-avaliacoes span { color: #20bd68; font-size: 16px; }
+  .atalho-avaliacoes b { margin-left: auto; font-size: 18px; }
+  .estado-loading,.estado-erro,.estado-vazio { margin: 9px 0; padding: 18px; border-radius: 8px; background: #f1f1f1; color: #555; text-align: center; font-size: 12px; }
+  .menu-inferior { grid-template-columns: repeat(5,minmax(0,1fr)); height: calc(62px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid #ddd; box-shadow: none; }
+  .menu-item { gap: 2px; }
+  .menu-item svg { width: 18px; height: 18px; }
+  .menu-item span { font-size: 9px; }
+  @media (min-width: 620px) { .pedidos-conteudo { padding: 12px 16px 24px; } .pedido-resumo { min-height: 72px; grid-template-columns: 58px minmax(0,1fr) auto; } .pedido-marca { width: 58px; height: 58px; } }
+}
+
+/* O seletor de cupons acompanha o padrão dos diálogos do app. */
+.modal-cupons-overlay { align-items: center; padding: 20px; backdrop-filter: blur(2px); }
+.modal-cupons { width: min(100%, 540px); max-height: min(82dvh, 680px); padding: 18px; border: 1px solid rgba(28,45,35,.08); border-radius: 16px; background: #fff; box-shadow: 0 12px 35px rgba(18,34,24,.22); animation: sw-dialog-in 140ms ease-out; }
+.puxador-modal { display: none; }
 

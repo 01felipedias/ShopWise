@@ -1,0 +1,21 @@
+<ng-container *ngIf="state$ | async as dialog">
+  <div class="sw-dialog-backdrop" (click)="fechar()">
+    <section class="sw-dialog" [class.sw-dialog-success]="dialog.kind === 'success'" role="dialog" aria-modal="true" [attr.aria-label]="dialog.title" (click)="$event.stopPropagation()">
+      <button class="sw-dialog-close" type="button" aria-label="Fechar" (click)="fechar()">×</button>
+      <ng-container *ngIf="dialog.kind === 'success'; else tituloPadrao">
+        <div class="sw-dialog-success-row">
+          <span class="sw-dialog-check" aria-hidden="true">✓</span>
+          <div><h2>{{ dialog.title }}</h2><p>{{ dialog.message }}</p></div>
+        </div>
+      </ng-container>
+      <ng-template #tituloPadrao><h2>{{ dialog.title }}</h2><p>{{ dialog.message }}</p></ng-template>
+      <label class="sw-dialog-input" *ngIf="dialog.input as input">
+        <span>{{ input.label }}</span>
+        <input [(ngModel)]="inputValue" [type]="input.type || 'text'" [attr.inputmode]="input.type === 'number' ? 'decimal' : null" [attr.aria-label]="input.label" autofocus>
+      </label>
+      <div class="sw-dialog-actions" [class.sw-dialog-actions-many]="dialog.actions.length > 2">
+        <button *ngFor="let action of dialog.actions" type="button" [class.neutral]="action.style === 'neutral'" [class.primary]="action.style === 'primary'" [class.danger]="action.style === 'danger'" (click)="confirmar(dialog, action.value)">{{ action.text }}</button>
+      </div>
+    </section>
+  </div>
+</ng-container>

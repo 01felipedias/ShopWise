@@ -1,7 +1,7 @@
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { environment } from '../../environments/environment';
 import { obterTokenCliente, cabecalhosAuth, limparSessaoCliente } from '../shopwise-mobile';
@@ -41,13 +41,19 @@ export class AvaliacoesPage {
   enviando = false;
   erro = '';
   sucesso = '';
-  constructor(private router: Router, private cdr: ChangeDetectorRef) {}
+  pedidoDiretoId: number | null = null;
+  supermercadoDiretoId: number | null = null;
+  constructor(private router: Router, private route: ActivatedRoute, private cdr: ChangeDetectorRef) {}
 
   ionViewWillEnter() {
     this.lojas = [];
     this.avaliacoes = [];
     this.selecionada = null;
     this.sucesso = '';
+    const pedidoId = Number(this.route.snapshot.queryParamMap.get('pedidoId'));
+    this.pedidoDiretoId = Number.isSafeInteger(pedidoId) && pedidoId > 0 ? pedidoId : null;
+    const supermercadoId = Number(this.route.snapshot.queryParamMap.get('supermercadoId'));
+    this.supermercadoDiretoId = Number.isSafeInteger(supermercadoId) && supermercadoId > 0 ? supermercadoId : null;
     if (!obterTokenCliente()) { void this.router.navigateByUrl('/login'); return; }
     void this.carregar();
   }
@@ -73,6 +79,16 @@ export class AvaliacoesPage {
       }
       this.lojas = dados.lojas_avaliaveis;
       this.avaliacoes = dados.avaliacoes;
+      if (this.pedidoDiretoId !== null) {
+        const lojaPendente = this.lojas.find(loja =>
+          loja.pedido_id === this.pedidoDiretoId &&
+          (this.supermercadoDiretoId === null || loja.supermercado_id === this.supermercadoDiretoId)
+        );
+        if (lojaPendente) this.selecionar(lojaPendente);
+        else if (!this.sucesso) this.sucesso = this.supermercadoDiretoId
+          ? 'Esta loja não possui avaliação pendente para este pedido.'
+          : 'Este pedido não possui avaliações pendentes.';
+      }
     } catch (e) {
       this.erro = e instanceof Error ? e.message : 'Erro ao carregar avaliações.';
     } finally { this.carregando = false; this.cdr.detectChanges(); }

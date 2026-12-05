@@ -26,7 +26,7 @@
       <article class="order-card" *ngFor="let pedido of pedidosVisiveis">
         <button class="order-summary" type="button" (click)="pedidoSelecionado = pedidoSelecionado === pedido.id ? null : pedido.id" [attr.aria-expanded]="pedidoSelecionado === pedido.id">
           <span class="order-number">Pedido {{ pedido.id.toString().padStart(5, '0') }}</span>
-          <span class="status" [class]="'status ' + pedido.status">{{ rotuloStatus(pedido.status) }}</span>
+          <span class="status" [class]="'status ' + pedido.status">{{ rotuloStatus(pedido.status, pedido.tipo_entrega) }}</span>
           <strong>{{ pedido.cliente?.nome || 'Cliente' }}</strong>
           <span>{{ dataPedido(pedido.criado_em) }} · {{ pedido.itens?.length || 0 }} produto(s)</span>
           <b>{{ valorEmReais(pedido.subtotal_supermercado) }}</b>
