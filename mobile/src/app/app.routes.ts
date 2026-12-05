@@ -1,7 +1,8 @@
 import { clienteGuard, supermercadoGuard } from './sessao.guard';
 import { Routes } from '@angular/router';
+import { rotaInicialSessao } from './tokens-sessao';
 export const routes: Routes = [
-{path:'',redirectTo:'login',pathMatch:'full'},
+{path:'',redirectTo:rotaInicialSessao,pathMatch:'full'},
 {path:'login',loadComponent:()=>import('./login/login.page').then(m=>m.LoginPage)},
 {path:'login-supermercado',loadComponent:()=>import('./login-supermercado/login-supermercado.page').then(m=>m.LoginSupermercadoPage)},
 {path:'painel-supermercado',canActivate:[supermercadoGuard],loadComponent:()=>import('./painel-supermercado/painel-supermercado.page').then(m=>m.PainelSupermercadoPage)},

@@ -17,11 +17,12 @@ import {
   provideIonicAngular
 } from '@ionic/angular';
 
+import { restaurarTokensSessao } from './app/tokens-sessao';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 
 
-bootstrapApplication(AppComponent, {
+void restaurarTokensSessao().then(() => bootstrapApplication(AppComponent, {
 
   providers: [
 
@@ -42,4 +43,4 @@ bootstrapApplication(AppComponent, {
 
   ],
 
-});
+})).catch(() => console.error('ShopWise: falha ao iniciar o aplicativo.'));

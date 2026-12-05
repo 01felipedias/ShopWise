@@ -1,4 +1,4 @@
-import { tokensSessao } from '../tokens-sessao';
+import { persistirLogin, tokensSessao } from '../tokens-sessao';
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -93,6 +93,7 @@ export class LoginPage {
       }
 
 
+      tokensSessao.removeItem('shopwise_cliente_token');
       tokensSessao.setItem(
         'shopwise_token',
         dados.token
@@ -106,6 +107,8 @@ export class LoginPage {
         )
       );
 
+
+      await persistirLogin('shopwise_token');
 
       await this.router.navigateByUrl(
         '/home',

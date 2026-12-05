@@ -1,4 +1,4 @@
-import { tokensSessao } from '../tokens-sessao';
+import { persistirLogin, tokensSessao } from '../tokens-sessao';
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -92,6 +92,8 @@ export class LoginSupermercadoPage {
         JSON.stringify(dados.supermercado)
       );
 
+
+      await persistirLogin('shopwise_supermercado_token');
 
       await this.router.navigateByUrl(
         '/painel-supermercado',
