@@ -8,9 +8,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{% static 'styles/feed.css' %}">
-    <link rel="stylesheet" href="{% static 'styles/alerta.css' %}">
+    <link rel="stylesheet" href="{% static 'styles/alerta.css' %}?v=mobile-alert-parity-1">
     <link rel="stylesheet" href="{% static 'styles/ui-feedback.css' %}?v=toast-compact-1">
     <script src="{% static 'utils/ui-feedback.js' %}"></script>
+    <script src="{% static 'utils/carrinho-sync.js' %}"></script>
 
     <style>
         .nav-actions{display:flex;align-items:center;gap:14px}
@@ -159,29 +160,60 @@
         }
 
         function imagemDoProduto(produto) {
-            if (produto.imagem) return produto.imagem;
+            return String(produto?.imagem || "").trim();
+        }
 
-            const nome = String(produto.nome || "")
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .toLowerCase();
-            const imagens = [
-                ["arroz", "{% static 'assets/arroz-tio-joao-1kg.png' %}"],
-                ["suco del valle", "{% static 'assets/suco-del-valle-500ml.png' %}"],
-                ["feijao preto", "{% static 'assets/feijao-fugini.png' %}"],
-                ["feijao", "{% static 'assets/feijao-kicaldo.png' %}"],
-                ["leite", "{% static 'assets/leite-ninho.png' %}"],
-                ["queijo", "{% static 'assets/queijo-itambe.png' %}"],
-                ["iogurte", "{% static 'assets/iogurte-yopro.png' %}"],
-                ["flocao", "{% static 'assets/flocao-bsb.png' %}"],
-                ["sabao", "{% static 'assets/sabao-omo.png' %}"],
-                ["cafe", "{% static 'assets/cafe-3coracoes.png' %}"],
-                ["carne", "{% static 'assets/CarbeBoa.jpeg' %}"],
-                ["refrigerante", "{% static 'assets/coca-cola.png' %}"],
-                ["coca-cola", "{% static 'assets/coca-cola.png' %}"],
-                ["detergente", "{% static 'assets/detergente-ype.png' %}"]
-            ];
-            return imagens.find(([termo]) => nome.includes(termo))?.[1] || "";
+        function imagemDaNotificacao(notificacao) {
+            const alerta = alertasShopWise.find(
+                item => Number(item.id) === Number(notificacao.alerta_id)
+            );
+            const imagem = String(notificacao.produto_imagem || alerta?.produto?.imagem || "").trim();
+            if (!imagem) return "";
+            if (/^(https?:|data:)/i.test(imagem)) return imagem;
+            return new URL(imagem.startsWith("/") ? imagem : `/${imagem}`, window.location.origin).href;
+        }
+
+        function alertaAtingidoDaNotificacao(notificacao) {
+            return alertasShopWise.find(item =>
+                Number(item.id) === Number(notificacao.alerta_id) &&
+                Boolean(item.ativo) &&
+                Boolean(item.atingido)
+            );
+        }
+
+        function adicionarNotificacaoAoCarrinho(alertaId) {
+            const alerta = alertasShopWise.find(item =>
+                Number(item.id) === Number(alertaId) &&
+                Boolean(item.ativo) &&
+                Boolean(item.atingido)
+            );
+            if (!alerta || !window.ShopwiseCarrinho) return;
+
+            (async () => {
+                try {
+                    await ShopwiseCarrinho.iniciar();
+                    const quantidadeAntes = ShopwiseCarrinho.totalItens();
+                    await ShopwiseCarrinho.adicionar({
+                        id: Number(alerta.produto.id),
+                        nome: alerta.produto.nome,
+                        preco: alerta.produto.preco_atual,
+                        imagem: alerta.produto.imagem,
+                        estoque: Number(alerta.produto.estoque || 0),
+                        supermercado: {
+                            id: alerta.produto.supermercado_id,
+                            nome: alerta.produto.supermercado
+                        }
+                    });
+
+                    if (ShopwiseCarrinho.totalItens() > quantidadeAntes) {
+                        showToast(`${escapar(alerta.produto.nome)} adicionado ao carrinho.`, "success");
+                    } else {
+                        showToast("Limite de estoque atingido para este produto.", "warning");
+                    }
+                } catch (erro) {
+                    showToast(erro.message || "Não foi possível adicionar ao carrinho.", "error");
+                }
+            })();
         }
 
         function formatarData(valor) {
@@ -241,7 +273,9 @@
             lista.innerHTML = notificacoesShopWise.map(notificacao => `
                 <article class="notification-card ${notificacao.lida ? "" : "unread"}">
                     <div class="notification-icon">
-                        <i class="fa-solid fa-arrow-trend-down"></i>
+                        ${notificacao.alerta_id && imagemDaNotificacao(notificacao)
+                            ? `<img src="${escapar(imagemDaNotificacao(notificacao))}" alt="Foto de ${escapar(notificacao.produto || "produto")}" loading="lazy">`
+                            : `<i class="fa-solid ${notificacao.alerta_id ? "fa-arrow-trend-down" : "fa-bell"}" aria-hidden="true"></i>`}
                     </div>
 
                     <div class="notification-content">
@@ -253,11 +287,14 @@
                         </span>
                     </div>
 
-                    ${
-                        notificacao.lida
+                    <div class="notification-actions">
+                        ${notificacao.lida
                             ? '<span class="notification-read-label">Lida</span>'
-                            : `<button type="button" class="btn-mark-read" onclick="marcarNotificacaoLida(${Number(notificacao.id)})">Marcar como lida</button>`
-                    }
+                            : `<button type="button" class="btn-mark-read" onclick="marcarNotificacaoLida(${Number(notificacao.id)})">Marcar como lida</button>`}
+                        ${alertaAtingidoDaNotificacao(notificacao)
+                            ? `<button type="button" class="btn-add-alert-cart" onclick="adicionarNotificacaoAoCarrinho(${Number(notificacao.alerta_id)})">Adicionar ao carrinho</button>`
+                            : ""}
+                    </div>
                 </article>
             `).join("");
         }
@@ -331,17 +368,20 @@
         function renderizarAlertas() {
             const lista = document.getElementById("alertsList");
             const contador = document.getElementById("alertsCounter");
+            const alertasMonitorando = alertasShopWise.filter(alerta => {
+                return Boolean(alerta.ativo) && !Boolean(alerta.atingido);
+            });
 
-            contador.textContent = alertasShopWise.length === 1
+            contador.textContent = alertasMonitorando.length === 1
                 ? "1 alerta"
-                : `${alertasShopWise.length} alertas`;
+                : `${alertasMonitorando.length} alertas`;
 
-            if (!alertasShopWise.length) {
+            if (!alertasMonitorando.length) {
                 lista.innerHTML = '<div class="alert-empty">Você ainda não criou nenhum alerta de preço.</div>';
                 return;
             }
 
-            lista.innerHTML = alertasShopWise.map(alerta => {
+            lista.innerHTML = alertasMonitorando.map(alerta => {
                 const produto = alerta.produto || {};
                 const imagemProduto = imagemDoProduto(produto);
                 const ativo = Boolean(alerta.ativo);
@@ -475,8 +515,7 @@
 
         document.addEventListener("DOMContentLoaded", () => {
             configurarSidebar();
-            carregarNotificacoes();
-            carregarAlertas();
+            carregarAlertas().then(carregarNotificacoes);
         });
     </script>
 </body>

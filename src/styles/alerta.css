@@ -171,6 +171,86 @@
     gap: 30px;
 }
 
+/* Notificações com o mesmo fluxo usado no app mobile. */
+.notification-card {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+}
+
+.notification-icon {
+    overflow: hidden;
+}
+
+.notification-icon img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: #fff;
+    object-fit: contain;
+}
+
+.notification-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.notification-actions .btn-mark-read,
+.notification-actions .btn-add-alert-cart {
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.notification-actions .btn-add-alert-cart {
+    background: #2ecc71;
+    color: #fff;
+}
+
+.notification-actions .btn-add-alert-cart:hover {
+    background: #27ae60;
+}
+
+.notification-actions .btn-mark-read {
+    border: 1px solid #b9e8ca;
+    background: #fff;
+    color: #187443;
+}
+
+.notification-actions .notification-read-label {
+    padding: 7px 0;
+    text-align: right;
+}
+
+@media (max-width: 720px) {
+    .notification-card {
+        grid-template-columns: 42px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .notification-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .notification-actions .notification-read-label {
+        text-align: left;
+    }
+
+    .alerts-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .alert-card-item.real-alert {
+        padding: 15px;
+    }
+}
+
 @media (max-width: 680px) {
     .alert-config-box {
         flex-direction: column;

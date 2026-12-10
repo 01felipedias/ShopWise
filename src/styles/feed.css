@@ -1504,6 +1504,99 @@ body {
     max-height: 35px;
 }
 
+/* Header da home alinhado para uso em telas estreitas. */
+@media (max-width: 767px) {
+    .navbar.home-navbar {
+        padding: 10px 12px 12px;
+    }
+
+    .home-navbar .nav-container {
+        gap: 10px;
+    }
+
+    .home-navbar .nav-top {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr) 48px;
+        grid-template-areas:
+            "menu logo actions"
+            "search search search";
+        align-items: center;
+        column-gap: 10px;
+        row-gap: 10px;
+    }
+
+    .home-navbar .menu-icon {
+        grid-area: menu;
+        display: flex;
+        width: 40px;
+        height: 40px;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .home-navbar .mobile-logo-area {
+        grid-area: logo;
+        display: flex;
+        min-width: 0;
+        justify-self: center;
+        justify-content: center;
+    }
+
+    .home-navbar .mobile-logo-img {
+        width: 140px;
+        max-width: 100%;
+        height: 38px;
+        max-height: 38px;
+        object-fit: contain;
+    }
+
+    .home-navbar .nav-actions {
+        grid-area: actions;
+        display: flex;
+        width: 48px;
+        justify-self: end;
+        justify-content: flex-end;
+        gap: 0;
+    }
+
+    .home-navbar .location {
+        display: none;
+    }
+
+    .home-navbar .cart-icon {
+        display: flex;
+        width: 44px;
+        height: 44px;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .home-navbar .cart-icon svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    .home-navbar .search-wrapper {
+        grid-area: search;
+        order: 0;
+        width: 100%;
+        max-width: none;
+        min-height: 46px;
+        margin: 0;
+        padding: 5px 12px;
+        border-radius: 14px;
+    }
+
+    .home-navbar .search-wrapper input {
+        min-width: 0;
+        min-height: 36px;
+        padding-left: 9px;
+        font-size: 16px;
+    }
+}
+
 /* ================= BANNER ESTILO PREVIEW ================= */
 
 .hero-shopwise {
