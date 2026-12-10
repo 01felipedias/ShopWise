@@ -59,7 +59,7 @@
         });
         const dados = await resposta.json().catch(() => ({}));
         if (!resposta.ok && resposta.status !== 409) {
-            const erro = new Error(dados.erro || "Não foi possível sincronizar o carrinho.");
+            const erro = new Error(dados.erro || "Falha ao atualizar o carrinho.");
             erro.status = resposta.status;
             throw erro;
         }

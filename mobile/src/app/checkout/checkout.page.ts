@@ -154,7 +154,7 @@ export class CheckoutPage
     if (token !== obterTokenCliente()) return;
     this.carrinho = obterCarrinho();
     if (resultado.status !== 'ok') {
-      this.erro = 'Não foi possível sincronizar o carrinho. Volte ao carrinho e tente novamente.';
+      console.warn('Sincronização do carrinho não concluída. Mantendo os itens locais para a tela.');
     } else if (!this.carrinho.length) {
       void this.router.navigateByUrl('/sacola');
     }
@@ -320,7 +320,7 @@ export class CheckoutPage
       const resultado = await sincronizarSacola();
       if (!token || token !== obterTokenCliente()) return;
       if (resultado.status !== 'ok' || resultado.versao === undefined) {
-        this.erro = 'Sincronize o carrinho antes de finalizar. Volte ao carrinho e tente novamente.';
+        console.warn('Pedido não enviado porque a versão sincronizada do carrinho não está disponível.');
         return;
       }
       const atual = obterCarrinho();

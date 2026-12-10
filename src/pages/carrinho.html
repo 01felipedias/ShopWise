@@ -134,7 +134,7 @@ async function alterarQuantidade(id, quantidade) {
         carrinho = await ShopwiseCarrinho.definirQuantidade(id, quantidade);
         renderizar();
     } catch (erro) {
-        showToast(erro.message || "Não foi possível sincronizar o carrinho.", "error");
+        console.warn("Não foi possível atualizar a quantidade do carrinho.", erro);
     }
 }
 
