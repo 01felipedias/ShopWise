@@ -5,6 +5,7 @@ from django.contrib.auth.hashers import make_password, check_password
 
 class Supermercado(models.Model):
     nome = models.CharField(max_length=100)
+    visivel_catalogo = models.BooleanField(default=True)
     responsavel = models.CharField(max_length=100, blank=True)
     cnpj = models.CharField(max_length=20, blank=True)
     razao_social = models.CharField(max_length=150, blank=True)

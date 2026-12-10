@@ -6,7 +6,7 @@ from decimal import Decimal, InvalidOperation
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
-from django.db.models import Q, F, Avg, Count
+from django.db.models import Q, F, Avg, Count, Case, When, Value, IntegerField
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
@@ -62,10 +62,20 @@ class SupermercadoList(APIView):
     parser_classes = [JSONParser, FormParser, MultiPartParser]
 
     def get(self, request):
-        supermercados = Supermercado.objects.annotate(
+        supermercados = Supermercado.objects.filter(
+            visivel_catalogo=True
+        ).annotate(
             media_avaliacoes=Avg('avaliacoes__nota'),
             total_avaliacoes=Count('avaliacoes'),
-        ).order_by('nome')
+        ).order_by(
+            Case(
+                When(nome__iexact='São Jorge Super', then=Value(0)),
+                When(nome__iexact='Quaresma', then=Value(1)),
+                default=Value(2),
+                output_field=IntegerField(),
+            ),
+            'nome',
+        )
         return Response([
             {
                 'id': supermercado.id,
@@ -581,6 +591,7 @@ class FeedProdutos(APIView):
     def get(self, request):
         produtos = Produto.objects.filter(
             supermercado__isnull=False,
+            supermercado__visivel_catalogo=True,
             ativo=True,
         ).select_related('supermercado').annotate(
             media_avaliacoes=Avg('avaliacoes__nota'),
