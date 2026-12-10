@@ -3008,3 +3008,23 @@ button.btn-secondary-link{border:1px solid rgba(46,204,113,.35);}
     }
 }
 
+/* Mantém os nomes dos supermercados dentro dos cartões */
+.store-text {
+    min-width: 0;
+    flex: 1;
+}
+
+.store-name {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+}
+
+.store-rating,
+.store-offer {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
