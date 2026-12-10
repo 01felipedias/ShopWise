@@ -42,8 +42,8 @@
             <div class="page-container">
                 <div class="checkout-page-header">
                     <div>
-                        <h2 class="section-title payment-title">Efetuar Pagamento</h2>
-                        <p class="payment-subtitle">Revise o pedido, escolha a forma de pagamento e finalize sua compra com segurança.</p>
+                        <h2 class="section-title payment-title">Realizar pedido</h2>
+                        <p class="payment-subtitle">Escolha como receber, revise os itens e confirme sua compra.</p>
                     </div>
                 </div>
 
@@ -71,7 +71,7 @@
 
                 <div class="checkout-grid">
                     <div class="checkout-form">
-                        <div class="checkout-card checkout-step-card">
+                        <div class="checkout-card checkout-step-card" id="deliveryChoiceCard">
                             <div class="checkout-section-heading">
                                 <span class="section-number">1</span>
                                 <div>
@@ -85,7 +85,7 @@
                                     <input type="radio" name="deliveryMethod" value="delivery" checked onchange="toggleAddressConfig()">
                                     <div class="option-content">
                                         <h4>Receber em Casa</h4>
-                                        <p>Entrega rápida em até 2h</p>
+                                        <p>Receba no endereço informado</p>
                                     </div>
                                 </label>
 
@@ -93,7 +93,7 @@
                                     <input type="radio" name="deliveryMethod" value="pickup" onchange="toggleAddressConfig()">
                                     <div class="option-content">
                                         <h4>Retirar no Mercado</h4>
-                                        <p>Grátis - retirada no supermercado</p>
+                                        <p>Retire no supermercado do pedido</p>
                                     </div>
                                 </label>
                             </div>
@@ -109,7 +109,8 @@
                             </div>
                             <div class="checkout-input-group">
                                 <label for="deliveryAddress" class="checkout-label">Endereço completo</label>
-                                <input id="deliveryAddress" type="text" class="checkout-input" placeholder="Rua, número, bairro" value="">
+                                <input id="deliveryAddress" type="text" class="checkout-input" placeholder="Rua, número, bairro e complemento" value="" autocomplete="street-address">
+                                <small id="savedAddressHint" class="address-profile-hint" hidden>Endereço do seu perfil. Revise ou edite para este pedido.</small>
                             </div>
                         </div>
 
@@ -121,7 +122,7 @@
                                     <p>Retire seu pedido diretamente no mercado selecionado.</p>
                                 </div>
                             </div>
-                            <p class="pickup-market-name"><strong id="pickupMarketName">Supermercado do pedido</strong></p>
+                            <p class="pickup-market-name"><strong id="pickupStoreName">Supermercado do pedido</strong></p>
                             <p id="pickupMarketAddress">Consulte o endereço do supermercado.</p>
                             <span>Apresente o número do pedido no balcão de atendimento.</span>
                         </div>
@@ -143,13 +144,12 @@
                         <div class="checkout-card payment-card">
                             <div class="payment-card-header">
                                 <div class="checkout-section-heading compact-heading">
-                                    <span class="section-number">3</span>
+                                    <span class="section-number">2</span>
                                     <div>
                                         <h3>Forma de pagamento</h3>
-                                        <p>Escolha o método e veja apenas os campos necessários.</p>
+                                        <p>Escolha como deseja pagar o pedido.</p>
                                     </div>
                                 </div>
-                                <span class="secure-badge">🔒 Ambiente seguro</span>
                             </div>
 
                             <div class="payment-methods" role="radiogroup" aria-label="Método de pagamento">
@@ -157,21 +157,21 @@
                                     <input type="radio" name="paymentMethod" value="pix" checked>
                                     <span class="payment-icon">⚡</span>
                                     <strong>PIX</strong>
-                                    <small>Transferência rápida</small>
+                                    <small>Pagamento digital</small>
                                 </label>
 
                                 <label class="payment-method" data-payment-card="credito">
                                     <input type="radio" name="paymentMethod" value="credito">
                                     <span class="payment-icon">💳</span>
                                     <strong>Crédito</strong>
-                                    <small>Até 3x sem juros</small>
+                                    <small>Cartão de crédito</small>
                                 </label>
 
                                 <label class="payment-method" data-payment-card="debito" data-no-installments="true">
                                     <input type="radio" name="paymentMethod" value="debito">
                                     <span class="payment-icon">💳</span>
                                     <strong>Débito</strong>
-                                    <small>À vista no cartão</small>
+                                    <small>Cartão de débito</small>
                                 </label>
 
                                 <label class="payment-method" data-payment-card="entrega">
@@ -182,85 +182,13 @@
                                 </label>
                             </div>
 
-                            <div class="payment-panel active" id="pixPanel">
-                                <div class="pix-area">
-                                    <div class="pix-qrcode" aria-label="QR Code PIX">
-                                        <img id="pixQrImage" alt="QR Code PIX" hidden
-                                             style="width:180px;height:180px;object-fit:contain;">
-                                        <div class="qr-grid" id="pixPlaceholder"></div>
-                                    </div>
-
-                                    <div class="pix-info">
-                                        <h4>Pagamento via PIX</h4>
-                                        <p id="pixInstructions">
-                                            Clique em "Gerar pagamento PIX" para criar a cobrança.
-                                        </p>
-                                        <div class="pix-timer" id="pixTimer" aria-live="polite">
-                                            PIX ainda não gerado
-                                        </div>
-
-                                        <label for="pixCode" class="checkout-label">Código copia e cola</label>
-                                        <div class="pix-copy-row">
-                                            <input id="pixCode" class="checkout-input" type="text" readonly
-                                                   value="" placeholder="O código aparecerá após gerar o PIX">
-                                            <button type="button" class="btn-copy-pix" onclick="copyPixCode()">Copiar</button>
-                                        </div>
-
-                                        <a id="pixTicketLink" target="_blank" rel="noopener" hidden>
-                                            Abrir cobrança PIX
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="payment-panel" id="cardPanel" hidden>
-                                <div class="card-form-grid">
-                                    <div class="checkout-input-group card-full">
-                                        <label for="cardName" class="checkout-label">Nome impresso no cartão</label>
-                                        <input id="cardName" class="checkout-input card-required" type="text" placeholder="Ex: HELBER LHAWKYM">
-                                    </div>
-
-                                    <div class="checkout-input-group card-full">
-                                        <label for="cardNumber" class="checkout-label">Número do cartão</label>
-                                        <input id="cardNumber" class="checkout-input card-required" type="text" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000">
-                                    </div>
-
-                                    <div class="checkout-input-group">
-                                        <label for="cardExpiry" class="checkout-label">Validade</label>
-                                        <input id="cardExpiry" class="checkout-input card-required" type="text" inputmode="numeric" maxlength="5" placeholder="MM/AA">
-                                    </div>
-
-                                    <div class="checkout-input-group">
-                                        <label for="cardCvv" class="checkout-label">CVV</label>
-                                        <input id="cardCvv" class="checkout-input card-required" type="password" inputmode="numeric" maxlength="4" placeholder="123">
-                                    </div>
-
-                                    <div class="checkout-input-group card-full credit-only-field" id="installmentGroup" hidden>
-                                        <label for="installments" class="checkout-label">Parcelamento</label>
-                                        <select id="installments" class="checkout-select">
-                                            <option value="1">1x de R$ 22,97 sem juros</option>
-                                            <option value="2">2x de R$ 11,49 sem juros</option>
-                                            <option value="3">3x de R$ 7,66 sem juros</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="debit-info-box card-full" id="debitInfo" hidden>
-                                        <strong>Débito à vista</strong>
-                                        <p>O valor total será cobrado em uma única transação. Cartão de débito não permite parcelamento.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="payment-panel delivery-payment-panel" id="deliveryPaymentPanel" hidden>
-                                <div class="delivery-payment-box">
-                                    <strong>Pagamento na entrega</strong>
-                                    <p>Seu pedido será enviado ao supermercado e o pagamento será realizado no momento da entrega, em dinheiro ou maquininha.</p>
-                                    <span>Nenhum dado de cartão será solicitado nesta opção.</span>
-                                </div>
-                            </div>
+                            <div class="payment-panel active" id="pixPanel"><p>O pedido será registrado com PIX como forma de pagamento.</p></div>
+                            <div class="payment-panel" id="cardPanel" hidden><p>O pedido será registrado com cartão de crédito como forma de pagamento.</p></div>
+                            <div class="payment-panel" id="debitPanel" hidden><p>O pedido será registrado com cartão de débito como forma de pagamento.</p></div>
+                            <div class="payment-panel delivery-payment-panel" id="deliveryPaymentPanel" hidden><p>O pagamento será combinado no momento da entrega ou retirada.</p></div>
 
                             <div class="gateway-status" id="gatewayStatus" aria-live="polite">
-                                Selecione uma forma de pagamento para continuar.
+                                Escolha a forma de pagamento e confirme o pedido.
                             </div>
                         </div>
                     </div>
@@ -278,18 +206,14 @@
                             </div>
 
                             <div class="market-summary-box">
-                                <strong id="pickupMarketName">Supermercado do pedido</strong>
-                                <span id="marketDeliveryInfo">Entrega em até 2h • Taxa R$ 5,00</span>
+                                <strong id="summaryMarketName">Supermercado do pedido</strong>
+                                <span id="marketDeliveryInfo">Itens de um ou mais supermercados</span>
                             </div>
 
                             <div class="checkout-review-list" aria-label="Resumo da entrega e pagamento">
                                 <div>
                                     <span>Recebimento</span>
                                     <strong id="summaryDeliveryMethod">Entrega em casa</strong>
-                                </div>
-                                <div>
-                                    <span>Tempo estimado</span>
-                                    <strong id="summaryDeliveryTime">Até 2h</strong>
                                 </div>
                                 <div>
                                     <span>Pagamento</span>
@@ -308,17 +232,13 @@
                                     <span>Subtotal dos produtos</span>
                                     <span id="subtotalValue"></span>
                                 </div>
-                                <div class="summary-item" id="deliveryFeeLine">
-                                    <span>Taxa de Entrega</span>
-                                    <span id="deliveryFeeValue"></span>
-                                </div>
                                 <div class="summary-item discount-line">
                                     <span>Desconto/Cashback</span>
                                     <span id="discountValue"></span>
                                 </div>
                             </div>
 
-                            <div class="checkout-coupon-box">
+                            <div class="checkout-coupon-box" id="checkoutCouponBox">
                                 <label for="couponCode" class="checkout-label">Cupom de desconto</label>
                                 <div class="coupon-row">
                                     <input id="couponCode" class="checkout-input" type="text" placeholder="Digite o código do cupom">
@@ -337,13 +257,8 @@
                                 <span id="finalTotal"></span>
                             </div>
 
-                            <div class="summary-secure-box">
-                                <span>🔐</span>
-                                <p>Transação protegida. Crédito permite parcelamento; débito é à vista; pagamento na entrega não solicita cartão.</p>
-                            </div>
-
-                            <button class="btn-finalizar" id="payButton" type="button" onclick="finalizarPedido()">
-                                Gerar pagamento PIX - R$ 22,97
+                            <button class="btn-finalizar" id="payButton" type="button" onclick="finalizarPedidoMobile()">
+                                Confirmar pedido
                             </button>
                         </div>
                     </aside>
@@ -357,7 +272,7 @@
             <span>Total</span>
             <strong id="mobileTotal">R$ 22,97</strong>
         </div>
-        <button type="button" id="mobilePayButton" onclick="finalizarPedido()">Gerar pagamento PIX</button>
+        <button type="button" id="mobilePayButton" onclick="finalizarPedidoMobile()">Confirmar pedido</button>
     </div>
 
     <div class="payment-modal-overlay" id="paymentModal" aria-hidden="true">
@@ -469,6 +384,8 @@ function renderizarResumo() {
         document.getElementById("payButton").disabled = true;
         document.getElementById("mobilePayButton").disabled = true;
     } else {
+        document.getElementById("payButton").disabled = false;
+        document.getElementById("mobilePayButton").disabled = false;
         lista.innerHTML = carrinho.map(item => {
             const qtd = Number(item.quantidade || 1);
             const valor = precoNumero(item.preco) * qtd;
@@ -480,7 +397,6 @@ function renderizarResumo() {
     }
 
     document.getElementById("subtotalValue").textContent = dinheiro(subtotal);
-    document.getElementById("deliveryFeeValue").textContent = taxaEntrega ? dinheiro(taxaEntrega) : "Grátis";
     document.getElementById("discountValue").textContent = desconto ? `- ${dinheiro(desconto)}` : dinheiro(0);
     document.getElementById("finalTotal").textContent = dinheiro(total);
     document.getElementById("mobileTotal").textContent = dinheiro(total);
@@ -488,12 +404,11 @@ function renderizarResumo() {
     const nomes = mercadosCarrinho();
     const mercadoTexto = nomes.length === 1 ? nomes[0] : `${nomes.length} supermercados`;
     const summaryMarket = document.getElementById("summaryMarketName");
-    const pickupMarket = document.getElementById("pickupMarketName");
+    const pickupMarket = document.getElementById("pickupStoreName");
     if (summaryMarket) summaryMarket.textContent = mercadoTexto;
     if (pickupMarket) pickupMarket.textContent = mercadoTexto;
 
     atualizarBotoesPagamento();
-    atualizarParcelas();
 }
 
 function toggleAddressConfig() {
@@ -502,8 +417,7 @@ function toggleAddressConfig() {
     document.getElementById("addressCard").hidden = !entrega;
     document.getElementById("pickupCard").hidden = entrega;
     document.getElementById("summaryDeliveryMethod").textContent = entrega ? "Entrega em casa" : "Retirada no mercado";
-    document.getElementById("summaryDeliveryTime").textContent = entrega ? "Até 2h" : "Retirada";
-    document.getElementById("marketDeliveryInfo").textContent = entrega ? "Entrega selecionada" : "Retirada grátis";
+    document.getElementById("marketDeliveryInfo").textContent = "Itens de um ou mais supermercados";
     taxaEntrega = 0;
     renderizarResumo();
 }
@@ -515,13 +429,12 @@ function atualizarPagamento() {
 
     document.getElementById("pixPanel").hidden = metodo !== "pix";
     document.getElementById("pixPanel").classList.toggle("active", metodo === "pix");
-    const cartao = metodo === "credito" || metodo === "debito";
-    document.getElementById("cardPanel").hidden = !cartao;
-    document.getElementById("cardPanel").classList.toggle("active", cartao);
+    document.getElementById("cardPanel").hidden = metodo !== "credito";
+    document.getElementById("cardPanel").classList.toggle("active", metodo === "credito");
+    document.getElementById("debitPanel").hidden = metodo !== "debito";
+    document.getElementById("debitPanel").classList.toggle("active", metodo === "debito");
     document.getElementById("deliveryPaymentPanel").hidden = metodo !== "entrega";
     document.getElementById("deliveryPaymentPanel").classList.toggle("active", metodo === "entrega");
-    document.getElementById("installmentGroup").hidden = metodo !== "credito";
-    document.getElementById("debitInfo").hidden = metodo !== "debito";
 
     const nomes = {pix:"PIX", credito:"Cartão de crédito", debito:"Cartão de débito", entrega:"Na entrega"};
     document.getElementById("summaryPaymentMethod").textContent = nomes[metodo];
@@ -531,15 +444,8 @@ function atualizarPagamento() {
 function atualizarBotoesPagamento() {
     const metodo = document.querySelector('input[name="paymentMethod"]:checked')?.value || "pix";
     const total = dinheiro(totalPedido());
-    const textos = {
-        pix:`Gerar pagamento PIX - ${total}`,
-        credito:`Pagar com crédito - ${total}`,
-        debito:`Pagar com débito - ${total}`,
-        entrega:`Confirmar pedido - ${total}`
-    };
-    document.getElementById("payButton").textContent = textos[metodo];
-    document.getElementById("mobilePayButton").textContent =
-        metodo === "pix" ? "Gerar pagamento PIX" : "Finalizar pedido";
+    document.getElementById("payButton").textContent = `Confirmar pedido · ${total}`;
+    document.getElementById("mobilePayButton").textContent = "Confirmar pedido";
 }
 
 function atualizarParcelas() {
@@ -805,15 +711,87 @@ function validarCheckout() {
         document.getElementById("deliveryAddress").focus();
         return false;
     }
-    const metodo=document.querySelector('input[name="paymentMethod"]:checked')?.value;
-    if (metodo==="credito" || metodo==="debito") {
-        const campos=["cardName","cardNumber","cardExpiry","cardCvv"];
-        if (campos.some(id=>!document.getElementById(id).value.trim())) {
-            exibirStatusPagamento("Preencha todos os campos do cartão para continuar.", "error");
-            return false;
-        }
-    }
     return true;
+}
+
+async function carregarEnderecoPerfil() {
+    try {
+        const resposta = await shopwiseFetch("/api/perfil/");
+        if (!resposta.ok) return;
+        const perfil = await resposta.json();
+        const endereco = [perfil.endereco, perfil.numero, perfil.complemento, perfil.bairro,
+            perfil.cidade, perfil.estado, perfil.cep ? `CEP ${perfil.cep}` : ""]
+            .filter(Boolean).join(", ");
+        const campo = document.getElementById("deliveryAddress");
+        if (!campo.value.trim() && endereco) {
+            campo.value = endereco;
+            document.getElementById("savedAddressHint").hidden = false;
+        }
+    } catch (erro) {
+        console.warn("Não foi possível carregar o endereço do perfil.", erro);
+    }
+}
+
+async function finalizarPedidoMobile() {
+    if (!validarCheckout()) return;
+    const botao = document.getElementById("payButton");
+    const botaoMobile = document.getElementById("mobilePayButton");
+    const entrega = document.querySelector('input[name="deliveryMethod"]:checked')?.value || "delivery";
+    const pagamento = document.querySelector('input[name="paymentMethod"]:checked')?.value || "pix";
+    const textoBotao = botao.textContent;
+    const textoBotaoMobile = botaoMobile.textContent;
+    const payload = {
+        tipo_entrega: entrega,
+        endereco_entrega: entrega === "delivery" ? document.getElementById("deliveryAddress").value.trim() : "",
+        observacoes: document.getElementById("orderNotes").value.trim(),
+        forma_pagamento: pagamento,
+        cupom: cupomAplicado,
+        versao_sacola: ShopwiseCarrinho.versaoAtual(),
+        itens: carrinho.map(item => ({produto_id: item.id, quantidade: Number(item.quantidade || 1)}))
+    };
+
+    botao.disabled = true;
+    botaoMobile.disabled = true;
+    botao.textContent = "Enviando pedido…";
+    botaoMobile.textContent = "Enviando…";
+    try {
+        const resposta = await shopwiseFetch("/api/pedidos/", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload)
+        });
+        const dados = await resposta.json();
+        if (!resposta.ok) {
+            if (resposta.status === 401) {
+                window.location.href = "login.html";
+                return;
+            }
+            exibirStatusPagamento(dados.erro || "Não foi possível criar o pedido.", "error");
+            return;
+        }
+
+        ShopwiseCarrinho.confirmarCompra(dados.versao_sacola);
+        carrinho = [];
+        const nomesPagamento = {pix: "PIX", credito: "Cartão de crédito", debito: "Cartão de débito", entrega: "Na entrega"};
+        document.getElementById("receiptOrderNumber").textContent = `#${dados.pedido.id}`;
+        document.getElementById("receiptTransaction").textContent = "Pedido registrado";
+        document.getElementById("receiptMethod").textContent = nomesPagamento[pagamento] || pagamento;
+        document.getElementById("receiptTotal").textContent = dinheiro(dados.pedido.total);
+        document.getElementById("receiptDate").textContent = new Date().toLocaleString("pt-BR");
+        document.getElementById("receiptStatusText").textContent = "Pedido recebido";
+        document.getElementById("modalTitle").textContent = "Pedido recebido!";
+        document.getElementById("modalSubtitle").textContent = `Seu pedido #${dados.pedido.id} foi registrado. Você pode acompanhar o andamento na área de pedidos.`;
+        renderizarResumo();
+        openPaymentModal();
+    } catch (erro) {
+        console.error(erro);
+        exibirStatusPagamento("Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.", "error");
+    } finally {
+        botao.disabled = !carrinho.length;
+        botaoMobile.disabled = !carrinho.length;
+        botao.textContent = textoBotao;
+        botaoMobile.textContent = textoBotaoMobile;
+    }
 }
 
 
@@ -1155,9 +1133,6 @@ document.querySelectorAll('input[name="paymentMethod"]').forEach(el =>
 document.querySelectorAll('input[name="deliveryMethod"]').forEach(el =>
     el.addEventListener("change", toggleAddressConfig));
 
-document.getElementById("cardNumber")?.addEventListener("input", e => {
-    e.target.value=e.target.value.replace(/\D/g,"").slice(0,16).replace(/(.{4})/g,"$1 ").trim();
-});
 document.getElementById("cardExpiry")?.addEventListener("input", e => {
     let v=e.target.value.replace(/\D/g,"").slice(0,4);
     if(v.length>2)v=v.slice(0,2)+"/"+v.slice(2);
@@ -1187,6 +1162,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderizarResumo();
     toggleAddressConfig();
     atualizarPagamento();
+    carregarEnderecoPerfil();
     carregarCupons();
 });
 </script>

@@ -157,6 +157,17 @@
     font-weight: 800;
 }
 
+.address-profile-hint {
+    display: block;
+    margin-top: 7px;
+    color: #23824b;
+    font-size: 0.82rem;
+}
+
+#savedAddressHint[hidden] {
+    display: none;
+}
+
 .checkout-input,
 .checkout-select {
     width: 100%;
