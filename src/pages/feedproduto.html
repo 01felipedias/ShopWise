@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{% static 'styles/baners.css' %}">
     <link rel="stylesheet" href="{% static 'styles/ui-feedback.css' %}?v=toast-compact-1">
     <script src="{% static 'utils/shopwise-api.js' %}"></script>
+    <script src="{% static 'utils/carrinho-sync.js' %}"></script>
     <script src="{% static 'utils/ui-feedback.js' %}"></script>
 </head>
 
@@ -219,7 +220,6 @@
     <script>
         let dadosProdutos = [];
         let lojasFloriano = [];
-        let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
 
         const estadoBusca = {
             categoria: "todos",
@@ -621,35 +621,28 @@
             }
         }
 
-        function adicionarCarrinho(idProduto) {
+        async function adicionarCarrinho(idProduto) {
             const produto = dadosProdutos.find((item) => item.id === idProduto);
             if (!produto) return;
-
-            const estoque = Number(produto.estoque || 0);
-            const itemExistente = carrinho.find((item) => item.id === idProduto);
-            const quantidadeAtual = itemExistente ? Number(itemExistente.quantidade || 0) : 0;
-
-            if (quantidadeAtual >= estoque) {
+            const existente = ShopwiseCarrinho.listar().find(item => Number(item.id) === Number(idProduto));
+            if (existente && Number(existente.quantidade || 0) >= Number(produto.estoque || 0)) {
                 showToast("A quantidade máxima disponível desse produto já está no carrinho.", "warning");
                 return;
             }
-
-            if (itemExistente) {
-                itemExistente.quantidade += 1;
-            } else {
-                carrinho.push({
+            try {
+                const carrinho = await ShopwiseCarrinho.adicionar({
                     ...produto,
                     mercado: obterNomeMercado(produto),
                     img: obterImagemProduto(produto),
                     quantidade: 1
                 });
+                atualizarBadgeCarrinho(carrinho);
+            } catch (erro) {
+                showToast(erro.message || "Não foi possível atualizar o carrinho.", "error");
             }
-
-            localStorage.setItem("carrinho", JSON.stringify(carrinho));
-            atualizarBadgeCarrinho();
         }
 
-        function atualizarBadgeCarrinho() {
+        function atualizarBadgeCarrinho(carrinho = ShopwiseCarrinho.listar()) {
             const badge = document.querySelector(".cart-badge");
             if (!badge) return;
 
@@ -837,7 +830,11 @@
         }
 
         document.addEventListener("DOMContentLoaded", () => {
-            atualizarBadgeCarrinho();
+            ShopwiseCarrinho.iniciar().then(atualizarBadgeCarrinho).catch(erro => {
+                showToast(erro.message || "Não foi possível carregar o carrinho da conta.", "error");
+                atualizarBadgeCarrinho([]);
+            });
+            window.addEventListener("shopwise:carrinho-atualizado", evento => atualizarBadgeCarrinho(evento.detail.itens));
             configurarFiltros();
             configurarSidebar();
             carregarProdutos();

@@ -26,7 +26,7 @@
                         </svg>
                         Floriano, PI
                     </div>
-                    <a href="carrinho.html" class="cart-icon" aria-label="Ir para o carrinho"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span class="cart-badge">3</span></a>
+                    <a href="carrinho.html" class="cart-icon" aria-label="Ir para o carrinho"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span class="cart-badge">0</span></a>
                 </div></div>
             </header>
 
@@ -86,6 +86,8 @@
         </div>
     </div>
     <script src="{% static 'utils/ui-feedback.js' %}"></script>
+    <script src="{% static 'utils/shopwise-api.js' %}"></script>
+    <script src="{% static 'utils/carrinho-sync.js' %}"></script>
     <script src="{% static 'utils/cupons.js' %}"></script>
     <script>
         function configurarSidebar() {
@@ -109,7 +111,15 @@
             if (mobileMenuToggle) mobileMenuToggle.addEventListener("click", toggleMenu);
             if (overlay) overlay.addEventListener("click", toggleMenu);
         }
-        document.addEventListener("DOMContentLoaded", configurarSidebar);
+        function atualizarBadgeCarrinho() {
+            const badge = document.querySelector(".cart-badge");
+            if (badge) badge.textContent = ShopwiseCarrinho.totalItens();
+        }
+        document.addEventListener("DOMContentLoaded", () => {
+            configurarSidebar();
+            ShopwiseCarrinho.iniciar().then(atualizarBadgeCarrinho).catch(atualizarBadgeCarrinho);
+            window.addEventListener("shopwise:carrinho-atualizado", atualizarBadgeCarrinho);
+        });
     </script>
 </body>
 </html>

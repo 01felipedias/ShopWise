@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{% static 'styles/checkout.css' %}">
     <link rel="stylesheet" href="{% static 'styles/ui-feedback.css' %}?v=toast-compact-1">
     <script src="{% static 'utils/shopwise-api.js' %}"></script>
+    <script src="{% static 'utils/carrinho-sync.js' %}"></script>
     <script src="{% static 'utils/ui-feedback.js' %}"></script>
 </head>
 <body>
@@ -416,14 +417,12 @@
     </div>
 
     <script>
-const carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+let carrinho = [];
 let descontoValorAtual = 0;
 let taxaEntrega = 0;
 let cupomAplicado = "";
 let cuponsDisponiveis = [];
-let lojasDoCarrinhoVerificadas = carrinho.every(item =>
-    (item.supermercado?.id ?? item.supermercado_id) != null
-);
+let lojasDoCarrinhoVerificadas = true;
 let pedidoPixCriado = false;
 let pedidoPixId = null;
 let intervaloStatusPix = null;
@@ -598,7 +597,6 @@ async function completarSupermercadoDosItens() {
         item.supermercado_id = produto.supermercado.id;
         item.mercado = produto.supermercado.nome || item.mercado;
     });
-    localStorage.setItem("carrinho", JSON.stringify(carrinho));
     lojasDoCarrinhoVerificadas = carrinho.every(item =>
         (item.supermercado?.id ?? item.supermercado_id) != null
     );
@@ -995,6 +993,7 @@ async function finalizarPedido() {
         observacoes: document.getElementById("orderNotes").value.trim(),
         forma_pagamento: formaPagamento,
         cupom: cupomAplicado,
+        versao_sacola: ShopwiseCarrinho.versaoAtual(),
         itens: carrinho.map(item => ({
             produto_id: item.id,
             quantidade: Number(item.quantidade || 1)
@@ -1024,6 +1023,11 @@ async function finalizarPedido() {
             return;
         }
 
+        ShopwiseCarrinho.confirmarCompra(dados.versao_sacola);
+        carrinho = [];
+        lojasDoCarrinhoVerificadas = true;
+        renderizarResumo();
+
         if (formaPagamento === "pix") {
             const pagamento = dados.pagamento;
 
@@ -1034,7 +1038,6 @@ async function finalizarPedido() {
 
             pedidoPixCriado = true;
             pedidoPixId = dados.pedido.id;
-            localStorage.removeItem("carrinho");
 
             const pixCode = document.getElementById("pixCode");
             const pixQrImage = document.getElementById("pixQrImage");
@@ -1096,7 +1099,6 @@ async function finalizarPedido() {
             return;
         }
 
-        localStorage.removeItem("carrinho");
 
         const nomesPagamento = {
             credito: "Cartão de crédito",
@@ -1169,7 +1171,19 @@ window.addEventListener("beforeunload", () => {
     pararMonitoramentoPix();
 });
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    const payButton = document.getElementById("payButton");
+    const mobilePayButton = document.getElementById("mobilePayButton");
+    payButton.disabled = true;
+    mobilePayButton.disabled = true;
+    try {
+        carrinho = await ShopwiseCarrinho.iniciar();
+        lojasDoCarrinhoVerificadas = carrinho.every(item =>
+            (item.supermercado?.id ?? item.supermercado_id) != null
+        );
+    } catch (erro) {
+        exibirStatusPagamento(erro.message || "Não foi possível carregar o carrinho da conta.", "error");
+    }
     renderizarResumo();
     toggleAddressConfig();
     atualizarPagamento();

@@ -146,6 +146,7 @@
         }
     </style>
     <script src="{% static 'utils/shopwise-api.js' %}"></script>
+    <script src="{% static 'utils/carrinho-sync.js' %}"></script>
 </head>
 
 <body>
@@ -366,14 +367,7 @@
 
             if (!badge) return;
 
-            const carrinho = JSON.parse(
-                localStorage.getItem("carrinho") || "[]"
-            );
-
-            const quantidade = carrinho.reduce(
-                (total, item) => total + Number(item.quantidade || 1),
-                0
-            );
+            const quantidade = ShopwiseCarrinho.totalItens();
 
             badge.textContent = quantidade;
             badge.style.display = quantidade > 0 ? "inline-flex" : "none";
@@ -708,7 +702,8 @@
 
         document.addEventListener("DOMContentLoaded", () => {
             configurarSidebar();
-            atualizarBadgeCarrinho();
+            ShopwiseCarrinho.iniciar().then(atualizarBadgeCarrinho).catch(() => atualizarBadgeCarrinho());
+            window.addEventListener("shopwise:carrinho-atualizado", atualizarBadgeCarrinho);
             configurarEstrelas();
 
             document
