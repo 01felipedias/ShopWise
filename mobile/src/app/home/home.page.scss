@@ -350,3 +350,17 @@ button {
 .menu-item.ativo {
   color: #2ecc71;
 }
+@media (min-width: 900px) {
+  .conteudo {
+    max-width: 1100px;
+  }
+
+  .produto-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .produto-card {
+    height: 100%;
+  }
+}
