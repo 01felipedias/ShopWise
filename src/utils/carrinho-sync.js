@@ -184,6 +184,8 @@
             const existente = lista.find(item => Number(item.id) === Number(produto.id));
             if (existente) {
                 if (Number(existente.quantidade || 1) < estoque) existente.quantidade = Number(existente.quantidade || 1) + 1;
+                if (produto.imagem) existente.imagem = produto.imagem;
+                if (produto.img || produto.imagem) existente.img = produto.img || produto.imagem;
             } else if (estoque > 0) {
                 lista.push({ ...produto, quantidade: 1 });
             }

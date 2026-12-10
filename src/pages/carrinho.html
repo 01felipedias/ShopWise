@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{% static 'styles/feed.css' %}">
     <link rel="stylesheet" href="{% static 'styles/ui-feedback.css' %}?v=toast-compact-1">
     <script src="{% static 'utils/shopwise-api.js' %}"></script>
-    <script src="{% static 'utils/carrinho-sync.js' %}"></script>
+    <script src="{% static 'utils/carrinho-sync.js' %}?v=cart-images-2"></script>
     <script src="{% static 'utils/ui-feedback.js' %}"></script>
 </head>
 
@@ -91,18 +91,43 @@
 .cart-products{display:flex;flex-direction:column;gap:16px}
 .cart-item{background:#fff;border:1px solid #e1ebe6;border-radius:16px;padding:18px;display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:18px;align-items:center}
 .cart-item img{width:100px;height:100px;object-fit:contain}
+.cart-item-no-image{width:100px;height:100px;display:grid;place-items:center;border-radius:12px;background:#f4f7f6;color:#77847c;font-size:12px}
 .cart-controls{display:flex;align-items:center;gap:12px;margin-top:12px}
 .cart-controls button{width:28px;height:32px;padding:0;border:0;background:transparent;color:#168a52;font-size:1.5rem;font-weight:700;line-height:1;cursor:pointer}
 .cart-controls button:hover{color:#106b3e}
 .cart-controls button:focus-visible{outline:2px solid #2ecc71;outline-offset:2px;border-radius:4px}
 .item-total{font-weight:800}
 .empty-cart{background:#fff;border-radius:16px;padding:30px;text-align:center}
-@media(max-width:800px){.cart-layout{grid-template-columns:1fr!important}.cart-item{grid-template-columns:80px minmax(0,1fr)}.item-total{grid-column:2}.cart-item img{width:80px;height:80px}}
+@media(max-width:800px){.cart-layout{grid-template-columns:1fr!important}.cart-item{grid-template-columns:80px minmax(0,1fr)}.item-total{grid-column:2}.cart-item img,.cart-item-no-image{width:80px;height:80px}}
 </style>
 <script>
 let carrinho = [];
 const precoNumero = valor => Number(String(valor ?? 0).replace(",", ".")) || 0;
 const moeda = valor => valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+function imagemConhecidaDoProduto(item) {
+    const nome = String(item.nome || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+    const imagens = [
+        ["arroz", "{% static 'assets/arroz-tio-joao-1kg.png' %}"],
+        ["suco del valle", "{% static 'assets/suco-del-valle-500ml.png' %}"],
+        ["feijao preto", "{% static 'assets/feijao-fugini.png' %}"],
+        ["feijao", "{% static 'assets/feijao-kicaldo.png' %}"],
+        ["leite", "{% static 'assets/leite-ninho.png' %}"],
+        ["queijo", "{% static 'assets/queijo-itambe.png' %}"],
+        ["iogurte", "{% static 'assets/iogurte-yopro.png' %}"],
+        ["flocao", "{% static 'assets/flocao-bsb.png' %}"],
+        ["sabao", "{% static 'assets/sabao-omo.png' %}"],
+        ["cafe", "{% static 'assets/cafe-3coracoes.png' %}"],
+        ["carne", "{% static 'assets/CarbeBoa.jpeg' %}"],
+        ["refrigerante", "{% static 'assets/coca-cola.png' %}"],
+        ["coca-cola", "{% static 'assets/coca-cola.png' %}"],
+        ["detergente", "{% static 'assets/detergente-ype.png' %}"]
+    ];
+    return imagens.find(([termo]) => nome.includes(termo))?.[1] || "";
+}
 
 async function alterarQuantidade(id, quantidade) {
     try {
@@ -138,9 +163,12 @@ function renderizar() {
         const total = preco * quantidade;
         subtotal += total;
         const mercado = item.supermercado?.nome || item.mercado || "Supermercado";
-        const imagem = item.imagem || item.img || "https://placehold.co/120x120/f4f7f6/777?text=Sem+Imagem";
+        const imagem = item.imagem || item.img || imagemConhecidaDoProduto(item);
         const limiteEstoque = Number(item.estoque || 0);
-        return `<article class="cart-item"><img src="${imagem}" alt="${item.nome}"><div><h3>${item.nome}</h3><p>${mercado}</p><strong>${moeda(preco)} cada</strong><div class="cart-controls" aria-label="Quantidade de ${item.nome}"><button type="button" aria-label="Diminuir ${item.nome}" onclick="diminuir(${item.id})">−</button><b aria-live="polite">${quantidade}</b><button type="button" aria-label="Aumentar ${item.nome}" onclick="aumentar(${item.id})" ${quantidade >= limiteEstoque ? "disabled" : ""}>+</button></div></div><div class="item-total">${moeda(total)}</div></article>`;
+        const visualImagem = imagem
+            ? `<img src="${imagem}" alt="${item.nome}" loading="lazy">`
+            : '<div class="cart-item-no-image" aria-label="Produto sem imagem">Sem imagem</div>';
+        return `<article class="cart-item">${visualImagem}<div><h3>${item.nome}</h3><p>${mercado}</p><strong>${moeda(preco)} cada</strong><div class="cart-controls" aria-label="Quantidade de ${item.nome}"><button type="button" aria-label="Diminuir ${item.nome}" onclick="diminuir(${item.id})">−</button><b aria-live="polite">${quantidade}</b><button type="button" aria-label="Aumentar ${item.nome}" onclick="aumentar(${item.id})" ${quantidade >= limiteEstoque ? "disabled" : ""}>+</button></div></div><div class="item-total">${moeda(total)}</div></article>`;
     }).join("");
     document.getElementById("subtotal").textContent = moeda(subtotal);
     document.getElementById("total").textContent = moeda(subtotal);
